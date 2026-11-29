@@ -119,3 +119,41 @@ describe('o cruzamento família × papel', () => {
     }
   });
 });
+
+/**
+ * **A família "Com sexta"** — decisão dele em 29/11, depois de eu medir o que cadastrar `m6`
+ * arrastava: cinco itens leem listas de qualidade, e `Dóm6` é enarmônico de `Lám7(♭5)`.
+ *
+ * A saída foi a mesma regra que as extensões e as alterações já seguiam: fora de `ALL_CHORDS`,
+ * dentro de uma família que quem quiser liga. Assim os itens que oferecem as treze de sempre não
+ * mudam de conteúdo, e quem oferece famílias ganha a nova.
+ */
+describe('a família com sexta', () => {
+  it('ligada, só saem acordes com sexta — e o papel de sexta existe', () => {
+    let comSexta = 0;
+    for (const q of perguntas({ familias: ['sextas'], papeis: ['1', '3', '5', '6'] })) {
+      const cifra = q.reveal.split('  ·  ')[0];
+      expect(cifra, `${cifra} não é acorde com sexta`).toMatch(/6$/);
+      if (/a sexta de/.test(q.prompt)) comSexta++;
+    }
+    expect(comSexta, 'o papel de sexta nunca saiu em 150 sorteios').toBeGreaterThan(10);
+  });
+
+  it('desligada, nenhuma sexta aparece', () => {
+    for (const q of perguntas({ familias: ['triades', 'tetrades'], papeis: ['1', '3', '5', '6', '7'] })) {
+      expect(q.reveal.split('  ·  ')[0]).not.toMatch(/6$/);
+      expect(q.prompt).not.toMatch(/a sexta de/);
+    }
+  });
+
+  /** O exemplo 8 dele, de ponta a ponta: enunciado, cifra e desenho. */
+  it('o exemplo 8: dó como sexta de um menor com sexta', () => {
+    const achou = perguntas({ familias: ['sextas'], papeis: ['6'] }, ctx(), 40)
+      .find(q => /menor com sexta/.test(q.prompt));
+    expect(achou, 'o menor com sexta nunca saiu').toBeTruthy();
+    expect(achou!.prompt).toContain('Dó é a sexta');
+    // ⚠️ A cifra vai em LETRAS mesmo em português — convenção do projeto, em `chordSymbol`.
+    expect(achou!.reveal).toContain('m6');
+    expect(achou!.reveal.split('  ·  ')[1]).toBe('Dó Mi♭ Sol♭ Si♭ Dó');
+  });
+});

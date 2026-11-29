@@ -1,6 +1,6 @@
 import { MAO_ESQUERDA, voicingsDe, type Voicing } from '../../theory/voicings';
 import {
-  ALTERADOS, EXTENSOES, SCALES, SEVENTHS, TONALIDADE_LIVRE, TRIADS, arr, chordSymbol, harmonicField, midi, mod,
+  ALTERADOS, EXTENSOES, SCALES, SEVENTHS, SEXTAS, TONALIDADE_LIVRE, TRIADS, arr, chordSymbol, harmonicField, midi, mod,
   noteName, pick, tonalidade, tonicaGrafada, type ChordId, type Ctx, type Note, type Question, TIMBRE, TIMBRE_DEFAULTS, VER_O_QUE_SOOU,
   faixaDaRevelacao, vozDaPergunta, } from '../helpers';
 import { qualidadeEnfeitada, type NoCampo } from '../enfeites';
@@ -62,6 +62,15 @@ export const tonicaDeOuvido: CatalogItem = {
       { id: 'tetrades', label: ctx.t('settings.tetrads') },
       { id: 'extensoes', label: ctx.t('settings.extensions') },
       { id: 'alterados', label: ctx.t('settings.altered') },
+      /**
+       * **Com sexta** (29/11), decisão dele. Desligada por padrão, como as outras duas de cima.
+       *
+       * ⚠️ **Sem o nome do acorde na tela, a sexta é ambígua de propósito**: `Dóm6` e `Lám7(♭5)` são
+       * as mesmas quatro notas, então quem ouve pode cantar lá e estar certo enquanto a revelação
+       * diz dó. Com o nome mostrado — que é o padrão — não há dúvida. Ligar as duas coisas é
+       * escolha de quem pratica, e o enunciado não esconde nada.
+       */
+      { id: 'sextas', label: ctx.t('settings.sixths') },
     ] },
     /**
      * **De qual grau do campo vem a fundamental.** Era o que ele quis dizer com "acordes de uma
@@ -287,6 +296,7 @@ function qualidades(s: Record<string, unknown>): ChordId[] {
   if (fams.includes('tetrades')) out.push(...SEVENTHS);
   if (fams.includes('extensoes')) out.push(...EXTENSOES);
   if (fams.includes('alterados')) out.push(...ALTERADOS);
+  if (fams.includes('sextas')) out.push(...SEXTAS);
   return out;
 }
 

@@ -1,5 +1,5 @@
 import {
-  ALL_CHORDS, ALTERADOS, EXTENSOES, SEVENTHS, TRIADS, arr, chordName, chordSymbol, mod, notaGrafada, noteName, pick,
+  ALL_CHORDS, ALTERADOS, EXTENSOES, SEVENTHS, SEXTAS, TRIADS, arr, chordName, chordSymbol, mod, notaGrafada, noteName, pick,
   type ChordId, type Ctx, type MessageKey, type Question, type SettingValue, TIMBRE, TIMBRE_DEFAULTS,
   faixaDaRevelacao, vozDaPergunta,
 } from '../helpers';
@@ -16,7 +16,10 @@ import { CHORDS, buildChord, fromMidi, midi, pcName, transpose } from '../../the
  * projeto — a primeira com os nomes de corda do braço, a segunda com as famílias de modo.
  */
 const PAPEIS: [number, MessageKey][] = [
-  [1, 'commonTone.role_1'], [3, 'commonTone.role_3'], [5, 'commonTone.role_5'], [7, 'commonTone.role_7'],
+  [1, 'commonTone.role_1'], [3, 'commonTone.role_3'], [5, 'commonTone.role_5'],
+  // A sexta entrou em 29/11 com a família "Com sexta" — é o exemplo 8 dele, que até então o motor
+  // não tinha como gerar: `CHORDS` não conhecia `m6`.
+  [6, 'commonTone.role_6'], [7, 'commonTone.role_7'],
   [9, 'commonTone.role_9'], [11, 'commonTone.role_11'], [13, 'commonTone.role_13'],
 ];
 const rotuloDoPapel = (ctx: Ctx, grau: number): string =>
@@ -85,6 +88,14 @@ export const notaComum: CatalogItem = {
       { id: 'tetrades', label: ctx.t('settings.tetrads') },
       { id: 'extensoes', label: ctx.t('settings.extensions') },
       { id: 'alterados', label: ctx.t('settings.altered') },
+      /**
+       * **Com sexta** (29/11): é o exemplo 8 que ele escreveu em 26/11 — *"sexta de um acorde menor
+       * com sexta"* —, e que até agora o motor não sabia fazer.
+       *
+       * Aqui a enarmonia de `Dóm6` com `Lám7(♭5)` não atrapalha: o enunciado **diz** a qualidade e
+       * o papel, e o que se mede é cantar o arpejo certo.
+       */
+      { id: 'sextas', label: ctx.t('settings.sixths') },
     ] },
     /**
      * **Que papel a nota comum pode ocupar.** É o eixo do exercício: dó como fundamental é um
@@ -125,6 +136,8 @@ export const notaComum: CatalogItem = {
       settings: { familias: ['tetrades'], papeis: ['1', '3', '5', '7'], inversao: 'fundamental' } },
     { id: 'tensoes', nome: 'presets.notaComumTensoes',
       settings: { familias: ['extensoes', 'alterados'], papeis: ['7', '9', '11', '13'], inversao: 'fundamental' } },
+    { id: 'com-sexta', nome: 'presets.notaComumComSexta',
+      settings: { familias: ['sextas'], papeis: ['1', '3', '5', '6'], inversao: 'fundamental' } },
     { id: 'invertidos', nome: 'presets.notaComumInvertidos',
       settings: { familias: ['triades', 'tetrades'], papeis: ['1', '3', '5', '7'], inversao: 'sorteada' } },
   ],
@@ -224,6 +237,7 @@ function qualidades(s: Record<string, SettingValue>): ChordId[] {
     ...(fams.includes('tetrades') ? SEVENTHS : []),
     ...(fams.includes('extensoes') ? EXTENSOES : []),
     ...(fams.includes('alterados') ? ALTERADOS : []),
+    ...(fams.includes('sextas') ? SEXTAS : []),
   ] as ChordId[];
 }
 
@@ -278,7 +292,10 @@ function raizLegivel(ctx: Ctx, ancora: number, papel: Papel) {
  * de um botão.
  */
 function nomeDaQualidade(ctx: Ctx, id: ChordId): string {
-  if ((ALL_CHORDS as string[]).includes(id)) return chordName(ctx.t, id).toLocaleLowerCase(ctx.naming === 'en' ? 'en' : 'pt');
+  // As que têm nome escrito em `theory.chords`: as treze de sempre e as duas com sexta. As com
+  // extensão e alteração não têm, e inventá-los seria cadastrar conteúdo que ninguém revisou.
+  const temNome = [...ALL_CHORDS, ...SEXTAS] as string[];
+  if (temNome.includes(id)) return chordName(ctx.t, id).toLocaleLowerCase(ctx.naming === 'en' ? 'en' : 'pt');
   return CHORDS[id].suffix[ctx.conv];
 }
 

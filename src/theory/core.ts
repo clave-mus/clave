@@ -236,6 +236,17 @@ export const CHORDS = {
   m7b5: { suffix: { pt: 'm7(♭5)', en: 'm7♭5' }, degs: [[1, 0], [3, 3], [5, 6], [7, 10]] as Deg[] },
   dim7: { suffix: { pt: '°7', en: 'dim7' }, degs: [[1, 0], [3, 3], [5, 6], [7, 9]] as Deg[] },
   /**
+   * **Os acordes com sexta** — decisão dele em 29/11, depois de eu medir o que cadastrá-los
+   * arrastava. Quatro notas e nenhuma sétima: a sexta é nota do acorde, não extensão.
+   *
+   * ⚠️ **Cada um é enarmônico de um acorde que já existia**: `Dóm6` e `Lám7(♭5)` têm as mesmas
+   * quatro notas, e `Dó6` e `Lám7` também. Isso não é defeito de cadastro — é um fato da música, e
+   * em posição fundamental o baixo distingue os dois. Quem pergunta *qual é a qualidade* precisa
+   * tratar o caso; ver a recusa no `ouvido-acorde`.
+   */
+  '6': { suffix: { pt: '6', en: '6' }, degs: [[1, 0], [3, 4], [5, 7], [6, 9]] as Deg[] },
+  m6: { suffix: { pt: 'm6', en: 'm6' }, degs: [[1, 0], [3, 3], [5, 7], [6, 9]] as Deg[] },
+  /**
    * ## Extensões e alterações (15/11/2026)
    *
    * Entraram para o `tonica-de-ouvido`, a pedido do Paulo: *"ter acordes alterados também e tal.
@@ -285,6 +296,12 @@ export function comMesmoNucleo(base: ChordId): ChordId[] {
   const alvo = nucleo(base);
   return (Object.keys(CHORDS) as ChordId[]).filter(id => id !== base && nucleo(id) === alvo);
 }
+
+/**
+ * **Com sexta**: família própria, e não dentro de "tétrades" — são quatro notas sem sétima nenhuma,
+ * e enfiá-las na família que se chama "acordes com sétima" faria o rótulo mentir.
+ */
+export const SEXTAS: ChordId[] = ['6', 'm6'];
 
 /** As extensões diatônicas: nona, décima primeira e décima terceira sem alteração. */
 export const EXTENSOES: ChordId[] = ['7(9)', '7(13)', '7M(9)', '7M(13)', 'm7(9)', 'm7(11)'];
