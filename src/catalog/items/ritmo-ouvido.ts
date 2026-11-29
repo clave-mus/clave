@@ -41,6 +41,9 @@ const ATALHOS: { id: string; grupos: string[] }[] = [
  * igual em todos os tempos e **não haveria três alternativas diferentes** para a pergunta — então a
  * base entra. É a única situação em que o app acrescenta algo que a pessoa não marcou.
  */
+/** O compasso tem pelo menos um ataque — o que separa ouvir de ler. */
+const soaAlgo = (bar: readonly CellId[]) => bar.some(c => CELLS[c].events.some(ev => !ev.rest));
+
 export function celulasDe(grupos: readonly string[]): CellId[] {
   const uniao = [...new Set(GRUPOS.filter(g => grupos.includes(g.id)).flatMap(g => g.cells))];
   return uniao.length >= 2 ? uniao : [...new Set<CellId>([...uniao, 'q', '8-8'])];
@@ -116,9 +119,30 @@ export const ritmoOuvido: CatalogItem = {
   defaults: { figuras: ['basico'] },
   presets: ATALHOS.map(a => ({ id: a.id, nome: `theory.rhythmPresets.${a.id}` as MessageKey, settings: { figuras: a.grupos } })),
   presentation: { bpm: 84 },
+  /**
+   * **Figuras que não soam não fazem pergunta de ouvido** (decisão 13). Marcando só pausas, não há
+   * compasso que soe — e aí o item explica em vez de tocar silêncio cinquenta vezes seguidas.
+   */
+  problema(s, ctx) {
+    const cells = celulasDe(arr(s.figuras, ['basico']));
+    return cells.some(c => CELLS[c].events.some(ev => !ev.rest)) ? null : ctx.t('player.poucasNotas');
+  },
   make(s, ctx) {
     const cells = celulasDe(arr(s.figuras, ['basico']));
-    const bar = randomBars(cells, 1);
+    /**
+     * **O compasso certo tem de SOAR.** Medido em 29/11, varrendo o catálogo: no atalho "Com pausas
+     * e mínimas", **1% das perguntas** saía `qr|qr|qr|qr` — quatro pausas de semínima, ou seja,
+     * silêncio absoluto, e o enunciado perguntando qual ritmo soou.
+     *
+     * O conserto é aqui e não em `randomBars`: compasso só de pausas é legítimo para **ler** (a
+     * `leitura` e o `ritmo` usam o mesmo gerador, e ali uma pausa é tão nota quanto as outras). O
+     * que não existe é ouvir o que não soa.
+     *
+     * Sortear de novo, e não remendar o compasso: trocar uma pausa por uma nota mudaria a
+     * distribuição das figuras em silêncio — e é a distribuição que a pessoa escolheu nos chips.
+     */
+    let bar = randomBars(cells, 1);
+    for (let i = 0; i < 50 && !soaAlgo(bar[0]); i++) bar = randomBars(cells, 1);
     const key = (b: CellId[][]) => b[0].join('|');
     const chave = (b: readonly CellId[]) => b.join('|');
     const others = new Map<string, CellId[][]>();
