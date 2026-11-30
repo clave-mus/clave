@@ -5,7 +5,7 @@ import {
 } from '../helpers';
 import { RASCUNHO } from '../publicacao';
 import type { CatalogItem } from '../types';
-import { arpejoDoPapel, inversoesDe, semisDoGrau, type Papel } from '../../theory/nota-comum';
+import { arpejoDoPapel, inversoesDe, PERCURSOS, semisDoGrau, type Papel, type Percurso } from '../../theory/nota-comum';
 import { CHORDS, buildChord, fromMidi, midi, pcName, transpose } from '../../theory/core';
 
 /**
@@ -113,6 +113,22 @@ export const notaComum: CatalogItem = {
      * Padrão na fundamental, para o item começar simples. Com `sorteada`, o baixo muda a cada
      * rodada e o desenho muda com ele, que é a habilidade a mais.
      */
+    /**
+     * **Que caminho se canta** — os três, lado a lado, a pedido dele em 29/11: *"implemente os dois
+     * percursos"*, depois de dizer que não sabia qual soaria melhor.
+     *
+     * Decidir isto no escuro não dá; decide-se cantando. O padrão continua o que ele aprovou em
+     * 26/11, então quem não mexer no controle não vê diferença.
+     *
+     * ⚠️ Os dois que descem **só diferem quando a nota comum é a mais aguda do acorde** — aí descer
+     * já passou por tudo. E medido: em `ancora-e-sobe` a voz salta da âncora para o chão (13
+     * semitons num acorde com ♭9); nos que descem, nenhum salto passa da oitava.
+     */
+    { id: 'percurso', label: ctx.t('commonTone.path'), type: 'single', options: [
+      { id: 'ancora-e-sobe', label: ctx.t('commonTone.pathUp') },
+      { id: 'desce-e-para', label: ctx.t('commonTone.pathDownStop') },
+      { id: 'desce-e-volta', label: ctx.t('commonTone.pathDownBack') },
+    ] },
     { id: 'inversao', label: ctx.t('settings.inversions'), type: 'single', options: [
       { id: 'fundamental', label: ctx.t('commonTone.bassRoot') },
       { id: 'sorteada', label: ctx.t('commonTone.bassAny') },
@@ -120,7 +136,8 @@ export const notaComum: CatalogItem = {
     ...TIMBRE(ctx),
   ],
   defaults: {
-    notaComum: '0', familias: ['triades'], papeis: ['1', '3', '5'], inversao: 'fundamental', ...TIMBRE_DEFAULTS,
+    notaComum: '0', familias: ['triades'], papeis: ['1', '3', '5'], inversao: 'fundamental',
+    percurso: 'ancora-e-sobe', ...TIMBRE_DEFAULTS,
   },
   /**
    * Os atalhos são a progressão que ele descreveu — *"que comece simples - alternando entre tônica,
@@ -155,7 +172,7 @@ export const notaComum: CatalogItem = {
     const papel = pick(possiveis);
     const ancora = ALTURA_DA_ANCORA + Number(s.notaComum ?? 0);
     const baixo = s.inversao === 'sorteada' ? pick(inversoesDe(papel.qualidade)) : 1;
-    const arpejo = arpejoDoPapel(ancora, papel, { baixo })!;
+    const arpejo = arpejoDoPapel(ancora, papel, { baixo, percurso: percursoEscolhido(s) })!;
 
     /**
      * **O enunciado diz o papel, não a cifra** (decisão dele em 26/11): *"sim, diz o papel"*. É o
@@ -228,6 +245,10 @@ export const notaComum: CatalogItem = {
  * semitons abaixo), e isso ainda cabe na extensão de quem canta.
  */
 const ALTURA_DA_ANCORA = 60;
+
+/** O percurso escolhido no painel, com o de 26/11 como padrão — e o cinto contra valor guardado torto. */
+const percursoEscolhido = (s: Record<string, SettingValue>): Percurso =>
+  (PERCURSOS as string[]).includes(String(s.percurso)) ? s.percurso as Percurso : 'ancora-e-sobe';
 
 /** As qualidades que as famílias marcadas trazem — a mesma lista da `tonica-de-ouvido`. */
 function qualidades(s: Record<string, SettingValue>): ChordId[] {

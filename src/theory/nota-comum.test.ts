@@ -3,7 +3,7 @@
 // Os exemplos vieram numerados na mensagem dele, e são o teste: se o motor não os reproduz nota por
 // nota, ele não é o exercício que foi pedido.
 import { describe, expect, it } from 'vitest';
-import { arpejoDoPapel, alteracaoDoGrau, inversoesDe, papeisDa, semisDoGrau } from './nota-comum';
+import { arpejoDoPapel, alteracaoDoGrau, inversoesDe, papeisDa, PERCURSOS, semisDoGrau } from './nota-comum';
 import { pcNameUm } from './core';
 
 /** Dó4 — a nota comum dos exemplos dele. */
@@ -138,6 +138,77 @@ describe('a inversão é quem fica no chão', () => {
           const a = arpejoDoPapel(DO, papel, { baixo })!;
           const vao = Math.max(...a.alturas) - Math.min(...a.alturas);
           expect(vao, `${q} grau ${papel.grau} baixo ${baixo}: ${vao} semitons`).toBeLessThanOrEqual(24);
+        }
+      }
+    }
+  });
+});
+
+/**
+ * **Os três percursos** — implementados lado a lado em 29/11 a pedido dele, porque "qual soa
+ * melhor" se decide cantando.
+ */
+describe('os percursos', () => {
+  /**
+   * **O maior salto de cada percurso** — o fato que mais deve pesar na escolha dele, e que só
+   * apareceu medindo: em `ancora-e-sobe` a voz **pula** da âncora para o chão, e num acorde com ♭9
+   * isso é uma nona menor (13 semitons). Os que descem caminham, e nenhum salto passa da oitava.
+   */
+  it('quem desce caminha; quem sobe salta da âncora para o chão', () => {
+    const maiorSalto = (percurso: typeof PERCURSOS[number]) => {
+      let maior = 0;
+      for (const q of ['maior', 'menor', '7', 'm7', 'm6', '7(b9)', '7(13)'] as const) {
+        for (const papel of papeisDa(q)) for (const baixo of inversoesDe(q)) {
+          const a = arpejoDoPapel(DO, papel, { baixo, percurso })!;
+          for (let i = 1; i < a.alturas.length; i++) maior = Math.max(maior, Math.abs(a.alturas[i] - a.alturas[i - 1]));
+        }
+      }
+      return maior;
+    };
+    expect(maiorSalto('ancora-e-sobe')).toBeGreaterThan(12);
+    expect(maiorSalto('desce-e-para')).toBeLessThanOrEqual(12);
+    expect(maiorSalto('desce-e-volta')).toBeLessThanOrEqual(12);
+  });
+
+  /** A tabela do tipo `Percurso`, com dó como quinta de fá maior: a âncora é a mais aguda. */
+  it.each([
+    ['ancora-e-sobe', 'Dó Fá Lá Dó'],
+    ['desce-e-para', 'Dó Lá Fá'],
+    ['desce-e-volta', 'Dó Lá Fá Lá Dó'],
+  ] as const)('%s, com a âncora no topo: %s', (percurso, esperado) => {
+    const a = arpejoDoPapel(DO, { qualidade: 'maior', grau: 5 }, { percurso })!;
+    expect(nomes(a.alturas)).toBe(esperado);
+  });
+
+  /**
+   * ⚠️ **Com a âncora no meio, os dois que descem são iguais** — e isso não é bug, é a definição:
+   * descer não passou por tudo, então os dois sobem de volta. A diferença mora só no topo.
+   */
+  it('com a âncora no meio, descer-e-parar e descer-e-voltar coincidem', () => {
+    const [para, volta] = (['desce-e-para', 'desce-e-volta'] as const)
+      .map(percurso => arpejoDoPapel(DO, { qualidade: 'menor', grau: 3 }, { percurso })!);
+    expect(nomes(para.alturas)).toBe('Dó Lá Dó Mi');
+    expect(nomes(volta.alturas)).toBe(nomes(para.alturas));
+  });
+
+  it('com a âncora no chão, os três começam subindo', () => {
+    for (const percurso of PERCURSOS) {
+      const a = arpejoDoPapel(DO, { qualidade: 'maior', grau: 1 }, { percurso })!;
+      expect(nomes(a.alturas), percurso).toBe('Dó Mi Sol');
+    }
+  });
+
+  /** Invariantes que valem nos três: começa na âncora, e canta todas as notas do acorde. */
+  it('todo percurso começa na nota comum e cobre o acorde inteiro', () => {
+    for (const percurso of PERCURSOS) {
+      for (const q of ['maior', 'menor', '7', 'm7', 'm6', '7(b9)'] as const) {
+        for (const papel of papeisDa(q)) {
+          for (const baixo of inversoesDe(q)) {
+            const a = arpejoDoPapel(DO, papel, { baixo, percurso })!;
+            expect(a.alturas[0], `${percurso} ${q} ${papel.grau}/${baixo}`).toBe(DO);
+            for (const m of a.acorde) expect(a.alturas, `${percurso}: faltou ${m}`).toContain(m);
+
+          }
         }
       }
     }

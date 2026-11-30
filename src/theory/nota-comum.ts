@@ -26,8 +26,8 @@
  * > até a mais grave passando por todas as notas e se não tocou todas notas ainda, sobe de novo até
  * > a mais aguda. mas podemos começar com o que você sugeriu."*
  *
- * Então `ancora-e-sobe` nasce sozinho, e o tipo já é uma união: o segundo percurso vira um `case`,
- * não uma reforma.
+ * Em 29/11 ele mandou implementar os três, para decidir cantando em vez de no escuro — que é o
+ * único jeito de responder "qual soa melhor". Ver `Percurso`.
  *
  * ## A inversão é **quem é o chão**
  *
@@ -47,7 +47,26 @@ import { CHORDS, mod, type ChordId } from './core';
 /** Um papel: a qualidade do acorde e o grau que a nota comum ocupa nele. */
 export interface Papel { qualidade: ChordId; grau: number }
 
-export type Percurso = 'ancora-e-sobe';
+/**
+ * **Os três caminhos pelas notas do acorde.**
+ *
+ * `ancora-e-sobe` é o que ele aprovou em 26/11 e é o padrão. Os outros dois são as duas leituras da
+ * alternativa que ele descreveu no mesmo dia — *"começa na nota fixa, desce até a mais grave
+ * passando por todas as notas e se não tocou todas notas ainda, sobe de novo até a mais aguda"* —,
+ * implementadas lado a lado em 29/11 a pedido dele, para decidir cantando.
+ *
+ * As duas descem igual. Elas só diferem **quando a nota comum já é a mais aguda do acorde**: aí
+ * descer já passou por tudo, e `desce-e-para` para, enquanto `desce-e-volta` sobe de volta.
+ *
+ * | dó como quinta de fá maior | o que se canta |
+ * |---|---|
+ * | `ancora-e-sobe` | dó fá lá dó |
+ * | `desce-e-para` | dó lá fá |
+ * | `desce-e-volta` | dó lá fá lá dó |
+ */
+export type Percurso = 'ancora-e-sobe' | 'desce-e-para' | 'desce-e-volta';
+
+export const PERCURSOS: Percurso[] = ['ancora-e-sobe', 'desce-e-para', 'desce-e-volta'];
 
 export interface Arpejo {
   /** A fundamental do acorde, em MIDI. Pode estar abaixo da nota comum. */
@@ -95,14 +114,11 @@ export function alteracaoDoGrau(qualidade: ChordId, grau: number): number | null
 export function arpejoDoPapel(
   notaComum: number, papel: Papel,
   /**
-   * `percurso` entra na assinatura desde já, e de propósito: ele deixou o segundo caminho em aberto
-   * (*"começa na nota fixa, desce até a mais grave passando por todas as notas e... sobe de novo"*),
-   * e quem chama já declara qual quer. Hoje há um só, então ele não muda nada — muda quando houver
-   * dois, sem que nenhum chamador precise ser reescrito.
+   * `percurso` entrou na assinatura em 26/11, quando havia um só — e por isso ganhar os outros dois
+   * em 29/11 não custou reescrever chamador nenhum. Ver o tipo `Percurso` para a tabela.
    */
   { baixo = 1, percurso = 'ancora-e-sobe' as Percurso }: { baixo?: number; percurso?: Percurso } = {},
 ): Arpejo | null {
-  void percurso;
   const semisDaNota = semisDoGrau(papel.qualidade, papel.grau);
   const semisDoBaixo = semisDoGrau(papel.qualidade, baixo);
   if (semisDaNota === null || semisDoBaixo === null) return null;
@@ -138,9 +154,19 @@ export function arpejoDoPapel(
   const fundamental = notaComum - daNota;
   const acorde = rodada.map(s => fundamental + s);
 
-  // A âncora primeiro, e depois o acorde do chão para cima — sem repeti-la quando ela já é o chão,
-  // que é o caso em que o desenho começa subindo.
-  const alturas = acorde[0] === notaComum ? acorde : [notaComum, ...acorde];
+  /**
+   * **O caminho pelas notas.** Três, e a diferença entre os dois que descem aparece só quando a
+   * nota comum é a mais aguda do acorde — medido e tabelado em `Percurso`.
+   */
+  const i = acorde.indexOf(notaComum);
+  const descendo = acorde.slice(0, i).reverse();
+  const subindo = acorde.slice(1);
+  const noTopo = i === acorde.length - 1;
+  const alturas = percurso === 'ancora-e-sobe'
+    // A âncora primeiro, e depois o acorde do chão para cima — sem repeti-la quando ela já é o
+    // chão, que é o caso em que o desenho começa subindo.
+    ? (acorde[0] === notaComum ? acorde : [notaComum, ...acorde])
+    : [notaComum, ...descendo, ...(percurso === 'desce-e-volta' || !noTopo ? subindo : [])];
   return { fundamental, baixo, alturas, acorde };
 }
 

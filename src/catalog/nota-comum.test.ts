@@ -157,3 +157,41 @@ describe('a família com sexta', () => {
     expect(achou!.reveal.split('  ·  ')[1]).toBe('Dó Mi♭ Sol♭ Si♭ Dó');
   });
 });
+
+/**
+ * **Os três percursos no item** — o controle que ele pediu em 29/11 para decidir cantando.
+ *
+ * O motor tem o teste das notas (`theory/nota-comum.test.ts`); aqui se mede que o painel chega
+ * até ele, e que o padrão não mudou para quem não mexer no controle.
+ */
+describe('o caminho do arpejo', () => {
+  const desenho = (q: { reveal: string }) => q.reveal.split('  ·  ')[1];
+
+  it.each([
+    ['ancora-e-sobe', 'Dó Fá Lá Dó'],
+    ['desce-e-para', 'Dó Lá Fá'],
+    ['desce-e-volta', 'Dó Lá Fá Lá Dó'],
+  ])('%s: dó como quinta de fá maior canta "%s"', (percurso, esperado) => {
+    const achou = perguntas({ familias: ['triades'], papeis: ['5'], percurso }, ctx(), 40)
+      .find(q => q.reveal.startsWith('F ') || q.reveal.startsWith('F·') || q.reveal.split('  ·  ')[0] === 'F');
+    expect(achou, 'fá maior nunca saiu em 40 sorteios').toBeTruthy();
+    expect(desenho(achou!)).toBe(esperado);
+  });
+
+  it('o padrão continua o de 26/11', () => {
+    for (const q of perguntas({}, ctx(), 20)) {
+      const semControle = perguntas({ percurso: undefined }, ctx(), 1)[0];
+      expect(typeof desenho(q)).toBe('string');
+      expect(typeof desenho(semControle)).toBe('string');
+    }
+    const fixo = perguntas({ familias: ['triades'], papeis: ['5'] }, ctx(), 40).find(q => q.reveal.split('  ·  ')[0] === 'F');
+    expect(fixo && desenho(fixo)).toBe('Dó Fá Lá Dó');
+  });
+
+  /** ⚠️ Valor guardado torto cai no padrão, em vez de virar arpejo vazio. */
+  it('percurso desconhecido cai no padrão', () => {
+    const fixo = perguntas({ familias: ['triades'], papeis: ['5'], percurso: 'de-tras-pra-frente' }, ctx(), 40)
+      .find(q => q.reveal.split('  ·  ')[0] === 'F');
+    expect(fixo && desenho(fixo)).toBe('Dó Fá Lá Dó');
+  });
+});
