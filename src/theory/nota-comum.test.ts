@@ -62,13 +62,27 @@ describe('os exemplos do Paulo', () => {
   });
 
   /**
-   * ⚠️ **O exemplo 8 não existe no motor**: *"sexta de um acorde menor com sexta"* pede a qualidade
-   * `m6`, e `CHORDS` não a tem. Cadastrar qualidade nova é decisão dele — ela apareceria na lista de
-   * todos os itens que oferecem acordes, não só aqui.
+   * **O exemplo 8, que faltava até 29/11.** Ele pedia *"sexta de um acorde menor com sexta"*, e
+   * `CHORDS` não tinha `m6` — cadastrar qualidade nova era decisão dele, e ele decidiu: família
+   * própria "Com sexta", porque são quatro notas sem sétima nenhuma.
    */
-  it('8) a sexta de um acorde menor com sexta ainda não tem qualidade no motor', () => {
-    expect(semisDoGrau('menor', 6)).toBeNull();
-    expect(Object.keys({ m6: 1 }).every(id => !(id in { maior: 1, menor: 1 }))).toBe(true);
+  it('8) dó é a sexta de um acorde menor com sexta: mi♭ menor com sexta', () => {
+    const a = arpejoDoPapel(DO, { qualidade: 'm6', grau: 6 })!;
+    expect(nomes(a.alturas, true)).toBe('Dó Mi♭ Sol♭ Si♭ Dó');
+    expect(a.fundamental).toBe(DO - 9);
+    expect(semisDoGrau('m6', 6)).toBe(9);
+  });
+
+  /**
+   * ⚠️ **A sexta é enarmônica de um acorde que já existia**, e isso é fato da música, não defeito:
+   * `Dóm6` e `Lám7(♭5)` têm as mesmas quatro classes. Quem pergunta *qual é a qualidade* precisa
+   * tratar o caso; quem **diz** a qualidade e pede o arpejo, como este item, não.
+   */
+  it('m6 e m7(♭5) são as mesmas quatro notas, a uma terça de distância', () => {
+    const seis = arpejoDoPapel(DO, { qualidade: 'm6', grau: 1 })!;
+    const meio = arpejoDoPapel(DO, { qualidade: 'm7b5', grau: 3 })!;
+    const classes = (ms: number[]) => [...new Set(ms.map(m => ((m % 12) + 12) % 12))].sort((a, b) => a - b);
+    expect(classes(seis.acorde)).toEqual(classes(meio.acorde));
   });
 });
 

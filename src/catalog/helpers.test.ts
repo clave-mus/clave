@@ -1,7 +1,7 @@
 // U7 (06/11/2026): ordem de complexidade das qualidades de acorde, aprovada pelo Paulo.
 import { describe, expect, it } from 'vitest';
 import { ALL_CHORDS, porComplexidade } from './helpers';
-import { ALTERADOS, CHORDS, EXTENSOES, type ChordId } from '../theory/core';
+import { ALTERADOS, CHORDS, EXTENSOES, SEXTAS, type ChordId } from '../theory/core';
 
 describe('ALL_CHORDS', () => {
   it('é a ordem aprovada: tríades comuns, tétrades, as duas mais raras por último', () => {
@@ -21,7 +21,9 @@ describe('ALL_CHORDS', () => {
    * repetição entre elas.
    */
   it('as listas cobrem todas as qualidades de CHORDS, sem sobra e sem repetição', () => {
-    const todas = [...ALL_CHORDS, ...EXTENSOES, ...ALTERADOS];
+    // `SEXTAS` entrou em 29/11 como quarta lista, pela mesma regra das outras duas: fora de
+    // `ALL_CHORDS`, dentro de uma família que quem quiser liga.
+    const todas = [...ALL_CHORDS, ...EXTENSOES, ...ALTERADOS, ...SEXTAS];
     expect(todas.length, 'alguma qualidade está em duas listas').toBe(new Set(todas).size);
     expect([...todas].sort()).toEqual(Object.keys(CHORDS).sort());
   });
@@ -29,7 +31,7 @@ describe('ALL_CHORDS', () => {
   it('as treze de sempre continuam em ALL_CHORDS, intocadas', () => {
     // As novas ficam FORA de propósito: os itens que já existem não mudam de conteúdo por isto.
     expect(ALL_CHORDS).toHaveLength(13);
-    for (const id of [...EXTENSOES, ...ALTERADOS]) expect(ALL_CHORDS).not.toContain(id);
+    for (const id of [...EXTENSOES, ...ALTERADOS, ...SEXTAS]) expect(ALL_CHORDS).not.toContain(id);
   });
 });
 
