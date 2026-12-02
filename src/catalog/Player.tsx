@@ -491,7 +491,13 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
             * Vale só onde o item declarou revelação: é ele dizendo que esta pergunta tem o que
             * conferir depois. Onde não há, acertar continua sendo uma palavra e a próxima pergunta.
             */}
-          {phase === 'right' && (q.revelacao
+          {/**
+            * ⚠️ **Quem espera depois também mostra a resposta ao acertar.** Visto na tela em 30/11,
+            * no modo de nomes menos usuais do `nota-no-instrumento`: achando o Dó♭ certo, o rodapé
+            * dizia só "Acertou!" e a equivalência `Dó♭ = Si` — que é o que o modo existe para
+            * ensinar — ficava invisível para quem acertou.
+            */}
+          {phase === 'right' && (q.revelacao || q.aguardaDepois
             ? <><span className="muted">{t('player.right')}</span>{'  ·  '}<b>{q.reveal}</b></>
             : <span className="muted">{t('player.right')}</span>)}
           {phase === 'ask' && <span className="muted">{itemText(t, def.id, 'desc')}</span>}
@@ -499,7 +505,7 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
         <div className="row acoes-do-rodape">
           {/* Acertando com revelação na tela, o avançar também precisa existir — sem ele a pessoa
               fica com o teclado aberto e sem saída (o automático não vem mais). */}
-          {(phase === 'wrong' || (phase === 'right' && !!q.revelacao)) && <Btn onClick={next} tone="mu">{t('player.next')}</Btn>}
+          {(phase === 'wrong' || (phase === 'right' && (!!q.revelacao || !!q.aguardaDepois))) && <Btn onClick={next} tone="mu">{t('player.next')}</Btn>}
           <Btn small tone="ghost" onClick={() => setShowSettings(v => !v)}>{t(showSettings ? 'player.close' : 'player.customize')}</Btn>
         </div>
       </div>

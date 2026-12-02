@@ -1000,6 +1000,7 @@ const pt = {
     sixths: 'Com sexta',
     altered: 'Alterados (♭9, ♯9, ♯11, ♭13)',
     withoutRoot: 'Sem a fundamental soando',
+    rareNames: 'Nomes menos usuais (Dó♭, Si♯…)',
     showWhatSounded: 'Ver as notas ao conferir',
     showChordName: 'Mostrar o nome do acorde',
     phoneSpeakerRange: 'Som na faixa do celular',

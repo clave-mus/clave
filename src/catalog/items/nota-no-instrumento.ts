@@ -3,6 +3,7 @@ import {
   pcOptions, pcsDosGraus, pick, regiao, teclasPermitidas, tuningOf, vozDoBraco,
 } from '../helpers';
 import type { Question } from '../helpers';
+import { nomeRaroDoPc } from '../enarmonia';
 import { LEGADO } from '../publicacao';
 import type { CatalogItem } from '../types';
 
@@ -99,6 +100,24 @@ export const notaNoInstrumento: CatalogItem = {
      */
     { id: 'todasAsPosicoes', label: ctx.t('settings.allPositions'), type: 'toggle',
       quando: s => s.instrumento !== 'piano' && s.direcao === 'achar' && s.pergunta !== 'altura' },
+    /**
+     * **Nomes menos usuais** — pedido dele em 30/11: *"adicionar modo que pede outras notas
+     * enarmonicamente possíveis em certas tonalidades - como Dó bemol. não ficar só nos nomes
+     * 'padrão'"*.
+     *
+     * São quatro, e não uma lista inventada: **Dó♭, Fá♭, Si♯ e Mi♯** são as grafias que as
+     * tonalidades de verdade produzem — Dó♭ está na armadura de Sol♭ maior, Si♯ na de Dó♯ maior.
+     * Fora elas, o que sobra são acidentes dobrados, que pertencem a um acorde ou a uma escala, e
+     * não a uma nota solta sendo procurada no braço.
+     *
+     * Só na direção **achar**: ali o nome é o enunciado, e procurar "Dó♭" é o exercício. Em
+     * identificar, a resposta sai de uma lista de doze botões, e acrescentar grafias faria a mesma
+     * tecla ter dois botões certos.
+     *
+     * Metade das vezes, quando a nota sorteada é uma das quatro: o nome usual tem de continuar
+     * aparecendo, senão o exercício deixa de ser sobre o braço e vira sobre enarmonia.
+     */
+    { id: 'nomesRaros', label: ctx.t('settings.rareNames'), type: 'toggle', quando: s => s.direcao === 'achar' },
     { id: 'oitavas', label: ctx.t('settings.octaves'), type: 'single', quando: s => s.instrumento === 'piano',
       options: [{ id: '1', label: '1' }, { id: '2', label: '2' }] },
     /**
@@ -111,7 +130,7 @@ export const notaNoInstrumento: CatalogItem = {
   // Braço TODO por padrão (Paulo, 12/11): quem abre o item quer o instrumento que toca, inteiro —
   // casas 0–5 é um recorte de estudo, e recorte é escolha, não entrada.
   // O instrumento começa no do perfil — resolvido em `defaultsDo`, não por uma opção "auto".
-  defaults: { direcao: 'identificar', casas: '0-12', cordas: ['1', '2', '3', '4', '5', '6'], pergunta: 'nota', todasAsPosicoes: false, oitavas: '2', grausEscolhidos: [], ...ESCUTA_DEFAULTS },
+  defaults: { direcao: 'identificar', casas: '0-12', cordas: ['1', '2', '3', '4', '5', '6'], pergunta: 'nota', todasAsPosicoes: false, nomesRaros: false, oitavas: '2', grausEscolhidos: [], ...ESCUTA_DEFAULTS },
   defaultsDo: ctx => ({ instrumento: ctx.params.instrument === 'piano' ? 'piano' : bracoDoPerfil(ctx) }),
   make(s, ctx): Question {
     if (s.instrumento === 'piano') {
@@ -119,11 +138,15 @@ export const notaNoInstrumento: CatalogItem = {
       if (s.direcao === 'achar') {
         const p = pick(pcsDosGraus(ctx, arr(s.grausEscolhidos, [])));
         const soa = alturaDoPc(ctx, p, { lo, hi });
+        const raro = s.nomesRaros === true ? nomeRaroDoPc(ctx, p) : null;
         return {
-          prompt: ctx.t('quiz.tapNote', { note: nomeNaTonalidade(ctx, p, Math.random() < 0.5) }),
+          prompt: ctx.t('quiz.tapNote', { note: raro ?? nomeNaTonalidade(ctx, p, Math.random() < 0.5) }),
           visual: { kind: 'text', text: '' },
           surface: { kind: 'keyboard', lo, hi }, expected: { kind: 'pitchClass', pc: p },
-          sound: { groups: [[soa]] }, reveal: nomeNaTonalidade(ctx, p),
+          sound: { groups: [[soa]] },
+          // Com o nome raro, a revelação mostra os dois: é a informação que o modo existe para dar.
+          reveal: raro ? `${raro} = ${nomeNaTonalidade(ctx, p)}` : nomeNaTonalidade(ctx, p),
+          ...(raro ? { aguardaDepois: true } : {}),
         };
       }
       const m = alturaDeTeclado(ctx, s, lo, hi);
@@ -146,7 +169,8 @@ export const notaNoInstrumento: CatalogItem = {
     if (s.direcao === 'achar') {
       // Uma grafia só, sorteada, e a mesma no enunciado e no gabarito — ver `pcNameUm`.
       const bemol = Math.random() < 0.5;
-      const nome = nomeNaTonalidade(ctx, mod(m, 12), bemol);
+      const raro = s.nomesRaros === true ? nomeRaroDoPc(ctx, mod(m, 12)) : null;
+      const nome = raro ?? nomeNaTonalidade(ctx, mod(m, 12), bemol);
       /**
        * **Todas as posições**: a resposta é o conjunto de casas daquela nota na faixa visível, e a
        * conferência é contorno **não ordenada** — a ordem em que a pessoa varre o braço não é
@@ -166,7 +190,7 @@ export const notaNoInstrumento: CatalogItem = {
         }
         return {
           prompt: ctx.t('quiz.tapAllPositions', { note: nome }), visual: { kind: 'text', text: '' },
-          surface: { kind: 'fretboard', tuning, from, to, quantas: posicoes.length },
+          surface: { kind: 'fretboard', tuning, from, to, quantas: posicoes.length, alto: true, foco: true },
           expected: { kind: 'contorno', midis: posicoes, ordenada: false },
           sound: { groups: [[m]], instrument: vozDoBraco(tuning) },
           reveal: ctx.t('quiz.howManyPositions', { note: nome, n: String(posicoes.length) }),
@@ -174,9 +198,17 @@ export const notaNoInstrumento: CatalogItem = {
       }
       return {
         prompt: ctx.t('quiz.tapNoteOnNeck', { note: comOitava(nome) }), visual: { kind: 'text', text: '' },
-        surface: { kind: 'fretboard', tuning, from, to }, expected: gabarito,
+        surface: { kind: 'fretboard', tuning, from, to, alto: true, foco: true }, expected: gabarito,
         sound: { groups: [[m]], instrument: vozDoBraco(tuning) },
-        reveal: ctx.t('quiz.atFret', { note: comOitava(nome), fret: f }),
+        reveal: raro
+          ? `${ctx.t('quiz.atFret', { note: comOitava(nome), fret: f })} = ${nomeNaTonalidade(ctx, mod(m, 12))}`
+          : ctx.t('quiz.atFret', { note: comOitava(nome), fret: f }),
+        /**
+         * **Com nome raro, a pergunta espera** — senão o avanço automático de 850 ms leva embora a
+         * equivalência (`Dó♭ = Si`) antes de ela ser lida, e ela é o conteúdo do modo. Sem nome
+         * raro nada muda: acertar segue avançando sozinho.
+         */
+        ...(raro ? { aguardaDepois: true } : {}),
       };
     }
     return {

@@ -998,6 +998,7 @@ const en: Shape<typeof pt> = {
     sixths: 'Sixth chords',
     altered: 'Altered (♭9, ♯9, ♯11, ♭13)',
     withoutRoot: 'Without the root sounding',
+    rareNames: 'Less usual names (C♭, B♯…)',
     showWhatSounded: 'Show the notes when checking',
     showChordName: 'Show the chord name',
     phoneSpeakerRange: 'Phone-speaker range',
