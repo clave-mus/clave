@@ -4,8 +4,17 @@ import {
 } from '../helpers';
 import type { Question } from '../helpers';
 import { nomeRaroDoPc } from '../enarmonia';
+import { areaComUmaSo, maisPertoDe, posicoesDaClasse, type Pos } from '../../theory/onde-no-braco';
 import { LEGADO } from '../publicacao';
 import type { CatalogItem } from '../types';
+
+/** A largura da área destacada, em casas. Três: é onde metade das notas do baixo tem posição única. */
+const LARGURA_DA_AREA = 3;
+
+/** As cordas marcadas no painel, pelo índice da afinação (a 1ª é a mais aguda). */
+const cordasAtivas = (tuning: readonly number[], cordas?: string[]) => (cordas?.length
+  ? [...new Set(cordas.map(x => tuning.length - Number(x)).filter(i => i >= 0 && i < tuning.length))]
+  : tuning.map((_, i) => i));
 
 /**
  * Nota no instrumento: **identificar** o que está marcado, ou **achar** o que foi pedido.
@@ -118,6 +127,32 @@ export const notaNoInstrumento: CatalogItem = {
      * aparecendo, senão o exercício deixa de ser sobre o braço e vira sobre enarmonia.
      */
     { id: 'nomesRaros', label: ctx.t('settings.rareNames'), type: 'toggle', quando: s => s.direcao === 'achar' },
+    /**
+     * **Onde, e não só qual** — os três modos de lugar que ele pediu em 30/11.
+     *
+     * - `qualquer`: como sempre, vale qualquer posição daquela nota;
+     * - `corda`: o enunciado diz a corda, e só ela responde. A corda muda a cada rodada; para fixar
+     *   uma, basta deixar só ela marcada em "quais cordas" — o controle já existia;
+     * - `perto`: uma posição fica destacada no braço e se pede a nota **mais perto dela**, com a
+     *   distância contada em casas e cordas (decisão dele: é o que a mão sente, e medir em altura
+     *   mediria outra coisa);
+     * - `area`: um trecho do braço fica destacado, e dentro dele a nota existe **uma vez só**.
+     *
+     * ⚠️ Sobre `area`, uma correção do que eu disse a ele: a tabela que o fez decidir ("só serve no
+     * baixo") era de janelas de **quatro** casas. A janela daqui é de **três**, e com ela o violão
+     * também tem trechos de instância única — 25% deles, contra 50% do baixo. Medido com o braço
+     * inteiro, nenhuma das doze notas fica sem área em nenhum dos dois.
+     *
+     * A recusa continua existindo para a configuração apertada: num violão entre as casas 5 e 9,
+     * metade das notas não tem trecho nenhum (decisão 13).
+     */
+    { id: 'onde', label: ctx.t('settings.whereOnNeck'), type: 'single',
+      quando: s => s.instrumento !== 'piano' && s.direcao === 'achar' && s.todasAsPosicoes !== true, options: [
+        { id: 'qualquer', label: ctx.t('settings.whereAny') },
+        { id: 'corda', label: ctx.t('settings.whereString') },
+        { id: 'perto', label: ctx.t('settings.whereNear') },
+        { id: 'area', label: ctx.t('settings.whereArea') },
+      ] },
     { id: 'oitavas', label: ctx.t('settings.octaves'), type: 'single', quando: s => s.instrumento === 'piano',
       options: [{ id: '1', label: '1' }, { id: '2', label: '2' }] },
     /**
@@ -130,8 +165,26 @@ export const notaNoInstrumento: CatalogItem = {
   // Braço TODO por padrão (Paulo, 12/11): quem abre o item quer o instrumento que toca, inteiro —
   // casas 0–5 é um recorte de estudo, e recorte é escolha, não entrada.
   // O instrumento começa no do perfil — resolvido em `defaultsDo`, não por uma opção "auto".
-  defaults: { direcao: 'identificar', casas: '0-12', cordas: ['1', '2', '3', '4', '5', '6'], pergunta: 'nota', todasAsPosicoes: false, nomesRaros: false, oitavas: '2', grausEscolhidos: [], ...ESCUTA_DEFAULTS },
+  defaults: { direcao: 'identificar', casas: '0-12', cordas: ['1', '2', '3', '4', '5', '6'], pergunta: 'nota', todasAsPosicoes: false, nomesRaros: false, onde: 'qualquer', oitavas: '2', grausEscolhidos: [], ...ESCUTA_DEFAULTS },
   defaultsDo: ctx => ({ instrumento: ctx.params.instrument === 'piano' ? 'piano' : bracoDoPerfil(ctx) }),
+  /**
+   * **O anti-eco apertado** (decisão dele em 30/11): a nota não volta nas duas rodadas seguintes.
+   * Medido, em 600 rodadas: sem isto saíam 8,5 notas distintas em cada 12; o pool aqui é de doze
+   * notas, e repetir cedo é tédio, não treino.
+   */
+  antiEcoForte: true,
+  /**
+   * A área com instância única não existe num braço de seis cordas — medido. Recusar e explicar é a
+   * decisão 13; sortear "o que sobrou" entregaria uma pergunta com duas respostas certas.
+   */
+  problema(s, ctx) {
+    if (s.onde !== 'area' || s.instrumento === 'piano') return null;
+    const tuning = tuningOf(s, ctx);
+    const [de, ate] = fretRange(s);
+    const classes = pcsDosGraus(ctx, arr(s.grausEscolhidos, []));
+    return areaComUmaSo(tuning, LARGURA_DA_AREA, de, ate, classes, xs => xs[0])
+      ? null : ctx.t('player.semAreaUnica');
+  },
   make(s, ctx): Question {
     if (s.instrumento === 'piano') {
       const { lo, hi } = regiao(ctx, { lo: 48, hi: s.oitavas === '1' ? 59 : 71 });
@@ -196,6 +249,75 @@ export const notaNoInstrumento: CatalogItem = {
           reveal: ctx.t('quiz.howManyPositions', { note: nome, n: String(posicoes.length) }),
         };
       }
+      /**
+       * **Os modos de lugar** (30/11). Nos três, o gabarito deixa de ser a altura e passa a ser a
+       * POSIÇÃO: `pitch` aceitaria a mesma nota noutra corda, que é o que se está pedindo para não
+       * fazer. Ver `Expected.posicao`.
+       */
+      const ondePede = String(s.onde ?? 'qualquer');
+      if (ondePede !== 'qualquer' && !porAltura) {
+        const classes = pcsDosGraus(ctx, arr(s.grausEscolhidos, []));
+        const inicio = from === 0 ? 0 : from + 1;
+
+        if (ondePede === 'area') {
+          /**
+           * A área: um trecho destacado em que a nota existe **uma vez só**. `foco` escurece o que
+           * está fora sem recortar o braço — a pessoa continua vendo onde a área fica.
+           */
+          const area = areaComUmaSo(tuning, LARGURA_DA_AREA, inicio, to, classes, pick);
+          if (area) {
+            const nomeDaArea = nomeNaTonalidade(ctx, area.pc, bemol);
+            return {
+              prompt: ctx.t('quiz.tapNoteInArea', { note: nomeDaArea, de: area.janela[0], ate: area.janela[1] }),
+              visual: { kind: 'text', text: '' },
+              surface: { kind: 'fretboard', tuning, from, to, alto: true, foco: true, area: area.janela },
+              expected: { kind: 'posicao', posicoes: [area.posicao] },
+              sound: { groups: [[tuning[area.posicao.corda] + area.posicao.casa]], instrument: vozDoBraco(tuning) },
+              reveal: ctx.t('quiz.atFret', { note: nomeDaArea, fret: area.posicao.casa }),
+            };
+          }
+        }
+
+        if (ondePede === 'perto') {
+          /**
+           * **A nota mais perto da posição destacada**, com a distância em casas e cordas (decisão
+           * dele). O empate entra inteiro no gabarito: duas posições à mesma distância são as duas
+           * certas, e recusar uma delas seria inventar um critério de desempate que ninguém pediu.
+           */
+          const ref: Pos = { corda: str, casa: f };
+          const alvo = pick(classes.filter(pc => pc !== mod(tuning[str] + f, 12)).length
+            ? classes.filter(pc => pc !== mod(tuning[str] + f, 12)) : classes);
+          const alvos = posicoesDaClasse(tuning, alvo, inicio, to, cordasAtivas(tuning, cordas));
+          const perto = maisPertoDe(alvos, ref);
+          if (perto.length) {
+            const nomeAlvo = nomeNaTonalidade(ctx, alvo, bemol);
+            return {
+              prompt: ctx.t('quiz.tapNoteNearest', { note: nomeAlvo }),
+              visual: { kind: 'text', text: '' },
+              surface: { kind: 'fretboard', tuning, from, to, alto: true, foco: true,
+                apoio: { midis: [tuning[str] + f], rotulos: {} } },
+              expected: { kind: 'posicao', posicoes: perto },
+              sound: { groups: [[tuning[perto[0].corda] + perto[0].casa]], instrument: vozDoBraco(tuning) },
+              reveal: ctx.t('quiz.atFret', { note: nomeAlvo, fret: perto[0].casa }),
+            };
+          }
+        }
+
+        // `corda`: o enunciado diz em qual, e só ela responde. A corda é a da posição sorteada, que
+        // já saiu das cordas marcadas no painel.
+        const naCorda = posicoesDaClasse(tuning, mod(m, 12), inicio, to, [str]);
+        if (naCorda.length) {
+          return {
+            prompt: ctx.t('quiz.tapNoteOnString', { note: nome, corda: String(tuning.length - str) }),
+            visual: { kind: 'text', text: '' },
+            surface: { kind: 'fretboard', tuning, from, to, alto: true, foco: true },
+            expected: { kind: 'posicao', posicoes: naCorda },
+            sound: { groups: [[m]], instrument: vozDoBraco(tuning) },
+            reveal: ctx.t('quiz.atFret', { note: nome, fret: naCorda[0].casa }),
+          };
+        }
+      }
+
       return {
         prompt: ctx.t('quiz.tapNoteOnNeck', { note: comOitava(nome) }), visual: { kind: 'text', text: '' },
         surface: { kind: 'fretboard', tuning, from, to, alto: true, foco: true }, expected: gabarito,

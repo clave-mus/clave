@@ -113,7 +113,7 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
   settingsRef.current = settings;
   // `sortearSemEco` é o anti-repetição genérico (OR §3.1): o item gera uniforme, e perguntas cuja
   // RESPOSTA saiu há pouco são regeradas — nunca a mesma duas vezes seguidas, sem o item saber.
-  const make = useCallback(() => sortearSemEco(def.id, () => def.make(settingsRef.current, ctx), Math.random, def.assinatura), [def, ctx, chaveDaPergunta]); // eslint-disable-line react-hooks/exhaustive-deps
+  const make = useCallback(() => sortearSemEco(def.id, () => def.make(settingsRef.current, ctx), Math.random, def.assinatura, def.antiEcoForte === true), [def, ctx, chaveDaPergunta]); // eslint-disable-line react-hooks/exhaustive-deps
   // Por que estas configurações não geram pergunta (decisão 13). Havendo motivo, `make` NUNCA é
   // chamado: o certo é recusar e explicar, não sortear uma pergunta impossível de responder.
   const problema = useMemo(() => def.problema?.(settings, ctx) ?? null, [def, settings, ctx]);
@@ -685,7 +685,8 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
    */
   const tocar = (j: Junta) => (acumula
     ? onJuntar(j)
-    : onAnswer({ kind: 'pitch', midi: j.m }, j.s !== undefined ? `${j.s}:${j.f}` : String(j.m)));
+    // A posição vai junto quando existe: há perguntas em que o lugar é a resposta (`Expected.posicao`).
+    : onAnswer({ kind: 'pitch', midi: j.m, corda: j.s, casa: j.f }, j.s !== undefined ? `${j.s}:${j.f}` : String(j.m)));
   /**
    * ⚠️ **As POSIÇÕES vão junto das alturas** (25/11). Uma digitação de escala é onde se toca: duas
    * cordas dão a mesma altura, e o vão da mão só se mede em casas. Sem isto, o julgamento da
@@ -812,7 +813,13 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
     }
     if (phase === 'wrong') {
       const strings = sf.onlyString !== undefined ? [sf.onlyString] : sf.tuning.map((_, i) => i);
-      for (const s of strings) for (let f = sf.from; f <= sf.to; f++) if (ok({ kind: 'pitch', midi: sf.tuning[s] + f }) || (acumula && alturaEsperada(q.expected, sf.tuning[s] + f))) marks.push({ s, f, color: 'var(--ok)', label: '✓' });
+      for (const s of strings) for (let f = sf.from; f <= sf.to; f++) {
+        // `corda`/`casa` vão na sonda porque o gabarito pode ser a POSIÇÃO: sem elas, o braço não
+        // marcaria em verde o lugar certo de "o Fá na 3ª corda".
+        if (ok({ kind: 'pitch', midi: sf.tuning[s] + f, corda: s, casa: f }) || (acumula && alturaEsperada(q.expected, sf.tuning[s] + f))) {
+          marks.push({ s, f, color: 'var(--ok)', label: '✓' });
+        }
+      }
     }
     /**
      * **A sugestão sai numa cor própria**, e numerada: ela não é o que a pessoa fez nem o gabarito
@@ -868,7 +875,7 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
         <div className="prompt">{q.prompt}</div>
         {ouvir}
         <Fretboard tuning={sf.tuning} from={sf.from} to={sf.to} marks={marks} onlyString={sf.onlyString} naming={naming}
-          alto={sf.alto}
+          alto={sf.alto} foco={sf.area}
           onPick={(s, f) => phase === 'ask' && podeTocar(sf.tuning[s] + f) && tocar({ m: sf.tuning[s] + f, s, f })} />
         {(podeSugerir || (emFocoNoBraco && phase !== 'ask')) && (
           <div className="row" style={{ justifyContent: 'center' }}>

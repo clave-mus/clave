@@ -589,6 +589,7 @@ const en: Shape<typeof pt> = {
     sent: 'Link sent to {email}. Open the email and click to sign in.',
   },
   player: {
+    semAreaUnica: 'On this neck there is no stretch where the note appears only once: with six strings, every note repeats. Pick the bass, or another \'where on the neck\' mode.',
     tonicaSemFamilia: 'Pick at least one chord family.',
     tonicaSemGrau: 'Pick at least one degree of the key.',
     tonicaTriadeSemRaiz: 'A triad without its root leaves only two notes. Pick seventh chords, or turn off \'without the root\'.',
@@ -988,6 +989,11 @@ const en: Shape<typeof pt> = {
     'deslocamento-ritmico': { title: 'Pattern shift', desc: 'A one-beat pattern played in each of its modes: from the first subdivision, then the second, and so on.' },
   },
   settings: {
+    whereOnNeck: 'Where on the neck',
+    whereAny: 'Any position',
+    whereString: 'On a given string',
+    whereNear: 'Nearest the marked position',
+    whereArea: 'Inside the marked area',
     voiceRange: 'Root range',
     voiceLow: 'C3 to B3 (low)',
     voiceMid: 'C4 to B4 (mid)',
@@ -1183,6 +1189,9 @@ const en: Shape<typeof pt> = {
     rhythmGroup_tercinas: 'Triplets',
   },
   quiz: {
+    tapNoteOnString: 'Play {note} on string {corda}',
+    tapNoteNearest: 'Play {note} — the position nearest the marked one',
+    tapNoteInArea: 'Play {note} inside the area (frets {de} to {ate})',
     tonicaPromptCom: 'Sing or imagine the root of {chord}.',
     tonicaPrompt: 'Sing or imagine the root of this chord.',
     tonicaReveal: '{chord} — the root is {note}',

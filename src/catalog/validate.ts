@@ -73,6 +73,14 @@ export function validate(expected: Expected, r: Response): boolean {
       if (r.kind === 'pitch') return r.midi === expected.midi;
       if (r.kind === 'spelled' && r.oct !== undefined) return midi({ letter: mod(r.letter, 7) as 0, acc: r.acc, oct: r.oct }) === expected.midi;
       return false;
+    /**
+     * **A posição, e não a altura**: aceita qualquer uma da lista. Sem corda e casa na resposta não
+     * há o que conferir — é o caso do teclado, onde posição não existe —, e aí ela é falsa em vez
+     * de passar por engano.
+     */
+    case 'posicao':
+      if (r.kind !== 'pitch' || r.corda === undefined || r.casa === undefined) return false;
+      return expected.posicoes.some(p => p.corda === r.corda && p.casa === r.casa);
     case 'spelled':
       // a grafia é o que se pede: uma altura tocada não diz como foi escrita
       if (r.kind !== 'spelled') return false;

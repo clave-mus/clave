@@ -589,6 +589,7 @@ const pt = {
     sent: 'Link enviado para {email}. Abra o e-mail e clique para entrar.',
   },
   player: {
+    semAreaUnica: 'Neste braço não há trecho em que a nota apareça uma vez só: com seis cordas, toda nota se repete. Escolha o baixo, ou outro modo de \'onde no braço\'.',
     tonicaSemFamilia: 'Escolha pelo menos uma família de acorde.',
     tonicaSemGrau: 'Escolha pelo menos um grau do campo.',
     tonicaTriadeSemRaiz: 'Tríade sem a fundamental deixa só duas notas. Escolha tétrades, ou desligue \'sem a fundamental\'.',
@@ -990,6 +991,11 @@ const pt = {
     'deslocamento-ritmico': { title: 'Deslocamento de padrão', desc: 'Um padrão de um tempo, tocado em cada um dos seus modos: da primeira subdivisão, depois da segunda, e assim por diante.' },
   },
   settings: {
+    whereOnNeck: 'Onde no braço',
+    whereAny: 'Qualquer posição',
+    whereString: 'Numa corda dada',
+    whereNear: 'Mais perto da posição destacada',
+    whereArea: 'Dentro da área destacada',
     voiceRange: 'Faixa da tônica',
     voiceLow: 'Dó3 a Si3 (grave)',
     voiceMid: 'Dó4 a Si4 (média)',
@@ -1185,6 +1191,9 @@ const pt = {
     rhythmGroup_tercinas: 'Tercinas',
   },
   quiz: {
+    tapNoteOnString: 'Toque {note} na {corda}ª corda',
+    tapNoteNearest: 'Toque {note} — a posição mais perto da marcada',
+    tapNoteInArea: 'Toque {note} dentro da área (casas {de} a {ate})',
     tonicaPromptCom: 'Cante ou imagine a fundamental de {chord}.',
     tonicaPrompt: 'Cante ou imagine a fundamental deste acorde.',
     tonicaReveal: '{chord} — a fundamental é {note}',
