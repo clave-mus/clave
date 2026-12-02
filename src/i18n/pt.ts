@@ -257,6 +257,9 @@ const pt = {
     carouselHint: 'Arraste para o lado, ou toque numa lateral para trocar. A rotina do meio é a que está há mais tempo sem prática.',
   },
   presets: {
+    escritoTres: 'Três notas no instrumento',
+    escritoGrauConjunto: 'Quatro notas, grau conjunto',
+    escritoFrase: 'Frase de cinco notas',
     notaComumSoFundamental: 'A nota como fundamental',
     notaComumTriades: 'Fundamental, terça e quinta de tríades',
     notaComumComSetima: 'Com sétima',
@@ -905,6 +908,15 @@ const pt = {
     partArpeggio: 'O arpejo',
     noPair: 'Os acordes marcados não têm os papéis marcados: uma tríade não tem sétima. Marque mais acordes, ou mais papéis.',
   },
+  playWritten: {
+    howMany: 'Quantas notas',
+    leap: 'Maior salto entre notas',
+    leapStep: 'Grau conjunto',
+    leapThird: 'Até uma terça',
+    leapFifth: 'Até uma quinta',
+    leapOctave: 'Até uma oitava',
+    prompt: 'Toque o que está escrito, na ordem. O ritmo não conta — só as notas.',
+  },
   melodyHarmony: {
     sound: 'Como soa',
     soundPedal: 'Pedal (sustenta)',
@@ -965,6 +977,7 @@ const pt = {
     'ouvido-intervalo': { title: 'Intervalo melódico', desc: 'As notas soam uma depois da outra, subindo ou descendo — ouça e reconheça o intervalo.' },
 'ouvido-intervalo-harmonico': { title: 'Intervalo harmônico', desc: 'Duas notas soam juntas depois do contexto — diga que intervalo é. Dá para ouvir cada nota sozinha, apontá-las na superfície, ou audiá-las uma a uma.' },
     'nota-comum': { title: 'Nota em várias funções', desc: 'Uma nota parada, e os acordes em que ela cabe: solfeje o arpejo a partir dela. Inspirado no ear training do Tim Collins.' },
+    'tocar-o-que-esta-escrito': { title: 'Tocar o que está escrito', desc: 'Uma frase curta na pauta, e você a toca no seu instrumento, na ordem. O ritmo não conta.' },
     'ouvido-acorde': { title: 'Qualidades de acordes', desc: 'Reconheça a qualidade do acorde que soa — maior, menor, com sétima, alterado.' },
     'ouvido-campo': { title: 'Graus do campo harmônico', desc: 'Ouça a cadência e diga que grau do campo soou — com empréstimos modais, se quiser.' },
     'mapa-do-braco': { title: 'Mapa do braço', desc: 'Arpejos do campo aparecem no braço e você nomeia uma nota por vez. Cante junto: é o que fixa onde cada nota mora.' },

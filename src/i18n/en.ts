@@ -257,6 +257,9 @@ const en: Shape<typeof pt> = {
     carouselHint: 'Drag sideways, or tap a side card to switch. The one in the middle has gone longest without practice.',
   },
   presets: {
+    escritoTres: 'Three notes on the instrument',
+    escritoGrauConjunto: 'Four notes, stepwise',
+    escritoFrase: 'Five-note phrase',
     notaComumSoFundamental: 'The note as the root',
     notaComumTriades: 'Root, third and fifth of triads',
     notaComumComSetima: 'With sevenths',
@@ -905,6 +908,15 @@ const en: Shape<typeof pt> = {
     partArpeggio: 'The arpeggio',
     noPair: 'The chords you picked do not have the roles you picked: a triad has no seventh. Pick more chords, or more roles.',
   },
+  playWritten: {
+    howMany: 'How many notes',
+    leap: 'Largest leap between notes',
+    leapStep: 'Stepwise',
+    leapThird: 'Up to a third',
+    leapFifth: 'Up to a fifth',
+    leapOctave: 'Up to an octave',
+    prompt: 'Play what is written, in order. Rhythm does not count — only the notes.',
+  },
   melodyHarmony: {
     sound: 'How it sounds',
     soundPedal: 'Pedal (sustains)',
@@ -963,6 +975,7 @@ const en: Shape<typeof pt> = {
     'ouvido-intervalo': { title: 'Melodic interval', desc: 'The notes sound one after the other, going up or down — listen and name the interval.' },
 'ouvido-intervalo-harmonico': { title: 'Harmonic interval', desc: 'Two notes sound together after the context — say which interval it is. You can hear each note on its own, point them out on a surface, or audiate them one by one.' },
     'nota-comum': { title: 'A note in many roles', desc: 'One note held still, and the chords it fits into: sing the arpeggio from it. Inspired by Tim Collins\u2019 ear training.' },
+    'tocar-o-que-esta-escrito': { title: 'Play what is written', desc: 'A short phrase on the staff, played on your instrument in order. Rhythm does not count.' },
     'ouvido-acorde': { title: 'Chord qualities', desc: 'Recognise the quality of the chord you hear — major, minor, seventh, altered.' },
     'ouvido-campo': { title: 'Harmonic field degrees', desc: 'Hear the cadence and name which degree of the field was played — with borrowed chords, if you like.' },
     'mapa-do-braco': { title: 'Fretboard map', desc: 'Arpeggios from the key appear on the neck and you name one note at a time. Sing along — that is what makes the positions stick.' },

@@ -68,7 +68,7 @@ export const PORTAS: readonly Porta[] = [
   {
     id: 'leitura',
     // "Da nota escrita ao som": tudo com etiqueta `notation.*`, altura e ritmo.
-    itens: ['nota-na-pauta', 'intervalo-na-pauta', 'acorde-na-pauta', 'pauta-escala', 'pauta-armadura', 'leitura', 'ritmo'],
+    itens: ['nota-na-pauta', 'intervalo-na-pauta', 'acorde-na-pauta', 'pauta-escala', 'pauta-armadura', 'leitura', 'ritmo', 'tocar-o-que-esta-escrito'],
   },
   {
     id: 'ritmo',

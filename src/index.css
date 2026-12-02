@@ -1180,7 +1180,50 @@ select.sel {
  * para pedir rolagem. Com 46svh o braço fica em ~172 px, as cordas em ~41 px (contra os 24 px que
  * ele tinha antes do modo alto), e tudo cabe.
  */
-.foco-exercicio .stage.braco.em-foco .fret-svg { max-height: 46svh; }
+/**
+ * **A altura do braço no foco**, e o número mudou em 30/11 quando o violão entrou na conta.
+ *
+ * Os 46svh de 25/11 foram medidos num **baixo**: quatro cordas dão 184 unidades de desenho, e a
+ * casa saía com 41 px. Um **violão** tem seis cordas e 272 unidades — com o mesmo teto, a casa cai
+ * para 28 px, metade de um alvo de dedo. O teto subiu para 56svh, que é o que sobra depois do
+ * enunciado e da faixa de notas.
+ *
+ * Com pauta à vista (`tocar-o-que-esta-escrito`), ela come parte do orçamento e o braço cede —
+ * ver a nota do orçamento, abaixo.
+ */
+.foco-exercicio .stage.braco.em-foco .fret-svg { max-height: 56svh; }
+.foco-exercicio .stage.braco.em-foco:has(.pauta-do-enunciado) .fret-svg { max-height: 46svh; }
+/**
+ * **A pauta do enunciado sobre fundo claro**, porque o palco do braço é escuro e a pauta não.
+ *
+ * E em foco ela encolhe: no `tocar-o-que-esta-escrito` a altura é disputada com o braço, e medido
+ * em 812×375 a casa caía para 28 px — metade de um alvo de dedo — se a pauta ficasse no tamanho
+ * cheio.
+ */
+/**
+ * ⚠️ **Tintas FIXAS**, as mesmas das teclas do piano: o palco do braço é escuro nos dois temas, e
+ * `--ink` inverte. Pôr a pauta sobre `--ground` com tinta `--ink` daria branco sobre branco no tema
+ * claro — é o erro que o `Fretboard` documenta desde 20/11 e que eu quase repeti aqui.
+ */
+.pauta-do-enunciado {
+  background: var(--key-white); --staff-ink: var(--key-black);
+  border-radius: 12px; padding: 4px 8px; margin-inline: auto; max-width: 100%;
+}
+/**
+ * **O orçamento de altura, no foco com pauta** — medido em 812×375 no `tocar-o-que-esta-escrito`:
+ *
+ *   pauta 83 + enunciado 19 + braço 173 + faixa de notas 111 = 431  numa tela de 375
+ *
+ * Três cortes, nesta ordem de prioridade: a pauta encolhe (é leitura de três notas, não partitura),
+ * a faixa de notas tocadas fica compacta, e o braço fica como está — porque é nele que o dedo
+ * acerta, e foi medindo a casa que esta tela inteira foi desenhada.
+ */
+.foco-exercicio .stage.braco.em-foco .pauta-do-enunciado .staff-svg,
+.foco-exercicio .stage.teclado.em-foco .pauta-do-enunciado .staff-svg { max-height: 13svh; }
+.foco-exercicio .stage.braco.em-foco .pauta-do-enunciado { padding: 2px 6px; }
+.foco-exercicio .stage.braco.em-foco .seq-casa { min-height: 34px; font-size: 14px; }
+.foco-exercicio .stage.braco.em-foco .seq-acoes { gap: 6px; }
+.foco-exercicio .stage.braco.em-foco .seq-acoes .btn { padding-block: 6px; }
 /**
  * **O disco de tocar encolhe no foco** — medido em 26/11, quando o braço de "Qual nota tocou?"
  * entrou em foco e os números das casas saíram cortados: o disco são 128 px dos 375 que a tela

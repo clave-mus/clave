@@ -766,6 +766,22 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
     return (
       <div className={`stage dark teclado ${emFocoNoTeclado ? 'em-foco' : ''}`}>
         {fb}
+        {/**
+          * **A pauta do ENUNCIADO, acima da superfície de toque.**
+          *
+          * Este ramo desenha o braço (ou o teclado) da superfície e ignorava o visual — e até
+          * 30/11 isso nunca fez falta, porque nenhum item mostrava pauta e pedia para tocar.
+          * Medido naquele dia, antes de criar o `tocar-o-que-esta-escrito`: zero itens cruzavam as
+          * duas coisas. Com ele, a pauta sumia e o enunciado pedia para tocar o que não se via.
+          *
+          * Em foco ela encolhe (ver o CSS), porque ali a altura é disputada com a superfície.
+          */}
+        {v.kind === 'staff' && (
+          <div className="pauta-do-enunciado">
+            <Staff clef={v.clef} fifths={v.fifths} columns={v.columns.map(c => ({ notes: c.map(n => ({ note: n })) }))}
+              colWidth={v.columns.length > 4 ? 44 : 64} />
+          </div>
+        )}
         <div className="prompt">{q.prompt}</div>
         {ouvir}
         <div style={{ width: '100%', marginTop: 16, display: 'flex', justifyContent: 'center' }}>
@@ -885,6 +901,22 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
     return (
       <div className={`stage dark braco ${emFocoNoBraco ? 'em-foco' : ''}`}>
         {fb}
+        {/**
+          * **A pauta do ENUNCIADO, acima da superfície de toque.**
+          *
+          * Este ramo desenha o braço (ou o teclado) da superfície e ignorava o visual — e até
+          * 30/11 isso nunca fez falta, porque nenhum item mostrava pauta e pedia para tocar.
+          * Medido naquele dia, antes de criar o `tocar-o-que-esta-escrito`: zero itens cruzavam as
+          * duas coisas. Com ele, a pauta sumia e o enunciado pedia para tocar o que não se via.
+          *
+          * Em foco ela encolhe (ver o CSS), porque ali a altura é disputada com a superfície.
+          */}
+        {v.kind === 'staff' && (
+          <div className="pauta-do-enunciado">
+            <Staff clef={v.clef} fifths={v.fifths} columns={v.columns.map(c => ({ notes: c.map(n => ({ note: n })) }))}
+              colWidth={v.columns.length > 4 ? 44 : 64} />
+          </div>
+        )}
         <div className="prompt">{q.prompt}</div>
         {ouvir}
         <Fretboard tuning={sf.tuning} from={sf.from} to={sf.to} marks={marks} onlyString={sf.onlyString} naming={naming}
