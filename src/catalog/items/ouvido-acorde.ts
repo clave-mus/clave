@@ -321,8 +321,8 @@ export const ouvidoAcorde: CatalogItem = {
           // de quem usa e as inversões somam até 19 semitons. Com a região padrão o acorde chegava
           // a MIDI 83 — onze semitons acima da última tecla desenhada —, e não havia onde clicar a
           // resposta. Erro de configuração aparecendo como erro da pessoa.
-          ? { kind: 'keyboard' as const, ...faixaQueCabe(ms), quantas: ms.length }
-          : { kind: 'fretboard' as const, tuning, from: 0, to: 12, quantas: ms.length };
+          ? { kind: 'keyboard' as const, ...faixaQueCabe(ms), quantas: ms.length, foco: true }
+          : { kind: 'fretboard' as const, tuning, from: 0, to: 12, quantas: ms.length, alto: true, foco: true };
       return {
         prompt: ctx.t('quiz.drawChord', { chord: chordName(ctx.t, type) }), visual: { kind: 'ear' },
         surface: superficie, expected: { kind: 'contorno', midis: ms, ordenada: false },

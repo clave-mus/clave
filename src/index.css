@@ -1192,3 +1192,34 @@ select.sel {
 .foco-exercicio .stage.braco.em-foco .listen { width: 76px; height: 76px; }
 .foco-exercicio .stage.braco.em-foco .listen svg { width: 22px; height: 22px; }
 .foco-exercicio .stage.braco.em-foco .sequencia { margin-top: 4px !important; }
+
+/**
+ * **O teclado em foco** (30/11), e o motivo é o oposto do braço.
+ *
+ * Medido em 812×375 antes de escrever: a tecla já é alvo de dedo — 48 px de largura com duas
+ * oitavas —, e o que atrapalhava era a **rolagem**: o documento tinha 836 px numa tela de 375, e
+ * enunciado e teclado não cabiam juntos. Tirando a moldura, cabem.
+ *
+ * ⚠️ **E a tecla precisa de teto.** Com uma oitava só, o SVG esticava para a largura disponível e
+ * a tecla branca saía com **448 px de altura** — mais que a tela inteira, e um piano que nenhuma
+ * mão reconhece.
+ *
+ * O teto é **70svh**, e o número saiu de medir duas vezes: com 38svh a tecla encolheu para 30 px de
+ * largura — menos que os 48 px que ela tinha **sem** foco, porque o SVG escala por igual e apertar
+ * a altura aperta a largura junto. Com 70svh sobra o enunciado e o avançar, e a tecla volta a ser
+ * alvo de dedo.
+ */
+.foco-exercicio .stage.teclado.em-foco {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px var(--pad);
+}
+.foco-exercicio .stage.teclado.em-foco .prompt { font-size: 15px; line-height: 1.25; margin: 0; }
+.foco-exercicio .stage.teclado.em-foco .kbd-svg { max-height: 70svh; }
+/* O disco de tocar encolhe aqui também — ver a nota no braço. */
+.foco-exercicio .stage.teclado.em-foco .listen { width: 76px; height: 76px; }
+.foco-exercicio .stage.teclado.em-foco .listen svg { width: 22px; height: 22px; }

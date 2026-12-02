@@ -285,8 +285,8 @@ export const melodiaDeOuvido: CatalogItem = {
       // O teclado cobre **o que soou**, não só a região: `caberNaFaixa` pode empurrar o contexto
       // acima do teto quando ele não cabe inteiro, e a tela não pode mentir sobre o que soou (o
       // teste `superficie-cobre-o-som` guarda isso desde 09/11).
-      : onde === 'teclado' ? { kind: 'keyboard', lo: Math.min(lo, ...grupos.flat()), hi: Math.max(hi, ...grupos.flat()), quantas: n }
-      : { kind: 'fretboard', tuning, from: 0, to: 12, quantas: n, apoio: partida };
+      : onde === 'teclado' ? { kind: 'keyboard', lo: Math.min(lo, ...grupos.flat()), hi: Math.max(hi, ...grupos.flat()), quantas: n, foco: true }
+      : { kind: 'fretboard', tuning, from: 0, to: 12, quantas: n, apoio: partida, alto: true, foco: true };
 
     return {
       prompt: ctx.t('quiz.earMelody'),

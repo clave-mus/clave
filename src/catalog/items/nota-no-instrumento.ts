@@ -195,7 +195,7 @@ export const notaNoInstrumento: CatalogItem = {
         return {
           prompt: ctx.t('quiz.tapNote', { note: raro ?? nomeNaTonalidade(ctx, p, Math.random() < 0.5) }),
           visual: { kind: 'text', text: '' },
-          surface: { kind: 'keyboard', lo, hi }, expected: { kind: 'pitchClass', pc: p },
+          surface: { kind: 'keyboard', lo, hi, foco: true }, expected: { kind: 'pitchClass', pc: p },
           sound: { groups: [[soa]] },
           // Com o nome raro, a revelação mostra os dois: é a informação que o modo existe para dar.
           reveal: raro ? `${raro} = ${nomeNaTonalidade(ctx, p)}` : nomeNaTonalidade(ctx, p),

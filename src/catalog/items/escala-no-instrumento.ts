@@ -291,7 +291,7 @@ export const escalaNoInstrumento: CatalogItem = {
       return {
         prompt: ctx.t('scaleOnInstrument.drawPrompt', { scale: certa }),
         visual: { kind: 'ear' },
-        surface: { kind: 'keyboard', ...faixaQueCabe(midis), quantas: midis.length },
+        surface: { kind: 'keyboard', ...faixaQueCabe(midis), quantas: midis.length, foco: true },
         expected: { kind: 'contorno', midis, ordenada: false },
         // Ouvir a escala é escolha de quem responde: ela não toca sozinha, ou o exercício viraria
         // ditado. É o *"poder ouvir a escala"* do rascunho dele.

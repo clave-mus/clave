@@ -187,7 +187,18 @@ export type Surface =
    * Mesma regra do `sequence`: nada é enviado antes de estar cheia, e a pessoa pode desfazer o
    * último toque. Meia resposta não é resposta.
    */
-  | { kind: 'keyboard'; lo: number; hi: number; quantas?: number; apoio?: Apoio }
+  | { kind: 'keyboard'; lo: number; hi: number; quantas?: number; apoio?: Apoio;
+      /**
+       * **O teclado é o exercício**: a moldura do app sai no celular deitado, como no braço.
+       *
+       * Entrou em 30/11, e o motivo aqui é o oposto do braço — medido em 812×375: a tecla já é
+       * alvo de dedo (48 px de largura com duas oitavas), e o que atrapalha é a **rolagem**. O
+       * documento tinha 836 px numa tela de 375, e enunciado e teclado não cabiam juntos.
+       *
+       * ⚠️ Com uma oitava só, a tecla saía com **448 px de altura** — mais que a tela inteira. O
+       * teto de altura mora no CSS, junto do foco.
+       */
+      foco?: boolean }
   | { kind: 'fretboard'; tuning: readonly number[]; from: number; to: number; onlyString?: number; quantas?: number; apoio?: Apoio;
       /**
        * Cordas com o dobro do espaçamento. Medido em 25/11 num celular deitado: com o espaçamento

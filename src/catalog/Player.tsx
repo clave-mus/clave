@@ -661,9 +661,15 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
    * braço é o exercício (`alto`), não em toda pergunta de braço.
    */
   const tela = useTela();
+  /**
+   * **O foco vale para o braço e para o teclado** (30/11). A condição é a mesma — a superfície
+   * declarou que ela É o exercício —, e o que muda é a classe do palco, porque o CSS de cada um
+   * aperta coisas diferentes: no braço, a altura das cordas; no teclado, a das teclas.
+   */
   const bracoEOExercicio = sf.kind === 'fretboard' && sf.foco === true;
   const emFocoNoBraco = bracoEOExercicio && !tela.cabeAMoldura;
-  useFocoDeTela(emFocoNoBraco);
+  const emFocoNoTeclado = sf.kind === 'keyboard' && sf.foco === true && !tela.cabeAMoldura;
+  useFocoDeTela(emFocoNoBraco || emFocoNoTeclado);
   /**
    * Quantas alturas a superfície espera antes de valer. `1` (ou ausente) é o caminho de sempre:
    * um toque é a resposta.
@@ -758,7 +764,7 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
     if (acumula && phase !== 'ask') for (const j of juntadas) marks[j.m] = phase === 'right' ? 'var(--ok)' : 'var(--err)';
     if (phase === 'wrong') for (let m = sf.lo; m <= sf.hi; m++) if (ok({ kind: 'pitch', midi: m }) || (acumula && alturaEsperada(q.expected, m))) marks[m] = 'var(--ok)';
     return (
-      <div className="stage dark">
+      <div className={`stage dark teclado ${emFocoNoTeclado ? 'em-foco' : ''}`}>
         {fb}
         <div className="prompt">{q.prompt}</div>
         {ouvir}
@@ -766,6 +772,13 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
           <Keyboard lo={sf.lo} hi={sf.hi} marks={marks} marcasComTexto={sf.apoio?.rotulos ?? {}} naming={naming}
             onPress={m => phase === 'ask' && tocar({ m })} labels="do" />
         </div>
+        {/* No foco o rodapé do Player some, e com ele o avançar e a revelação — como no braço. */}
+        {emFocoNoTeclado && phase !== 'ask' && (
+          <div className="row" style={{ justifyContent: 'center' }}>
+            {phase === 'wrong' && <span className="muted" style={{ fontSize: 13 }}>{t('player.answer')} <b>{q.reveal}</b></span>}
+            <Btn onClick={onNext} tone="mu">{t('player.next')}</Btn>
+          </div>
+        )}
         {acoes}
       </div>
     );
