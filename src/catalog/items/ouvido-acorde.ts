@@ -393,7 +393,7 @@ export const ouvidoAcorde: CatalogItem = {
         : { kind: 'fretboard', tuning, from: 0, to: 12, marks: ms.map(m => casaDaAltura(tuning, m)).filter((c): c is { s: number; f: number } => c !== null) };
       return {
         prompt: s.instrumento === 'nome'
-          ? ctx.t('quiz.audiateChordByName', { chord: chordName(ctx.t, type) })
+          ? ctx.t('quiz.audiateChordByName', { chord: chordName(ctx.t, type, ctx.conv) })
           : ctx.t(s.instrumento === 'pauta' ? 'quiz.audiateChord' : 'quiz.audiateChordOnInstrument'),
         visual,
         surface: { kind: 'autoavaliacao' }, expected: { kind: 'option', id: 'facil' },
@@ -407,7 +407,7 @@ export const ouvidoAcorde: CatalogItem = {
             { id: 'resposta', label: ctx.t('quiz.partAnswer'), groups: ms.map(m => [m]) },
           ],
         },
-        autoplay: false, reveal: chordName(ctx.t, type), presentation: vozDaPergunta(s, noBraco),
+        autoplay: false, reveal: chordName(ctx.t, type, ctx.conv), presentation: vozDaPergunta(s, noBraco),
       };
     }
 
@@ -448,10 +448,10 @@ export const ouvidoAcorde: CatalogItem = {
           ? { kind: 'keyboard' as const, ...faixaQueCabe(ms), quantas: ms.length, foco: true }
           : { kind: 'fretboard' as const, tuning, from: 0, to: 12, quantas: ms.length, alto: true, foco: true };
       return {
-        prompt: ctx.t('quiz.drawChord', { chord: chordName(ctx.t, type) }), visual: { kind: 'ear' },
+        prompt: ctx.t('quiz.drawChord', { chord: chordName(ctx.t, type, ctx.conv) }), visual: { kind: 'ear' },
         surface: superficie, expected: { kind: 'contorno', midis: ms, ordenada: false },
         sound: { groups: [ms], partes: porNota(ms), instrument: !naPauta && !noPiano ? vozDoBraco(tuning) : undefined },
-        autoplay: true, reveal: chordName(ctx.t, type), presentation: vozDaPergunta(s, !naPauta && !noPiano),
+        autoplay: true, reveal: chordName(ctx.t, type, ctx.conv), presentation: vozDaPergunta(s, !naPauta && !noPiano),
       };
     }
     /**
@@ -488,7 +488,7 @@ export const ouvidoAcorde: CatalogItem = {
         : {}),
       // O timbre é o padrão de `SoundContent`, que **é piano** — um voicing de piano tocado com voz
       // de braço soaria como coisa nenhuma, e é o defeito que ele pegou em 13/11 no audiar.
-      sound: { groups: [soam], partes: porNota(soam) }, autoplay: true, reveal: chordName(ctx.t, type), presentation: vozDaPergunta(s),
+      sound: { groups: [soam], partes: porNota(soam) }, autoplay: true, reveal: chordName(ctx.t, type, ctx.conv), presentation: vozDaPergunta(s),
     };
   },
 };

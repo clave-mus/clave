@@ -1181,18 +1181,28 @@ select.sel {
  * ele tinha antes do modo alto), e tudo cabe.
  */
 /**
- * **A altura do braço no foco**, e o número mudou em 30/11 quando o violão entrou na conta.
+ * **O braço ocupa o que sobra** — e isto substitui três tentativas de teto em `svh`.
  *
- * Os 46svh de 25/11 foram medidos num **baixo**: quatro cordas dão 184 unidades de desenho, e a
- * casa saía com 41 px. Um **violão** tem seis cordas e 272 unidades — com o mesmo teto, a casa cai
- * para 28 px, metade de um alvo de dedo. O teto subiu para 56svh, que é o que sobra depois do
- * enunciado e da faixa de notas.
+ * Os 46svh de 25/11 foram medidos num baixo com uma composição de tela; depois vieram o violão (6
+ * cordas, 272 unidades contra 184), a pauta do enunciado, a faixa de notas tocadas e a fileira de
+ * pedaços de som — e **cada item tem um conjunto diferente de peças acima e abaixo**. Medido em
+ * 01/12: com teto fixo, a `melodia-de-ouvido` em foco somava 472 px numa tela de 375.
  *
- * Com pauta à vista (`tocar-o-que-esta-escrito`), ela come parte do orçamento e o braço cede —
- * ver a nota do orçamento, abaixo.
+ * Número fixo não resolve isso; deixar o braço ser o elástico resolve. `flex: 1 1 0` com
+ * `min-height: 0` o faz encolher até caber, e o `viewBox` mantém a proporção — o desenho fica
+ * menor, nunca deformado.
  */
-.foco-exercicio .stage.braco.em-foco .fret-svg { max-height: 56svh; }
-.foco-exercicio .stage.braco.em-foco:has(.pauta-do-enunciado) .fret-svg { max-height: 46svh; }
+.foco-exercicio .stage.braco.em-foco .fret-svg,
+.foco-exercicio .stage.teclado.em-foco .kbd-svg {
+  flex: 1 1 0;
+  /**
+   * **O piso de 170 px é o que separa "menor" de "inútil".** Sem ele, o item com mais peças
+   * espremia o braço a 113 px — casa de 19 px, metade de um dedo. Com ele, o pior caso medido (um
+   * violão de seis cordas na `melodia-de-ouvido`) fica em 27 px, e o baixo em 40.
+   */
+  min-height: 170px;
+  max-height: none;
+}
 /**
  * **A pauta do enunciado sobre fundo claro**, porque o palco do braço é escuro e a pauta não.
  *
@@ -1241,6 +1251,20 @@ select.sel {
  */
 .stage.braco .linha-de-ouvir { justify-content: center; gap: 12px; align-items: center; }
 .stage.braco .linha-depois { min-height: 26px; }
+/**
+ * **No foco, tudo o que não é o braço encolhe** — medido em 01/12 na `melodia-de-ouvido`, que é o
+ * item com mais peças: a linha do disco somava 78 px porque carrega, lado a lado, o disco (56), a
+ * dica (18) e a fileira de pedaços de som (64, dos quais 17 eram só o rótulo "ouvir em pedaços").
+ *
+ * O rótulo sai, os pedaços ficam miúdos e a faixa de notas se aperta. O braço é elástico e fica
+ * com o que sobrar — ver a nota acima.
+ */
+.foco-exercicio .stage.braco.em-foco .listen-partes > .eyebrow { display: none; }
+.foco-exercicio .stage.braco.em-foco .listen-partes { gap: 2px; margin-top: 0; }
+.foco-exercicio .stage.braco.em-foco .listen-parte { padding-block: 4px; font-size: 13px; }
+.foco-exercicio .stage.braco.em-foco .hint { font-size: 12px; }
+.foco-exercicio .stage.braco.em-foco .seq-casa { min-height: 30px; }
+.foco-exercicio .stage.braco.em-foco .seq-acoes .btn { padding-block: 4px; font-size: 13px; }
 /* No foco o disco encolhe mais: o braço precisa da altura, e o disco é só um botão. */
 .foco-exercicio .stage.braco.em-foco .linha-de-ouvir .listen { width: 56px; height: 56px; }
 .foco-exercicio .stage.braco.em-foco .linha-de-ouvir .listen svg { width: 18px; height: 18px; }
@@ -1271,7 +1295,7 @@ select.sel {
   padding: 8px var(--pad);
 }
 .foco-exercicio .stage.teclado.em-foco .prompt { font-size: 15px; line-height: 1.25; margin: 0; }
-.foco-exercicio .stage.teclado.em-foco .kbd-svg { max-height: 70svh; }
+
 /* O disco de tocar encolhe aqui também — ver a nota no braço. */
 .foco-exercicio .stage.teclado.em-foco .listen { width: 76px; height: 76px; }
 .foco-exercicio .stage.teclado.em-foco .listen svg { width: 22px; height: 22px; }
