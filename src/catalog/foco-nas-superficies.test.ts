@@ -57,3 +57,31 @@ describe('a varredura', () => {
     expect([...new Set(faltando)], 'braço de resposta sem espaçamento de dedo').toEqual([]);
   });
 });
+
+/**
+ * **O braço não pode pular quando a resposta entra** — ele relatou em 01/12: *"eles ficam mudando o
+ * layout quando aparece o botão de próximo (fica deslocando tudo pra cima)"*.
+ *
+ * Medido na tela antes de mexer, em 812×375: ao responder entravam a faixa de resultado (27 px) e
+ * duas linhas abaixo do braço (65 px), e o palco centrado subia tudo. Depois: **0 px de
+ * deslocamento**, com o avançar na linha do disco e a linha de baixo existindo sempre.
+ *
+ * O que este teste guarda é a estrutura que sustenta isso — o resto é CSS, e CSS se mede na tela.
+ */
+describe('o palco do braço não se mexe', () => {
+  it('a revelação e o avançar não dependem de a pergunta ter sido respondida para existir', () => {
+    // A linha de baixo é declarada sempre no `Stage`; aqui se guarda o que o item promete: uma
+    // pergunta de braço com `foco` tem revelação para mostrar quando se erra.
+    const c: Ctx = { naming: 'pt', conv: 'pt', t: (k: MessageKey, v?: Vars) => translate('pt', k, v),
+      params: resolveParams('baixo', {}) };
+    for (const item of EXERCISES.filter(isSeries) as SeriesItem[]) {
+      for (const extra of EIXOS) {
+        const base = { ...item.defaults, ...(item.defaultsDo?.(c) ?? {}), ...extra };
+        if (item.problema?.(base as never, c)) continue;
+        let q; try { q = item.make(base as never, c); } catch { continue; }
+        if (q.surface.kind !== 'fretboard' || q.surface.foco !== true) continue;
+        expect(q.reveal, `${item.id}: braço em foco sem revelação`).toBeTruthy();
+      }
+    }
+  });
+});

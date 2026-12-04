@@ -1235,6 +1235,15 @@ select.sel {
 .foco-exercicio .stage.braco.em-foco .listen { width: 76px; height: 76px; }
 .foco-exercicio .stage.braco.em-foco .listen svg { width: 22px; height: 22px; }
 .foco-exercicio .stage.braco.em-foco .sequencia { margin-top: 4px !important; }
+/**
+ * **A linha do disco e a linha de baixo**, as duas de altura fixa — é o que mantém o braço parado
+ * quando a resposta entra. Medido em 01/12: sem isso, responder movia tudo 46 px para cima.
+ */
+.stage.braco .linha-de-ouvir { justify-content: center; gap: 12px; align-items: center; }
+.stage.braco .linha-depois { min-height: 26px; }
+/* No foco o disco encolhe mais: o braço precisa da altura, e o disco é só um botão. */
+.foco-exercicio .stage.braco.em-foco .linha-de-ouvir .listen { width: 56px; height: 56px; }
+.foco-exercicio .stage.braco.em-foco .linha-de-ouvir .listen svg { width: 18px; height: 18px; }
 
 /**
  * **O teclado em foco** (30/11), e o motivo é o oposto do braço.

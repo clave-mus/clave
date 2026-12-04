@@ -918,30 +918,38 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
           </div>
         )}
         <div className="prompt">{q.prompt}</div>
-        {ouvir}
+        {/**
+          * **O avançar fica NA LINHA DO DISCO, acima do braço** — pedido dele em 01/12:
+          *
+          * > *"eles ficam mudando o layout quando aparece o botão de próximo (fica deslocando tudo
+          * > pra cima). mudar isso seria bom. poderíamos pôr o botão de próximo em cima do braço,
+          * > do lado do botão de play, quem sabe"*
+          *
+          * Medido antes de mexer, em 812×375: ao responder entravam a faixa de resultado (27 px) e
+          * duas linhas abaixo do braço (65 px), e como o palco é centrado tudo subia junto. Com o
+          * avançar aqui, o que aparece depois da resposta **não muda a altura de nada**.
+          */}
+        <div className="row linha-de-ouvir">
+          {ouvir}
+          {emFocoNoBraco && phase !== 'ask' && <Btn onClick={onNext} tone="mu">{t('player.next')}</Btn>}
+        </div>
         <Fretboard tuning={sf.tuning} from={sf.from} to={sf.to} marks={marks} onlyString={sf.onlyString} naming={naming}
           alto={sf.alto} foco={sf.area}
           onPick={(s, f) => phase === 'ask' && podeTocar(sf.tuning[s] + f) && tocar({ m: sf.tuning[s] + f, s, f })} />
-        {(podeSugerir || (emFocoNoBraco && phase !== 'ask')) && (
-          <div className="row" style={{ justifyContent: 'center' }}>
-            {podeSugerir && <Btn small tone="ghost" onClick={pedirSugestao} disabled={semMais}>{t('scaleOnInstrument.suggest')}</Btn>}
-            {/**
-              * ⚠️ **O avançar mora aqui no foco** — o rodapé do Player é parte da moldura que some,
-              * e com ela ia o botão de próxima. Ele relatou em 25/11: *"ao acertar e pedir pra ver
-              * um desenho que não fez, some o botão de próximo"*. Ele não sumia ao pedir sugestão;
-              * ele nunca esteve lá, no foco.
-              */}
-            {/* `phase` já está estreitado para right/wrong pela condição do bloco. */}
-            {emFocoNoBraco && <Btn onClick={onNext} tone="mu">{t('player.next')}</Btn>}
-            {semMais && <span className="muted" style={{ fontSize: 13 }}>{t('scaleOnInstrument.noMoreSuggestions')}</span>}
-          </div>
-        )}
-        {/* No foco, a revelação também não tem rodapé onde morar. */}
-        {emFocoNoBraco && phase === 'wrong' && (
-          <div className="row" style={{ justifyContent: 'center' }}>
+        {/**
+          * **A linha de baixo existe sempre**, mesmo vazia: é o que impede o braço de pular quando a
+          * revelação ou o botão de sugestão aparecem. Reservar o lugar custa 20 px e vale o braço
+          * parado — ele relatou o pulo como incômodo no mesmo dia.
+          */}
+        <div className="row linha-depois" style={{ justifyContent: 'center' }}>
+          {podeSugerir && <Btn small tone="ghost" onClick={pedirSugestao} disabled={semMais}>{t('scaleOnInstrument.suggest')}</Btn>}
+          {semMais && <span className="muted" style={{ fontSize: 13 }}>{t('scaleOnInstrument.noMoreSuggestions')}</span>}
+          {emFocoNoBraco && phase === 'wrong' && (
             <span className="muted" style={{ fontSize: 13 }}>{t('player.answer')} <b>{q.reveal}</b></span>
-          </div>
-        )}
+          )}
+          {/* Sem nada a mostrar, a linha segura a própria altura com um espaço. */}
+          {!podeSugerir && !semMais && !(emFocoNoBraco && phase === 'wrong') && <span style={{ visibility: 'hidden' }}>&nbsp;</span>}
+        </div>
         {acoes}
       </div>
     );
