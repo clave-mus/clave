@@ -48,8 +48,13 @@ export type Response =
   | { kind: 'option'; id: string }
   /** Uma classe de altura escolhida (opções de nome de nota), sem oitava nem grafia. */
   | { kind: 'pitchClass'; pc: number }
-  /** Uma altura tocada (teclado, braço). */
-  | { kind: 'pitch'; midi: number }
+  /**
+   * Uma altura tocada (teclado, braço).
+   *
+   * No braço vem junto **onde** se tocou: a mesma altura mora em várias cordas, e há perguntas em
+   * que o lugar é a resposta — "o Fá na 3ª corda", "o Fá mais perto daqui". Ver `Expected.posicao`.
+   */
+  | { kind: 'pitch'; midi: number; corda?: number; casa?: number }
   /** Uma nota escrita (letras, pauta); oct só quando a superfície define a oitava. */
   | { kind: 'spelled'; letter: number; acc: number; oct?: number }
   /** Uma cifra digitada, em qualquer convenção. */
@@ -87,6 +92,18 @@ export type Expected =
   | { kind: 'pitchClass'; pc: number }
   /** Altura exata, em qualquer grafia ou posição do braço. */
   | { kind: 'pitch'; midi: number }
+  /**
+   * **Uma posição do braço, entre as aceitáveis** — quando a pergunta é ONDE, e não só qual nota.
+   *
+   * Entrou em 30/11 com três modos que ele pediu para o `nota-no-instrumento`: a nota numa corda
+   * dada, a nota mais perto de uma posição destacada, e a nota dentro de uma área. Nos três, a
+   * altura sozinha não basta: `pitch` aceitaria a mesma nota noutra corda, que é justamente o que
+   * se está pedindo para não fazer.
+   *
+   * É uma LISTA porque pode haver empate legítimo — duas posições à mesma distância do ponto
+   * destacado, ou a mesma nota duas vezes na corda pedida num braço de doze casas.
+   */
+  | { kind: 'posicao'; posicoes: { corda: number; casa: number }[] }
   /** Grafia exata: letra e acidente (e oitava, se dada). Aqui Dó♯ ≠ Ré♭. */
   | { kind: 'spelled'; letter: number; acc: number; oct?: number }
   /** Acorde: classe de altura da fundamental e qualidade. */
@@ -170,7 +187,18 @@ export type Surface =
    * Mesma regra do `sequence`: nada é enviado antes de estar cheia, e a pessoa pode desfazer o
    * último toque. Meia resposta não é resposta.
    */
-  | { kind: 'keyboard'; lo: number; hi: number; quantas?: number; apoio?: Apoio }
+  | { kind: 'keyboard'; lo: number; hi: number; quantas?: number; apoio?: Apoio;
+      /**
+       * **O teclado é o exercício**: a moldura do app sai no celular deitado, como no braço.
+       *
+       * Entrou em 30/11, e o motivo aqui é o oposto do braço — medido em 812×375: a tecla já é
+       * alvo de dedo (48 px de largura com duas oitavas), e o que atrapalha é a **rolagem**. O
+       * documento tinha 836 px numa tela de 375, e enunciado e teclado não cabiam juntos.
+       *
+       * ⚠️ Com uma oitava só, a tecla saía com **448 px de altura** — mais que a tela inteira. O
+       * teto de altura mora no CSS, junto do foco.
+       */
+      foco?: boolean }
   | { kind: 'fretboard'; tuning: readonly number[]; from: number; to: number; onlyString?: number; quantas?: number; apoio?: Apoio;
       /**
        * Cordas com o dobro do espaçamento. Medido em 25/11 num celular deitado: com o espaçamento
@@ -184,6 +212,15 @@ export type Surface =
        * botão de avançar **dentro do palco**, já que o rodapé é parte da moldura que some.
        */
       foco?: boolean;
+      /**
+       * **A área destacada**, em casas: o que está fora aparece apagado, sem recortar o braço.
+       *
+       * ⚠️ Não confundir com `foco`, que é o modo de tela cheia. O nome colide porque o componente
+       * `Fretboard` chama esta região de `foco` desde 14/11 — ali ela nasceu para o `mapa-do-braco`
+       * fixar uma posição sem perder o braço de vista. Aqui ela serve à pergunta "toque a nota
+       * dentro desta área", que ele pediu em 30/11.
+       */
+      area?: readonly [number, number];
       /**
        * **Não deixa repetir classe de altura** enquanto se acumula. Numa digitação de escala a
        * mesma nota duas vezes é recusada no veredito de qualquer jeito, então permitir o toque só
@@ -686,6 +723,15 @@ export interface CatalogItem extends Classification {
    * por idade que já existe. Um campo opcional reusa o mecanismo inteiro.
    */
   assinatura?: (q: Question) => string;
+  /**
+   * **O anti-eco apertado**: a mesma resposta não volta nas DUAS rodadas seguintes (ver
+   * `pesoApertado`, em `sorteio.ts`). Decisão dele em 30/11, para os itens de instrumento.
+   *
+   * Não é o padrão porque num exercício de ouvido reencontrar a mesma coisa cedo é parte do treino.
+   * Num de braço, com pool de doze notas, medido: sem isto saem 8,5 notas distintas em cada 12
+   * rodadas; com isto, 11.
+   */
+  antiEcoForte?: boolean;
   /**
    * Por que estas configurações não geram pergunta. Devolve a mensagem já traduzida, ou `null`.
    *

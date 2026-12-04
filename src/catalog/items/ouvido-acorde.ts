@@ -1,10 +1,77 @@
 import { caberNaFaixa } from '../../theory/cadencia-harmonica';
 import { voicingsDe } from '../../theory/voicings';
 import { midi } from '../../theory/core';
-import { ALL_CHORDS, CHORDS, EM_DO_MAIOR, VER_O_QUE_SOOU, faixaDaRevelacao, TONALIDADE_LIVRE, alturaDoPc, arr, casaDaAltura, chordName, chordTypes, noteName, clave, faixaDoBraco, faixaQueCabe, notaGrafada, pick, porComplexidade, quintasDaTonalidade, randInt, tonalidade, vozDoBraco, TIMBRE, TIMBRE_DEFAULTS, vozDaPergunta } from '../helpers';
-import type { ChordId, Question } from '../helpers';
+import { ALL_CHORDS, ALTERADOS, CHORDS, EM_DO_MAIOR, EXTENSOES, SEVENTHS, SEXTAS, TRIADS, VER_O_QUE_SOOU, faixaDaRevelacao, TONALIDADE_LIVRE, alturaDoPc, arr, casaDaAltura, chordName, chordTypes, noteName, clave, faixaDoBraco, faixaQueCabe, notaGrafada, pick, porComplexidade, quintasDaTonalidade, randInt, tonalidade, vozDoBraco, TIMBRE, TIMBRE_DEFAULTS, vozDaPergunta } from '../helpers';
+import type { ChordId, Ctx, Question } from '../helpers';
 import { LEGADO } from '../publicacao';
 import type { CatalogItem } from '../types';
+
+/**
+ * **As famílias deste item**, e por que elas não são as compartilhadas.
+ *
+ * `TRIADS` e `SEVENTHS` (em `theory/core.ts`) cobrem 9 das 13 qualidades que este item sempre
+ * ofereceu — medido em 01/12, ao trazer o eixo de famílias para cá. **Quatro ficariam órfãs**:
+ * `sus2`, `sus4`, `7M(♯5)` e `m(7M)`. Trocar treze chips por cinco famílias e perder quatro
+ * qualidades no caminho seria tirar conteúdo sem ninguém pedir.
+ *
+ * Então aqui a conta é por **número de notas**, que é o que o rótulo promete: os suspensos são
+ * tríades (três notas), e os dois raros são tétrades (quatro). As listas compartilhadas ficam como
+ * estão — mexer nelas mudaria calado o conteúdo da Tônica de ouvido e da Nota em várias funções,
+ * que são itens dele em revisão.
+ */
+const FAMILIAS: [string, ChordId[]][] = [
+  ['triades', [...TRIADS, 'sus2', 'sus4']],
+  ['tetrades', [...SEVENTHS, '7M#5', 'm7M']],
+  ['extensoes', [...EXTENSOES]],
+  ['alterados', [...ALTERADOS]],
+  ['sextas', [...SEXTAS]],
+];
+
+/** As qualidades que as famílias marcadas oferecem — é a lista de chips que a tela monta. */
+function daFamilia(s: Record<string, unknown>): ChordId[] {
+  const marcadas = Array.isArray(s.familias) ? (s.familias as string[]) : ['triades', 'tetrades'];
+  const out = FAMILIAS.filter(([id]) => marcadas.includes(id)).flatMap(([, ids]) => ids);
+  return out.length ? out : FAMILIAS.filter(([id]) => id === 'triades' || id === 'tetrades').flatMap(([, ids]) => ids);
+}
+
+/**
+ * **As qualidades em jogo: os chips marcados, dentro das famílias marcadas.**
+ *
+ * A família **não substitui** a escolha uma a uma, e isso foi medição, não gosto: os guardas
+ * pegaram em 01/12 que a rotina `ouvido-no-fone` e três atalhos pedem qualidades específicas
+ * (`tipos: ['maior', 'menor']`), e **família é grossa demais para dizer isso**. Então a família
+ * filtra a lista de chips — que é o problema que ela veio resolver, 25 chips num celular — e o chip
+ * continua dizendo exatamente o que entra.
+ *
+ * Sem interseção (acabou de marcar uma família e ainda não escolheu chip), vale a família inteira:
+ * melhor sortear o que ela oferece que recusar uma tela recém-aberta.
+ */
+function qualidades(s: Record<string, unknown>): ChordId[] {
+  const oferecidas = daFamilia(s);
+  const escolhidas = arr(s.tipos as never, []) as ChordId[];
+  const cruzado = escolhidas.filter(t => oferecidas.includes(t));
+  return cruzado.length ? cruzado : oferecidas;
+}
+
+/**
+ * **Os pares que soam iguais** — medido sobre as 25 qualidades em 01/12: quatro pares têm o
+ * **mesmo conjunto de classes**, a uma transposição.
+ *
+ * | | |
+ * |---|---|
+ * | `C6` e `Cm7` | a uma terça |
+ * | `Cm6` e `Cm7(♭5)` | a uma terça |
+ * | `Csus2` e `Csus4` | a uma quinta |
+ * | `C7M(13)` e `Cm7(9)` | a uma terça |
+ *
+ * Com o baixo livre — voicing de piano, ou inversões ligadas — cada par vira uma pergunta com duas
+ * respostas certas, e a decisão 13 manda recusar. **Em posição fundamental eles soam diferentes**
+ * (o baixo distingue), e ali proibir seria tirar conteúdo bom: a recusa é condicional, que foi a
+ * decisão dele em 01/12.
+ */
+const PARES_AMBIGUOS: [ChordId, ChordId][] = [
+  ['sus2', 'sus4'], ['6', 'm7'], ['m6', 'm7b5'], ['7M(13)', 'm7(9)'],
+];
 
 export const ouvidoAcorde: CatalogItem = {
   id: 'ouvido-acorde',
@@ -25,7 +92,29 @@ export const ouvidoAcorde: CatalogItem = {
       { id: 'som', label: ctx.t('settings.hearIt') },
       { id: 'escrito', label: ctx.t('settings.readAndAudiate') },
     ] },
-    { id: 'tipos', label: ctx.t('settings.types'), type: 'multi', justify: true, options: chordTypes(ctx.t, ALL_CHORDS) },
+    /**
+     * **Que acordes entram, por família** (01/12) — a ampliação que ele pediu para estudar
+     * extensões de ouvido: *"quero ampliar o qualidades de acordes pra fazer ear training pra
+     * reconhecer extensões de acordes - acordes com 6a, 9a, 11a"*.
+     *
+     * Cinco chips no lugar de treze qualidades soltas, pelo mesmo motivo dos outros dois itens que
+     * já usam famílias: 25 chips numa tela de celular é um muro. O padrão é tríades + tétrades, que
+     * são exatamente as treze de sempre — quem já usava o item não vê diferença.
+     */
+    { id: 'familias', label: ctx.t('settings.types'), type: 'multi', justify: true, options: [
+      { id: 'triades', label: ctx.t('settings.triads') },
+      { id: 'tetrades', label: ctx.t('settings.tetrads') },
+      { id: 'extensoes', label: ctx.t('settings.extensions') },
+      { id: 'alterados', label: ctx.t('settings.altered') },
+      { id: 'sextas', label: ctx.t('settings.sixths') },
+    ] },
+    /**
+     * **E a escolha uma a uma continua**, agora filtrada pelas famílias marcadas: é ela que uma
+     * rotina usa para pedir "só maior e menor", e família não sabe dizer isso.
+     */
+    { id: 'tipos', label: ctx.t('settings.whichChords'), type: 'multi', justify: true,
+      options: chordTypes(ctx.t, porComplexidade([...ALL_CHORDS, ...SEXTAS, ...EXTENSOES, ...ALTERADOS]), ctx.conv),
+      opcoesDe: valores => chordTypes(ctx.t, porComplexidade(daFamilia(valores)), ctx.conv) },
     { id: 'arpejo', label: ctx.t('settings.arpeggiate'), type: 'toggle', soPresentation: true, present: v => ({ chord: v ? 'arpeggio-block' : 'block' }) },
     { id: 'duracao', label: ctx.t('settings.sustain'), type: 'range', min: 0.5, max: 4, step: 0.1, format: v => `${v.toFixed(1)} s`, soPresentation: true, present: v => ({ dur: Number(v) }) },
     // Inversão aqui **não é a pergunta, é a dificuldade** (desenhado com o Paulo em 09/11). Um
@@ -67,7 +156,16 @@ export const ouvidoAcorde: CatalogItem = {
      * **Só onde a resposta é nomear a qualidade**: desenhando, as notas precisam caber na
      * superfície, e um voicing de duas mãos chega a três oitavas — não cabe em doze casas de braço.
      */
+    /**
+     * **`auto` é o padrão desde 01/12**, e existe para uma coisa só: extensão em pilha fechada é um
+     * som que ninguém toca — a nona fica a um tom da fundamental, e o acorde vira aglomerado.
+     *
+     * Com `auto`, marcar extensões ou alterados liga o voicing de piano; sem elas, segue a pilha
+     * fechada, que é o que o item sempre fez. Foi a decisão dele: *"obrigatório não, mas ligado
+     * junto"* — e por isso `fechado` continua escolhível, inclusive com extensões.
+     */
     { id: 'voicing', label: ctx.t('settings.chordVoicing'), type: 'single', quando: s => ondeCabeVoicing(s), options: [
+      { id: 'auto', label: ctx.t('settings.voicingAuto') },
       { id: 'fechado', label: ctx.t('settings.voicingClose') },
       { id: 'piano', label: ctx.t('settings.voicingPiano') },
     ] },
@@ -123,7 +221,7 @@ export const ouvidoAcorde: CatalogItem = {
      * sorteado a cada pergunta. O sorteio é o que treina ouvir independente do timbre.
      */
     ...TIMBRE(ctx)],
-  defaults: { verOQueSoou: true, estimulo: 'som', fundamental: 'fixa', tipos: ['maior', 'menor'], arpejo: true, duracao: 2, inversoes: false, resposta: 'alternativas', voicing: 'fechado', semFundamental: false, ...TIMBRE_DEFAULTS },
+  defaults: { verOQueSoou: true, estimulo: 'som', fundamental: 'fixa', familias: ['triades', 'tetrades'], tipos: ['maior', 'menor'], arpejo: true, duracao: 2, inversoes: false, resposta: 'alternativas', voicing: 'auto', semFundamental: false, ...TIMBRE_DEFAULTS },
   /**
    * "Todas as qualidades por padrão" (Paulo, 09/11) — então `tudo` virou o PRIMEIRO, porque o
    * primeiro atalho é a entrada do item.
@@ -133,6 +231,16 @@ export const ouvidoAcorde: CatalogItem = {
    * Reconhecer o GRAU dentro de um campo é outro exercício, e é o novo.
    */
   presets: [
+    /**
+     * Os atalhos das extensões (01/12). Nomeados pelo conteúdo, nunca por nível (decisão 100) — e
+     * cada um liga a família **e** marca os chips, porque família sozinha não diz o que entra.
+     */
+    { id: 'com-nona', nome: 'presets.acordeComNona',
+      settings: { familias: ['tetrades', 'extensoes'], tipos: ['7', '7M', 'm7', '7(9)', '7M(9)', 'm7(9)'], resposta: 'alternativas' }, params: TONALIDADE_LIVRE },
+    { id: 'dominantes-alterados', nome: 'presets.acordeAlterados',
+      settings: { familias: ['tetrades', 'alterados'], tipos: ['7', '7(b9)', '7(#9)', '7(#11)', '7(b13)'], resposta: 'alternativas' }, params: TONALIDADE_LIVRE },
+    { id: 'com-sexta', nome: 'presets.acordeComSexta',
+      settings: { familias: ['triades', 'sextas'], tipos: ['maior', 'menor', '6', 'm6'], resposta: 'alternativas' }, params: TONALIDADE_LIVRE },
     { id: 'tudo', nome: 'presets.tudo', settings: { tipos: ALL_CHORDS }, params: EM_DO_MAIOR },
     { id: 'maior-menor', nome: 'presets.maiorMenor', settings: { tipos: ['maior', 'menor'] }, params: EM_DO_MAIOR },
     { id: 'triades', nome: 'presets.triades', settings: { tipos: ['maior', 'menor', 'aum', 'dim'] }, params: EM_DO_MAIOR },
@@ -159,9 +267,23 @@ export const ouvidoAcorde: CatalogItem = {
    * transposição — há teste que varre todas e falha se aparecer outra.
    */
   problema(s, ctx) {
-    const types = arr(s.tipos, []) as ChordId[];
-    const osDois = types.includes('sus2') && types.includes('sus4');
-    if (s.inversoes && osDois) return ctx.t('player.susAmbiguo');
+    const types = qualidades(s);
+    /**
+     * **Os pares que soam iguais, quando o baixo é livre** — a regra que o `sus2`/`sus4` já seguia
+     * desde 09/11, agora valendo para os quatro pares medidos (ver `PARES_AMBIGUOS`).
+     *
+     * O baixo é livre quando há inversões ou voicing de piano: em posição fundamental os pares
+     * soam diferentes, e ali recusar seria tirar conteúdo bom (decisão dele em 01/12).
+     */
+    const baixoLivre = s.inversoes === true || comVoicing(s);
+    const colidindo = PARES_AMBIGUOS.find(([a, b]) => types.includes(a) && types.includes(b));
+    if (baixoLivre && colidindo) {
+      // O par dos suspensos tem texto próprio desde 09/11, e ele diz o que fazer.
+      if (colidindo[0] === 'sus2') return ctx.t('player.susAmbiguo');
+      return ctx.t('player.paresIguais', {
+        a: chordName(ctx.t, colidindo[0], ctx.conv), b: chordName(ctx.t, colidindo[1], ctx.conv),
+      });
+    }
     /**
      * **Sem a fundamental, só tétrade.** Tirar a raiz de uma tríade deixa duas notas, e o motor
      * devolve zero voicings — medido nas seis tríades e nos dois suspensos. A conta é por número de
@@ -174,10 +296,12 @@ export const ouvidoAcorde: CatalogItem = {
     if (comVoicing(s) && s.semFundamental === true && types.some(t => CHORDS[t].degs.length < 4)) {
       return ctx.t('player.voicingSemTriade');
     }
+    // Desenhando no braço: sobra alguma qualidade com notas suficientes para os dedos? (ver `cabeNoBraco`)
+    if (!cabeNoBraco(s, ctx, types).length) return ctx.t('player.acordeNaoCabeNoBraco');
     return null;
   },
   make(s, ctx): Question {
-    const types = arr(s.tipos, ['maior', 'menor']) as ChordId[];
+    const types = cabeNoBraco(s, ctx, qualidades(s));
     const type = pick(types);
     /**
      * A fundamental: a tônica em vigor (fixa), ou uma classe de altura sorteada a cada rodada.
@@ -269,7 +393,7 @@ export const ouvidoAcorde: CatalogItem = {
         : { kind: 'fretboard', tuning, from: 0, to: 12, marks: ms.map(m => casaDaAltura(tuning, m)).filter((c): c is { s: number; f: number } => c !== null) };
       return {
         prompt: s.instrumento === 'nome'
-          ? ctx.t('quiz.audiateChordByName', { chord: chordName(ctx.t, type) })
+          ? ctx.t('quiz.audiateChordByName', { chord: chordName(ctx.t, type, ctx.conv) })
           : ctx.t(s.instrumento === 'pauta' ? 'quiz.audiateChord' : 'quiz.audiateChordOnInstrument'),
         visual,
         surface: { kind: 'autoavaliacao' }, expected: { kind: 'option', id: 'facil' },
@@ -283,7 +407,7 @@ export const ouvidoAcorde: CatalogItem = {
             { id: 'resposta', label: ctx.t('quiz.partAnswer'), groups: ms.map(m => [m]) },
           ],
         },
-        autoplay: false, reveal: chordName(ctx.t, type), presentation: vozDaPergunta(s, noBraco),
+        autoplay: false, reveal: chordName(ctx.t, type, ctx.conv), presentation: vozDaPergunta(s, noBraco),
       };
     }
 
@@ -321,13 +445,13 @@ export const ouvidoAcorde: CatalogItem = {
           // de quem usa e as inversões somam até 19 semitons. Com a região padrão o acorde chegava
           // a MIDI 83 — onze semitons acima da última tecla desenhada —, e não havia onde clicar a
           // resposta. Erro de configuração aparecendo como erro da pessoa.
-          ? { kind: 'keyboard' as const, ...faixaQueCabe(ms), quantas: ms.length }
-          : { kind: 'fretboard' as const, tuning, from: 0, to: 12, quantas: ms.length };
+          ? { kind: 'keyboard' as const, ...faixaQueCabe(ms), quantas: ms.length, foco: true }
+          : { kind: 'fretboard' as const, tuning, from: 0, to: 12, quantas: ms.length, alto: true, foco: true };
       return {
-        prompt: ctx.t('quiz.drawChord', { chord: chordName(ctx.t, type) }), visual: { kind: 'ear' },
+        prompt: ctx.t('quiz.drawChord', { chord: chordName(ctx.t, type, ctx.conv) }), visual: { kind: 'ear' },
         surface: superficie, expected: { kind: 'contorno', midis: ms, ordenada: false },
         sound: { groups: [ms], partes: porNota(ms), instrument: !naPauta && !noPiano ? vozDoBraco(tuning) : undefined },
-        autoplay: true, reveal: chordName(ctx.t, type), presentation: vozDaPergunta(s, !naPauta && !noPiano),
+        autoplay: true, reveal: chordName(ctx.t, type, ctx.conv), presentation: vozDaPergunta(s, !naPauta && !noPiano),
       };
     }
     /**
@@ -351,7 +475,7 @@ export const ouvidoAcorde: CatalogItem = {
       prompt: ctx.t('quiz.earChord'), visual: { kind: 'ear' },
       // As opções de resposta saem em ordem de complexidade (U7), não na ordem em que a pessoa
       // marcou os chips — senão a ordem dos botões mudaria dependendo de como ela configurou.
-      surface: { kind: 'choices', compact: types.length > 6, options: chordTypes(ctx.t, porComplexidade(types)) }, expected: { kind: 'option', id: type },
+      surface: { kind: 'choices', compact: types.length > 6, options: chordTypes(ctx.t, porComplexidade(types), ctx.conv) }, expected: { kind: 'option', id: type },
       // O teclado do que soou, com a fundamental nomeada — ver `Question.revelacao`.
       ...(s.verOQueSoou !== false && soam.length
         ? (() => {
@@ -364,7 +488,7 @@ export const ouvidoAcorde: CatalogItem = {
         : {}),
       // O timbre é o padrão de `SoundContent`, que **é piano** — um voicing de piano tocado com voz
       // de braço soaria como coisa nenhuma, e é o defeito que ele pegou em 13/11 no audiar.
-      sound: { groups: [soam], partes: porNota(soam) }, autoplay: true, reveal: chordName(ctx.t, type), presentation: vozDaPergunta(s),
+      sound: { groups: [soam], partes: porNota(soam) }, autoplay: true, reveal: chordName(ctx.t, type, ctx.conv), presentation: vozDaPergunta(s),
     };
   },
 };
@@ -375,4 +499,26 @@ export const ouvidoAcorde: CatalogItem = {
  */
 const ondeCabeVoicing = (s: Record<string, unknown>) => s.estimulo === 'som' && s.resposta === 'alternativas';
 /** O voicing está mesmo em vigor? É `ondeCabeVoicing` mais a escolha da pessoa. */
-const comVoicing = (s: Record<string, unknown>) => ondeCabeVoicing(s) && s.voicing === 'piano';
+/**
+ * **Desenhando no braço, o acorde não pode ter mais notas que cordas.**
+ *
+ * Achado pelo guarda `superficie-cobre-o-som` em 01/12, no minuto em que as extensões entraram:
+ * num baixo de quatro cordas, um acorde de cinco notas **não existe** — não é questão de alcance,
+ * é de dedos. O teste pegou a nota 57 sem casa num braço que termina em 55, mas a causa é anterior
+ * a isso.
+ *
+ * Então, desenhando no braço, o sorteio só considera o que cabe; se nada couber, `problema` recusa
+ * e explica (decisão 13). Nas alternativas e no piano a restrição não existe.
+ */
+const cabeNoBraco = (s: Record<string, unknown>, ctx: Ctx, types: ChordId[]) => {
+  const desenhandoNoBraco = s.resposta === 'desenhar' && s.instrumento !== 'pauta' && s.instrumento !== 'piano';
+  if (!desenhandoNoBraco) return types;
+  const cordas = ctx.params.tuning?.length ?? 6;
+  return types.filter(t => CHORDS[t].degs.length <= cordas);
+};
+
+/** Extensão ou alteração em jogo: é o que faz o `auto` ligar o voicing de piano. */
+const temExtensao = (s: Record<string, unknown>) =>
+  qualidades(s).some(id => ([...EXTENSOES, ...ALTERADOS] as string[]).includes(id));
+const comVoicing = (s: Record<string, unknown>) => ondeCabeVoicing(s)
+  && (s.voicing === 'piano' || ((s.voicing === 'auto' || s.voicing === undefined) && temExtensao(s)));

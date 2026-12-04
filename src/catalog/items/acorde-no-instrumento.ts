@@ -74,7 +74,7 @@ function desenharAcorde(s: Record<string, SettingValue>, ctx: Ctx, noPiano: bool
     prompt: ctx.t('chordOnInstrument.drawPrompt', { chord: cifra }),
     visual: { kind: 'text', text: '' },
     surface: noPiano
-      ? { kind: 'keyboard', ...faixaQueCabe(notas), quantas: notas.length }
+      ? { kind: 'keyboard', ...faixaQueCabe(notas), quantas: notas.length, foco: true }
       : { kind: 'fretboard', tuning, from: de, to: ate, quantas: notas.length, alto: true, foco: true },
     expected: { kind: 'contorno', midis: notas, ordenada: false },
     // Ouvir é escolha de quem responde: o acorde não toca sozinho, ou a leitura da cifra vira ditado.

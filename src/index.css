@@ -1180,7 +1180,60 @@ select.sel {
  * para pedir rolagem. Com 46svh o braço fica em ~172 px, as cordas em ~41 px (contra os 24 px que
  * ele tinha antes do modo alto), e tudo cabe.
  */
-.foco-exercicio .stage.braco.em-foco .fret-svg { max-height: 46svh; }
+/**
+ * **O braço ocupa o que sobra** — e isto substitui três tentativas de teto em `svh`.
+ *
+ * Os 46svh de 25/11 foram medidos num baixo com uma composição de tela; depois vieram o violão (6
+ * cordas, 272 unidades contra 184), a pauta do enunciado, a faixa de notas tocadas e a fileira de
+ * pedaços de som — e **cada item tem um conjunto diferente de peças acima e abaixo**. Medido em
+ * 01/12: com teto fixo, a `melodia-de-ouvido` em foco somava 472 px numa tela de 375.
+ *
+ * Número fixo não resolve isso; deixar o braço ser o elástico resolve. `flex: 1 1 0` com
+ * `min-height: 0` o faz encolher até caber, e o `viewBox` mantém a proporção — o desenho fica
+ * menor, nunca deformado.
+ */
+.foco-exercicio .stage.braco.em-foco .fret-svg,
+.foco-exercicio .stage.teclado.em-foco .kbd-svg {
+  flex: 1 1 0;
+  /**
+   * **O piso de 170 px é o que separa "menor" de "inútil".** Sem ele, o item com mais peças
+   * espremia o braço a 113 px — casa de 19 px, metade de um dedo. Com ele, o pior caso medido (um
+   * violão de seis cordas na `melodia-de-ouvido`) fica em 27 px, e o baixo em 40.
+   */
+  min-height: 170px;
+  max-height: none;
+}
+/**
+ * **A pauta do enunciado sobre fundo claro**, porque o palco do braço é escuro e a pauta não.
+ *
+ * E em foco ela encolhe: no `tocar-o-que-esta-escrito` a altura é disputada com o braço, e medido
+ * em 812×375 a casa caía para 28 px — metade de um alvo de dedo — se a pauta ficasse no tamanho
+ * cheio.
+ */
+/**
+ * ⚠️ **Tintas FIXAS**, as mesmas das teclas do piano: o palco do braço é escuro nos dois temas, e
+ * `--ink` inverte. Pôr a pauta sobre `--ground` com tinta `--ink` daria branco sobre branco no tema
+ * claro — é o erro que o `Fretboard` documenta desde 20/11 e que eu quase repeti aqui.
+ */
+.pauta-do-enunciado {
+  background: var(--key-white); --staff-ink: var(--key-black);
+  border-radius: 12px; padding: 4px 8px; margin-inline: auto; max-width: 100%;
+}
+/**
+ * **O orçamento de altura, no foco com pauta** — medido em 812×375 no `tocar-o-que-esta-escrito`:
+ *
+ *   pauta 83 + enunciado 19 + braço 173 + faixa de notas 111 = 431  numa tela de 375
+ *
+ * Três cortes, nesta ordem de prioridade: a pauta encolhe (é leitura de três notas, não partitura),
+ * a faixa de notas tocadas fica compacta, e o braço fica como está — porque é nele que o dedo
+ * acerta, e foi medindo a casa que esta tela inteira foi desenhada.
+ */
+.foco-exercicio .stage.braco.em-foco .pauta-do-enunciado .staff-svg,
+.foco-exercicio .stage.teclado.em-foco .pauta-do-enunciado .staff-svg { max-height: 13svh; }
+.foco-exercicio .stage.braco.em-foco .pauta-do-enunciado { padding: 2px 6px; }
+.foco-exercicio .stage.braco.em-foco .seq-casa { min-height: 34px; font-size: 14px; }
+.foco-exercicio .stage.braco.em-foco .seq-acoes { gap: 6px; }
+.foco-exercicio .stage.braco.em-foco .seq-acoes .btn { padding-block: 6px; }
 /**
  * **O disco de tocar encolhe no foco** — medido em 26/11, quando o braço de "Qual nota tocou?"
  * entrou em foco e os números das casas saíram cortados: o disco são 128 px dos 375 que a tela
@@ -1192,3 +1245,57 @@ select.sel {
 .foco-exercicio .stage.braco.em-foco .listen { width: 76px; height: 76px; }
 .foco-exercicio .stage.braco.em-foco .listen svg { width: 22px; height: 22px; }
 .foco-exercicio .stage.braco.em-foco .sequencia { margin-top: 4px !important; }
+/**
+ * **A linha do disco e a linha de baixo**, as duas de altura fixa — é o que mantém o braço parado
+ * quando a resposta entra. Medido em 01/12: sem isso, responder movia tudo 46 px para cima.
+ */
+.stage.braco .linha-de-ouvir { justify-content: center; gap: 12px; align-items: center; }
+.stage.braco .linha-depois { min-height: 26px; }
+/**
+ * **No foco, tudo o que não é o braço encolhe** — medido em 01/12 na `melodia-de-ouvido`, que é o
+ * item com mais peças: a linha do disco somava 78 px porque carrega, lado a lado, o disco (56), a
+ * dica (18) e a fileira de pedaços de som (64, dos quais 17 eram só o rótulo "ouvir em pedaços").
+ *
+ * O rótulo sai, os pedaços ficam miúdos e a faixa de notas se aperta. O braço é elástico e fica
+ * com o que sobrar — ver a nota acima.
+ */
+.foco-exercicio .stage.braco.em-foco .listen-partes > .eyebrow { display: none; }
+.foco-exercicio .stage.braco.em-foco .listen-partes { gap: 2px; margin-top: 0; }
+.foco-exercicio .stage.braco.em-foco .listen-parte { padding-block: 4px; font-size: 13px; }
+.foco-exercicio .stage.braco.em-foco .hint { font-size: 12px; }
+.foco-exercicio .stage.braco.em-foco .seq-casa { min-height: 30px; }
+.foco-exercicio .stage.braco.em-foco .seq-acoes .btn { padding-block: 4px; font-size: 13px; }
+/* No foco o disco encolhe mais: o braço precisa da altura, e o disco é só um botão. */
+.foco-exercicio .stage.braco.em-foco .linha-de-ouvir .listen { width: 56px; height: 56px; }
+.foco-exercicio .stage.braco.em-foco .linha-de-ouvir .listen svg { width: 18px; height: 18px; }
+
+/**
+ * **O teclado em foco** (30/11), e o motivo é o oposto do braço.
+ *
+ * Medido em 812×375 antes de escrever: a tecla já é alvo de dedo — 48 px de largura com duas
+ * oitavas —, e o que atrapalhava era a **rolagem**: o documento tinha 836 px numa tela de 375, e
+ * enunciado e teclado não cabiam juntos. Tirando a moldura, cabem.
+ *
+ * ⚠️ **E a tecla precisa de teto.** Com uma oitava só, o SVG esticava para a largura disponível e
+ * a tecla branca saía com **448 px de altura** — mais que a tela inteira, e um piano que nenhuma
+ * mão reconhece.
+ *
+ * O teto é **70svh**, e o número saiu de medir duas vezes: com 38svh a tecla encolheu para 30 px de
+ * largura — menos que os 48 px que ela tinha **sem** foco, porque o SVG escala por igual e apertar
+ * a altura aperta a largura junto. Com 70svh sobra o enunciado e o avançar, e a tecla volta a ser
+ * alvo de dedo.
+ */
+.foco-exercicio .stage.teclado.em-foco {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px var(--pad);
+}
+.foco-exercicio .stage.teclado.em-foco .prompt { font-size: 15px; line-height: 1.25; margin: 0; }
+
+/* O disco de tocar encolhe aqui também — ver a nota no braço. */
+.foco-exercicio .stage.teclado.em-foco .listen { width: 76px; height: 76px; }
+.foco-exercicio .stage.teclado.em-foco .listen svg { width: 22px; height: 22px; }
