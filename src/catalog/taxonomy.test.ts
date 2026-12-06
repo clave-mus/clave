@@ -32,6 +32,9 @@ const STABLE_IDS = [
   // 26/11/2026: a nota parada e os acordes em que ela cabe, do desenho dele sobre o Tim Collins.
   // O id vem depois da `tonica-de-ouvido` porque é onde o item entra na lista. Nasce rascunho.
   'nota-comum',
+  // 30/11/2026: ler uma frase curta na pauta e tocá-la no instrumento. Medido antes: nenhum item
+  // fazia esse caminho. Nasce rascunho.
+  'tocar-o-que-esta-escrito',
   'melodia-de-ouvido', 'ouvido-escala', 'ouvido-celulas', 'reconhecer-padroes-escala', 'ritmo-ouvido',
 ];
 

@@ -93,7 +93,7 @@ export const intervaloNoInstrumento: CatalogItem = {
         prompt: ctx.t('quiz.tapIntervalFrom', { interval: semitoneName(par.d, ctx.conv) }),
         visual: { kind: 'fretboard', tuning, from: 0, to: 9, marks: [{ s: par.s1, f: par.f1, label: '1' }] },
         // `foco`: o braço é o exercício, e num celular deitado a moldura do app não cabe com ele.
-        surface: { kind: 'fretboard', tuning, from: 0, to: 9, foco: true }, expected: { kind: 'pitchClass', pc: alvoPc },
+        surface: { kind: 'fretboard', tuning, from: 0, to: 9, foco: true, alto: true }, expected: { kind: 'pitchClass', pc: alvoPc },
         sound: { groups: [[lo]], instrument: vozDoBraco(tuning) },
         reveal: nomeNaTonalidade(ctx, alvoPc, Math.random() < 0.5),
       };

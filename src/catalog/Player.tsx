@@ -113,7 +113,7 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
   settingsRef.current = settings;
   // `sortearSemEco` é o anti-repetição genérico (OR §3.1): o item gera uniforme, e perguntas cuja
   // RESPOSTA saiu há pouco são regeradas — nunca a mesma duas vezes seguidas, sem o item saber.
-  const make = useCallback(() => sortearSemEco(def.id, () => def.make(settingsRef.current, ctx), Math.random, def.assinatura), [def, ctx, chaveDaPergunta]); // eslint-disable-line react-hooks/exhaustive-deps
+  const make = useCallback(() => sortearSemEco(def.id, () => def.make(settingsRef.current, ctx), Math.random, def.assinatura, def.antiEcoForte === true), [def, ctx, chaveDaPergunta]); // eslint-disable-line react-hooks/exhaustive-deps
   // Por que estas configurações não geram pergunta (decisão 13). Havendo motivo, `make` NUNCA é
   // chamado: o certo é recusar e explicar, não sortear uma pergunta impossível de responder.
   const problema = useMemo(() => def.problema?.(settings, ctx) ?? null, [def, settings, ctx]);
@@ -491,7 +491,13 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
             * Vale só onde o item declarou revelação: é ele dizendo que esta pergunta tem o que
             * conferir depois. Onde não há, acertar continua sendo uma palavra e a próxima pergunta.
             */}
-          {phase === 'right' && (q.revelacao
+          {/**
+            * ⚠️ **Quem espera depois também mostra a resposta ao acertar.** Visto na tela em 30/11,
+            * no modo de nomes menos usuais do `nota-no-instrumento`: achando o Dó♭ certo, o rodapé
+            * dizia só "Acertou!" e a equivalência `Dó♭ = Si` — que é o que o modo existe para
+            * ensinar — ficava invisível para quem acertou.
+            */}
+          {phase === 'right' && (q.revelacao || q.aguardaDepois
             ? <><span className="muted">{t('player.right')}</span>{'  ·  '}<b>{q.reveal}</b></>
             : <span className="muted">{t('player.right')}</span>)}
           {phase === 'ask' && <span className="muted">{itemText(t, def.id, 'desc')}</span>}
@@ -499,7 +505,7 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
         <div className="row acoes-do-rodape">
           {/* Acertando com revelação na tela, o avançar também precisa existir — sem ele a pessoa
               fica com o teclado aberto e sem saída (o automático não vem mais). */}
-          {(phase === 'wrong' || (phase === 'right' && !!q.revelacao)) && <Btn onClick={next} tone="mu">{t('player.next')}</Btn>}
+          {(phase === 'wrong' || (phase === 'right' && (!!q.revelacao || !!q.aguardaDepois))) && <Btn onClick={next} tone="mu">{t('player.next')}</Btn>}
           <Btn small tone="ghost" onClick={() => setShowSettings(v => !v)}>{t(showSettings ? 'player.close' : 'player.customize')}</Btn>
         </div>
       </div>
@@ -655,9 +661,15 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
    * braço é o exercício (`alto`), não em toda pergunta de braço.
    */
   const tela = useTela();
+  /**
+   * **O foco vale para o braço e para o teclado** (30/11). A condição é a mesma — a superfície
+   * declarou que ela É o exercício —, e o que muda é a classe do palco, porque o CSS de cada um
+   * aperta coisas diferentes: no braço, a altura das cordas; no teclado, a das teclas.
+   */
   const bracoEOExercicio = sf.kind === 'fretboard' && sf.foco === true;
   const emFocoNoBraco = bracoEOExercicio && !tela.cabeAMoldura;
-  useFocoDeTela(emFocoNoBraco);
+  const emFocoNoTeclado = sf.kind === 'keyboard' && sf.foco === true && !tela.cabeAMoldura;
+  useFocoDeTela(emFocoNoBraco || emFocoNoTeclado);
   /**
    * Quantas alturas a superfície espera antes de valer. `1` (ou ausente) é o caminho de sempre:
    * um toque é a resposta.
@@ -679,7 +691,8 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
    */
   const tocar = (j: Junta) => (acumula
     ? onJuntar(j)
-    : onAnswer({ kind: 'pitch', midi: j.m }, j.s !== undefined ? `${j.s}:${j.f}` : String(j.m)));
+    // A posição vai junto quando existe: há perguntas em que o lugar é a resposta (`Expected.posicao`).
+    : onAnswer({ kind: 'pitch', midi: j.m, corda: j.s, casa: j.f }, j.s !== undefined ? `${j.s}:${j.f}` : String(j.m)));
   /**
    * ⚠️ **As POSIÇÕES vão junto das alturas** (25/11). Uma digitação de escala é onde se toca: duas
    * cordas dão a mesma altura, e o vão da mão só se mede em casas. Sem isto, o julgamento da
@@ -751,14 +764,37 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
     if (acumula && phase !== 'ask') for (const j of juntadas) marks[j.m] = phase === 'right' ? 'var(--ok)' : 'var(--err)';
     if (phase === 'wrong') for (let m = sf.lo; m <= sf.hi; m++) if (ok({ kind: 'pitch', midi: m }) || (acumula && alturaEsperada(q.expected, m))) marks[m] = 'var(--ok)';
     return (
-      <div className="stage dark">
+      <div className={`stage dark teclado ${emFocoNoTeclado ? 'em-foco' : ''}`}>
         {fb}
+        {/**
+          * **A pauta do ENUNCIADO, acima da superfície de toque.**
+          *
+          * Este ramo desenha o braço (ou o teclado) da superfície e ignorava o visual — e até
+          * 30/11 isso nunca fez falta, porque nenhum item mostrava pauta e pedia para tocar.
+          * Medido naquele dia, antes de criar o `tocar-o-que-esta-escrito`: zero itens cruzavam as
+          * duas coisas. Com ele, a pauta sumia e o enunciado pedia para tocar o que não se via.
+          *
+          * Em foco ela encolhe (ver o CSS), porque ali a altura é disputada com a superfície.
+          */}
+        {v.kind === 'staff' && (
+          <div className="pauta-do-enunciado">
+            <Staff clef={v.clef} fifths={v.fifths} columns={v.columns.map(c => ({ notes: c.map(n => ({ note: n })) }))}
+              colWidth={v.columns.length > 4 ? 44 : 64} />
+          </div>
+        )}
         <div className="prompt">{q.prompt}</div>
         {ouvir}
         <div style={{ width: '100%', marginTop: 16, display: 'flex', justifyContent: 'center' }}>
           <Keyboard lo={sf.lo} hi={sf.hi} marks={marks} marcasComTexto={sf.apoio?.rotulos ?? {}} naming={naming}
             onPress={m => phase === 'ask' && tocar({ m })} labels="do" />
         </div>
+        {/* No foco o rodapé do Player some, e com ele o avançar e a revelação — como no braço. */}
+        {emFocoNoTeclado && phase !== 'ask' && (
+          <div className="row" style={{ justifyContent: 'center' }}>
+            {phase === 'wrong' && <span className="muted" style={{ fontSize: 13 }}>{t('player.answer')} <b>{q.reveal}</b></span>}
+            <Btn onClick={onNext} tone="mu">{t('player.next')}</Btn>
+          </div>
+        )}
         {acoes}
       </div>
     );
@@ -806,7 +842,13 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
     }
     if (phase === 'wrong') {
       const strings = sf.onlyString !== undefined ? [sf.onlyString] : sf.tuning.map((_, i) => i);
-      for (const s of strings) for (let f = sf.from; f <= sf.to; f++) if (ok({ kind: 'pitch', midi: sf.tuning[s] + f }) || (acumula && alturaEsperada(q.expected, sf.tuning[s] + f))) marks.push({ s, f, color: 'var(--ok)', label: '✓' });
+      for (const s of strings) for (let f = sf.from; f <= sf.to; f++) {
+        // `corda`/`casa` vão na sonda porque o gabarito pode ser a POSIÇÃO: sem elas, o braço não
+        // marcaria em verde o lugar certo de "o Fá na 3ª corda".
+        if (ok({ kind: 'pitch', midi: sf.tuning[s] + f, corda: s, casa: f }) || (acumula && alturaEsperada(q.expected, sf.tuning[s] + f))) {
+          marks.push({ s, f, color: 'var(--ok)', label: '✓' });
+        }
+      }
     }
     /**
      * **A sugestão sai numa cor própria**, e numerada: ela não é o que a pessoa fez nem o gabarito
@@ -859,31 +901,55 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
     return (
       <div className={`stage dark braco ${emFocoNoBraco ? 'em-foco' : ''}`}>
         {fb}
+        {/**
+          * **A pauta do ENUNCIADO, acima da superfície de toque.**
+          *
+          * Este ramo desenha o braço (ou o teclado) da superfície e ignorava o visual — e até
+          * 30/11 isso nunca fez falta, porque nenhum item mostrava pauta e pedia para tocar.
+          * Medido naquele dia, antes de criar o `tocar-o-que-esta-escrito`: zero itens cruzavam as
+          * duas coisas. Com ele, a pauta sumia e o enunciado pedia para tocar o que não se via.
+          *
+          * Em foco ela encolhe (ver o CSS), porque ali a altura é disputada com a superfície.
+          */}
+        {v.kind === 'staff' && (
+          <div className="pauta-do-enunciado">
+            <Staff clef={v.clef} fifths={v.fifths} columns={v.columns.map(c => ({ notes: c.map(n => ({ note: n })) }))}
+              colWidth={v.columns.length > 4 ? 44 : 64} />
+          </div>
+        )}
         <div className="prompt">{q.prompt}</div>
-        {ouvir}
+        {/**
+          * **O avançar fica NA LINHA DO DISCO, acima do braço** — pedido dele em 01/12:
+          *
+          * > *"eles ficam mudando o layout quando aparece o botão de próximo (fica deslocando tudo
+          * > pra cima). mudar isso seria bom. poderíamos pôr o botão de próximo em cima do braço,
+          * > do lado do botão de play, quem sabe"*
+          *
+          * Medido antes de mexer, em 812×375: ao responder entravam a faixa de resultado (27 px) e
+          * duas linhas abaixo do braço (65 px), e como o palco é centrado tudo subia junto. Com o
+          * avançar aqui, o que aparece depois da resposta **não muda a altura de nada**.
+          */}
+        <div className="row linha-de-ouvir">
+          {ouvir}
+          {emFocoNoBraco && phase !== 'ask' && <Btn onClick={onNext} tone="mu">{t('player.next')}</Btn>}
+        </div>
         <Fretboard tuning={sf.tuning} from={sf.from} to={sf.to} marks={marks} onlyString={sf.onlyString} naming={naming}
-          alto={sf.alto}
+          alto={sf.alto} foco={sf.area}
           onPick={(s, f) => phase === 'ask' && podeTocar(sf.tuning[s] + f) && tocar({ m: sf.tuning[s] + f, s, f })} />
-        {(podeSugerir || (emFocoNoBraco && phase !== 'ask')) && (
-          <div className="row" style={{ justifyContent: 'center' }}>
-            {podeSugerir && <Btn small tone="ghost" onClick={pedirSugestao} disabled={semMais}>{t('scaleOnInstrument.suggest')}</Btn>}
-            {/**
-              * ⚠️ **O avançar mora aqui no foco** — o rodapé do Player é parte da moldura que some,
-              * e com ela ia o botão de próxima. Ele relatou em 25/11: *"ao acertar e pedir pra ver
-              * um desenho que não fez, some o botão de próximo"*. Ele não sumia ao pedir sugestão;
-              * ele nunca esteve lá, no foco.
-              */}
-            {/* `phase` já está estreitado para right/wrong pela condição do bloco. */}
-            {emFocoNoBraco && <Btn onClick={onNext} tone="mu">{t('player.next')}</Btn>}
-            {semMais && <span className="muted" style={{ fontSize: 13 }}>{t('scaleOnInstrument.noMoreSuggestions')}</span>}
-          </div>
-        )}
-        {/* No foco, a revelação também não tem rodapé onde morar. */}
-        {emFocoNoBraco && phase === 'wrong' && (
-          <div className="row" style={{ justifyContent: 'center' }}>
+        {/**
+          * **A linha de baixo existe sempre**, mesmo vazia: é o que impede o braço de pular quando a
+          * revelação ou o botão de sugestão aparecem. Reservar o lugar custa 20 px e vale o braço
+          * parado — ele relatou o pulo como incômodo no mesmo dia.
+          */}
+        <div className="row linha-depois" style={{ justifyContent: 'center' }}>
+          {podeSugerir && <Btn small tone="ghost" onClick={pedirSugestao} disabled={semMais}>{t('scaleOnInstrument.suggest')}</Btn>}
+          {semMais && <span className="muted" style={{ fontSize: 13 }}>{t('scaleOnInstrument.noMoreSuggestions')}</span>}
+          {emFocoNoBraco && phase === 'wrong' && (
             <span className="muted" style={{ fontSize: 13 }}>{t('player.answer')} <b>{q.reveal}</b></span>
-          </div>
-        )}
+          )}
+          {/* Sem nada a mostrar, a linha segura a própria altura com um espaço. */}
+          {!podeSugerir && !semMais && !(emFocoNoBraco && phase === 'wrong') && <span style={{ visibility: 'hidden' }}>&nbsp;</span>}
+        </div>
         {acoes}
       </div>
     );

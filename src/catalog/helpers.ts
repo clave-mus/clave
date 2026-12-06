@@ -10,6 +10,7 @@
 import { buildChord, buildScale, chordSymbol, clefBottom, FLAT_ORDER, harmonicField, ALL_SCALE_IDS, majorTonic, midi, mod, note, noteName, optionsWith, pc, pcName, pick, randInt, relativeMinor, SCALES, scaleMidi, semisFor, SHARP_ORDER, shuffle, transpose, type ChordId, type Clef, type Direcao, type Note, type Quality, type ScaleId } from '../theory/core';
 import { digitacoesDaReceita } from '../theory/digitacoes';
 import { pcPermitido, regiao } from './contexto-musical';
+import { ALTERADOS as ALTERADOS_, CHORDS as CHORDS_, EXTENSOES as EXTENSOES_, SEXTAS as SEXTAS_, type Convention } from '../theory/core';
 import { accidentalCount, intervalName, ordinal, semitoneName } from '../theory/names';
 import type { MessageKey } from '../i18n';
 import type { Voice } from '../audio/engine';
@@ -424,7 +425,22 @@ export function celulaDeGraus(top: number, size: number): number[] {
   return out;
 }
 
-export const chordName = (t: Ctx['t'], id: ChordId) => t(`theory.chords.${id}` as MessageKey);
+/**
+ * **O nome de uma qualidade**, com a cifra como rede.
+ *
+ * As treze de sempre e as duas com sexta têm nome escrito em `theory.chords`; as doze com extensão
+ * e alteração não têm, e inventá-los seria cadastrar conteúdo que ninguém revisou. Até 01/12 isso
+ * não aparecia, porque nenhum item com alternativas as oferecia — e quando o `ouvido-acorde` passou
+ * a oferecer, os chips sairiam escritos `theory.chords.7(9)` na tela.
+ *
+ * A rede é a **cifra sem fundamental** (`7(9)`, `7(♭13)`), que é como um músico lê o acorde de
+ * qualquer jeito. `translate` devolve a própria chave quando não acha, e é isso que se detecta.
+ */
+export const chordName = (t: Ctx['t'], id: ChordId, conv: Convention = 'pt') => {
+  const chave = `theory.chords.${id}` as MessageKey;
+  const nome = t(chave);
+  return nome === chave ? CHORDS_[id].suffix[conv] : nome;
+};
 /**
  * **A assinatura do DESENHO de uma escala**: as classes de altura que ela acende, a partir de uma
  * tônica. Duas escalas com a mesma assinatura são a mesma figura numa tela.
@@ -439,7 +455,7 @@ export const assinaturaDaEscala = (tonica: Note, id: ScaleId): string =>
   [...new Set(buildScale(tonica, id).map(n => mod(midi(n), 12)))].sort((a, b) => a - b).join(',');
 
 export const scaleName = (t: Ctx['t'], id: ScaleId) => t(`theory.scales.${id}` as MessageKey);
-export const chordTypes = (t: Ctx['t'], ids: ChordId[]) => ids.map(c => ({ id: c, label: chordName(t, c) }));
+export const chordTypes = (t: Ctx['t'], ids: ChordId[], conv: Convention = 'pt') => ids.map(c => ({ id: c, label: chordName(t, c, conv) }));
 /**
  * Todas as qualidades de acorde, em **ordem de complexidade** (U7, 06/11/2026): tríades comuns
  * primeiro, tétrades depois, as duas mais raras por último. Aprovada pelo Paulo — não é mais a
@@ -448,7 +464,18 @@ export const chordTypes = (t: Ctx['t'], ids: ChordId[]) => ids.map(c => ({ id: c
  */
 export const ALL_CHORDS: ChordId[] = ['maior', 'menor', 'dim', 'aum', 'sus2', 'sus4', '7', '7M', 'm7', 'm7b5', 'dim7', '7M#5', 'm7M'];
 /** Reordena qualquer lista de qualidades (ex.: a seleção da pessoa) pela ordem de complexidade acima. */
-export const porComplexidade = (ids: ChordId[]) => [...ids].sort((a, b) => ALL_CHORDS.indexOf(a) - ALL_CHORDS.indexOf(b));
+/**
+ * **A ordem de complexidade de TODAS as qualidades** — as treze de sempre, as duas com sexta, as
+ * seis com extensão e as seis alteradas, nesta ordem.
+ *
+ * ⚠️ Era `ALL_CHORDS.indexOf`, e isso é defeito desde que as qualidades novas existem: `indexOf`
+ * devolve **-1** para quem não está na lista das treze, e aí as doze com extensão e alteração iam
+ * todas para o começo — antes da tríade maior. Ninguém tinha visto porque nenhum item com
+ * alternativas as oferecia; o `ouvido-acorde` passou a oferecer em 01/12.
+ */
+const ORDEM_DE_COMPLEXIDADE: ChordId[] = [...ALL_CHORDS, ...SEXTAS_, ...EXTENSOES_, ...ALTERADOS_];
+export const porComplexidade = (ids: ChordId[]) => [...ids].sort(
+  (a, b) => ORDEM_DE_COMPLEXIDADE.indexOf(a) - ORDEM_DE_COMPLEXIDADE.indexOf(b));
 export const ALL_SCALES = ALL_SCALE_IDS;
 
 // O `tier` é dica de dificuldade relativa, só para a variação automática pré-marcar (F2-2).

@@ -596,7 +596,7 @@ export const ouvidoTecla: CatalogItem = {
       : onde === 'pauta' ? { kind: 'staff' as const, clef: clave(ctx), accidentals: true, fifths: quintasDaTonalidade(ctx) ?? undefined, apoio }
       : onde === 'letras' ? { kind: 'letters' as const, accidentals: true }
       : onde === 'graus' ? { kind: 'choices' as const, options: grausDaTonalidade(ctx, permitidas) }
-      : { kind: 'keyboard' as const, ...desenho, apoio };
+      : { kind: 'keyboard' as const, ...desenho, apoio, foco: true };
     /**
      * **Audiar**: a nota está escrita (ou marcada), só o contexto toca, e o gabarito fica num botão.
      *

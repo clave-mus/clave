@@ -279,8 +279,8 @@ function fazPergunta(s: Record<string, SettingValue>, ctx: Ctx, harmonico: boole
     const tuning = ctx.params.tuning;
     const superficie: Surface = onde === 'pauta'
       ? { kind: 'staff', clef: clave(ctx), accidentals: true, fifths: quintasDaTonalidade(ctx) ?? undefined, quantas: alturas.length }
-      : onde === 'teclado' ? { kind: 'keyboard', ...faixaQueCabe(alturas), quantas: alturas.length }
-      : { kind: 'fretboard', tuning, from: 0, to: 12, quantas: alturas.length };
+      : onde === 'teclado' ? { kind: 'keyboard', ...faixaQueCabe(alturas), quantas: alturas.length, foco: true }
+      : { kind: 'fretboard', tuning, from: 0, to: 12, quantas: alturas.length, alto: true, foco: true };
     return {
       prompt: ctx.t('quiz.earIntervalNotes'), visual: { kind: 'ear', hint: ctx.t(dir === 'juntas' ? 'quiz.hintTogether' : dir === 'desce' ? 'quiz.hintDown' : 'quiz.hintUp') },
       surface: superficie,

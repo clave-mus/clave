@@ -35,11 +35,30 @@ export function assinatura(e: Expected): string {
     case 'digitacao': return `d:${e.familia}.${e.grau}.${e.tonica.letter}.${e.tonica.acc}`;
     // Contorno: a assinatura é o conjunto de alturas, com a ordem quando ela importa.
     case 'contorno': return `k:${(e.ordenada === false ? [...e.midis].sort((a, b) => a - b) : e.midis).join(',')}`;
+    // Posição: o conjunto de lugares aceitos. Duas perguntas que pedem o mesmo lugar são a mesma.
+    case 'posicao': return `x:${e.posicoes.map(p => `${p.corda}.${p.casa}`).sort().join(',')}`;
   }
 }
 
 /** O peso de sair de novo, pela idade (1 = rodada passada). `null` é nunca vista. */
 export const pesoDaIdade = (idade: number | null): number => (idade === null ? 1 : 1 - 2 ** (1 - idade));
+
+/**
+ * **A curva apertada, para itens de instrumento** — decisão dele em 30/11, depois de medir.
+ *
+ * Ele pediu "alguma espécie de shuffle" no `nota-no-instrumento`, e medir mostrou que o mecanismo
+ * já existia e já cumpria a regra dele de 10/11 (*"nunca a mesma nota duas vezes seguidas... mas
+ * com alguma repetição para não ser um shuffle perfeito"*): nota repetida seguida, 0 em 599. O que
+ * incomodava estava uma casa adiante — **em cada 12 rodadas saíam 8,5 notas distintas de 12**.
+ *
+ * A curva apertada zera também a **idade 2**: a nota não volta nas duas rodadas seguintes. Ele foi
+ * explícito sobre o limite: *"pode apertar a curva só até idade 2. não 3"* — a idade 3 continua em
+ * ¾, e é ela que mantém a repetição que ele quis preservar.
+ *
+ * ⚠️ **Não é global.** Num exercício de ouvido, reencontrar a mesma coisa cedo é parte do treino;
+ * num de braço, com pool de doze notas, é só tédio. Quem quiser declara `antiEcoForte`.
+ */
+export const pesoApertado = (idade: number | null): number => (idade !== null && idade <= 2 ? 0 : pesoDaIdade(idade));
 
 /** Quantas rodadas a memória alcança. Além disso o peso já passa de 0,98 — não vale a conta. */
 const MEMORIA = 6;
@@ -69,13 +88,16 @@ export function sortearSemEco(
    * resposta. Sem isto o item precisaria da sua própria memória, duplicando este mecanismo.
    */
   assinar: (q: Question) => string = q => assinatura(q.expected),
+  /** Com `true`, a nota não volta nas DUAS rodadas seguintes — ver `pesoApertado`. */
+  apertado = false,
 ): Question {
+  const peso = apertado ? pesoApertado : pesoDaIdade;
   const recentes = HISTORICO.get(chave) ?? [];
   let q = gerar();
   for (let t = 1; t < TENTATIVAS; t++) {
     const pos = recentes.lastIndexOf(assinar(q));
     const idade = pos === -1 ? null : recentes.length - pos;
-    if (rnd() < pesoDaIdade(idade)) break;
+    if (rnd() < peso(idade)) break;
     q = gerar();
   }
   HISTORICO.set(chave, [...recentes, assinar(q)].slice(-MEMORIA));

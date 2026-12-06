@@ -102,6 +102,9 @@ const REGIAO_NAO_SE_APLICA = [
   // padrão (48–72), sobrava UMA casa no braço inteiro, e o exercício repetia a mesma pergunta para
   // sempre (1 posição distinta em 200 sorteios).
   'nota-no-instrumento', 'nota-no-instrumento', 'intervalo-no-instrumento', 'intervalo-no-instrumento',
+  // Ler na pauta e tocar: no braço a frase nasce do alcance dele (casas), pela mesma razão das
+  // linhas acima. No teclado o item OBEDECE à região — ali a unidade é a mesma.
+  'tocar-o-que-esta-escrito',
   // Acordes desenhados no braço: são posições reais — um Dó aberto é onde ele é.
   // O braço: a região é a FAIXA DE CASAS, não MIDI (ver o comentário acima).
   'acorde-no-instrumento',
