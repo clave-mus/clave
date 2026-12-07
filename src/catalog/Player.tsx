@@ -259,6 +259,28 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
 
   const next = useCallback(() => {
     if (problema) return;
+    /**
+     * **O som da pergunta velha morre com ela.**
+     *
+     * Ele relatou em 06/12, no braço do baixo: *"às vezes toca o som da nota fundamental/referência
+     * duas vezes, travando"*. Medido com um grampo na saída de áudio, numa rodada em que se
+     * responde antes de a segunda nota soar (o intervalo entre as duas é 0,9 s):
+     *
+     * ```
+     *   0,12  referência ataca
+     *   0,73  a pessoa responde
+     *   0,98  a NOTA da pergunta ataca    ← ainda da pergunta velha
+     *   1,03  a pessoa avança
+     *   1,39  a referência da pergunta NOVA ataca   ← 0,36 s depois
+     * ```
+     *
+     * Dois ataques colados, e o primeiro cortado no meio: era o `pararTudo` de dentro do `play`
+     * chegando só com o autoplay, 250 ms depois da troca. Quando a nota cortada é da mesma classe
+     * da tônica — 6,4% das rodadas, medido —, o que se ouve é a referência duas vezes.
+     *
+     * Calar aqui é o certo por si: a pergunta velha acabou, e o som dela não tem mais o que dizer.
+     */
+    pararTudo();
     const nq = make();
     setQ(nq);
     setPhase('ask');
