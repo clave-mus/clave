@@ -103,6 +103,10 @@ const en: Shape<typeof pt> = {
     },
   },
   handsfree: {
+    title: 'Hands free',
+    paused: 'Paused',
+    repeat: 'Play this question again',
+    next: 'Next question',
     objetos: 'What to play',
     obj_intervalos: 'Intervals',
     obj_acordes: 'Chords',

@@ -17,6 +17,7 @@ import { pararTudo } from '../audio/engine';
 import { playContent, resolvePresentation } from '../audio/presentation';
 import { calar, falar, vozDoIdioma } from '../audio/voz';
 import { calarFala, dizer, prepararFala, temFalaPropria, termosDoGabarito } from '../audio/fala';
+import { abrirSessaoDeMidia, estadoDaSessao, fecharSessaoDeMidia, tituloDaSessao } from '../audio/sessao-de-midia';
 import { Btn, Chip } from '../components/ui';
 import { useToolLog } from './common';
 import { useLocale, useNaming, useT, type MessageKey } from '../i18n';
@@ -48,6 +49,7 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
   const [passo, setPasso] = useState<Passo | null>(null);
   const [revelado, setRevelado] = useState(false);
   const [feitas, setFeitas] = useState(0);
+  const [pausado, setPausado] = useState(false);
 
   /**
    * Sem voz do idioma instalada, prometer "dita em voz alta" seria mentira: a tela avisa e repete
@@ -85,12 +87,19 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
   useToolLog('maos-livres', 'Mãos livres', 'ouvido', rodando, { settings: { objetos, pensar, anuncio } });
   useEffect(() => { onRunning?.(rodando); }, [rodando, onRunning]);
 
+  /**
+   * **A pergunta que está no ar**, para o "repetir" ter o que repetir. Fica numa referência e não no
+   * estado porque quem a lê são os controles do sistema, fora do ciclo de renderização: ler estado
+   * ali devolveria o valor de quando o controle foi registrado.
+   */
+  const noAr = useRef<{ som: Parameters<typeof playContent>[0]; apresentacao: Parameters<typeof playContent>[1] } | null>(null);
+
   /** Os temporizadores do ciclo, para parar na hora de parar. */
   const relogios = useRef<number[]>([]);
   const limpar = useCallback(() => { relogios.current.forEach(window.clearTimeout); relogios.current = []; }, []);
   const depois = (ms: number, fn: () => void) => { relogios.current.push(window.setTimeout(fn, ms)); };
 
-  useEffect(() => () => { limpar(); pararTudo(); calar(); calarFala(); }, [limpar]);
+  useEffect(() => () => { limpar(); pararTudo(); calar(); calarFala(); fecharSessaoDeMidia(); }, [limpar]);
 
   const ctx: Ctx = { naming, conv: locale, t, params };
 
@@ -113,6 +122,10 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
     const item = exerciseById[p.itemId]!;
     const apresentacao = resolvePresentation([globalPresentation(params, p.pergunta.sound?.instrument), item.presentation]);
     const dur = p.pergunta.sound ? playContent(p.pergunta.sound, apresentacao) : 0;
+    if (p.pergunta.sound) noAr.current = { som: p.pergunta.sound, apresentacao };
+    // O que a pessoa lê na tela de bloqueio muda com a fonte, e é o único retorno visual que ela tem
+    // sem desbloquear.
+    tituloDaSessao(`${t('handsfree.title')} · ${t(`handsfree.obj_${p.fonte}` as MessageKey)}`);
 
     /**
      * Os termos do gabarito ficam prontos **durante** a pergunta: decodificar mp3 é rápido, mas não
@@ -140,15 +153,48 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
         depois(extra * 1000 + 600, ciclo);
       })();
     });
-  }, [objetos, pensar, anuncioReal, locale, params, ctx]);
+  }, [objetos, pensar, anuncioReal, locale, params, ctx, t]);
+
+  /**
+   * **Os quatro comandos**, e eles existem uma vez só para servir a dois lugares: os botões da tela e
+   * os controles do sistema na tela de bloqueio. Dois caminhos para o mesmo comando seria a maneira
+   * mais fácil de eles divergirem.
+   */
+  const calarTudo = useCallback(() => { limpar(); pararTudo(); calar(); calarFala(); }, [limpar]);
+
+  const pausar = useCallback(() => { calarTudo(); setPausado(true); estadoDaSessao('paused'); }, [calarTudo]);
+  const retomar = useCallback(() => { setPausado(false); estadoDaSessao('playing'); ciclo(); }, [ciclo]);
+  const proxima = useCallback(() => { calarTudo(); setPausado(false); estadoDaSessao('playing'); ciclo(); }, [calarTudo, ciclo]);
+  /**
+   * **Repetir toca a pergunta de novo sem trocá-la** — e por isso ele não chama `ciclo`: o ciclo
+   * sortearia outra. O relógio do passo é recomeçado, senão o gabarito viria no meio da repetição.
+   */
+  const repetir = useCallback(() => {
+    const atual = noAr.current;
+    if (!atual) return;
+    calarTudo();
+    setPausado(false);
+    setRevelado(false);
+    estadoDaSessao('playing');
+    const dur = playContent(atual.som, atual.apresentacao);
+    depois((dur + pensar) * 1000, () => setRevelado(true));
+  }, [calarTudo, pensar]);
 
   const comecar = () => {
     if (objetos.length === 0) return;
     setFeitas(0);
     setRodando(true);
+    setPausado(false);
+    abrirSessaoDeMidia({ titulo: t('handsfree.title'), pausar, retomar, proxima, repetir });
     ciclo();
   };
-  const parar = () => { limpar(); pararTudo(); calar(); calarFala(); setRodando(false); setPasso(null); };
+  const parar = () => {
+    calarTudo();
+    fecharSessaoDeMidia();
+    setRodando(false);
+    setPausado(false);
+    setPasso(null);
+  };
 
   const alternar = (id: string) => setObjetos(o => (o.includes(id) ? o.filter(x => x !== id) : [...o, id]));
   const duracao = Math.round(duracaoDoPasso(2.5, pensar, anuncioReal));
@@ -185,11 +231,22 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
         </>
       )}
 
+      {/* O transporte: os MESMOS comandos que a tela de bloqueio oferece, com os mesmos sentidos. */}
+      {rodando && (
+        <div className="row" style={{ gap: 14, alignItems: 'center' }}>
+          <Btn onClick={repetir} label={t('handsfree.repeat')}>↺</Btn>
+          <Btn onClick={pausado ? retomar : pausar} label={t(pausado ? 'handsfree.start' : 'handsfree.paused')}>{pausado ? '▶' : '❚❚'}</Btn>
+          <Btn onClick={proxima} label={t('handsfree.next')}>▸▸</Btn>
+        </div>
+      )}
+
       <div className="row">
         {rodando
           ? <Btn onClick={parar}>{t('handsfree.stop')}</Btn>
           : <Btn onClick={comecar} disabled={objetos.length === 0}>{t('handsfree.start')}</Btn>}
-        {rodando && <span className="muted">{t('handsfree.running')} · {t('handsfree.count', { n: feitas })}</span>}
+        {rodando && <span className="muted">
+          {pausado ? t('handsfree.paused') : t('handsfree.running')} · {t('handsfree.count', { n: feitas })}
+        </span>}
       </div>
 
       {/* Daqui para baixo é só para quem quiser olhar. O ciclo não depende de nada disto. */}
