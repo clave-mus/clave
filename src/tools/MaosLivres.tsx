@@ -16,6 +16,7 @@ import { isSeries, type Ctx, type SettingValue } from '../catalog/types';
 import { pararTudo } from '../audio/engine';
 import { playContent, resolvePresentation } from '../audio/presentation';
 import { calar, falar, vozDoIdioma } from '../audio/voz';
+import { calarFala, dizer, prepararFala, temFalaPropria, termosDoGabarito } from '../audio/fala';
 import { Btn, Chip } from '../components/ui';
 import { useToolLog } from './common';
 import { useLocale, useNaming, useT, type MessageKey } from '../i18n';
@@ -64,6 +65,13 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
    * Agora a pergunta é refeita quando o navegador avisa que a lista chegou.
    */
   const [temVoz, setTemVoz] = useState(() => vozDoIdioma(locale));
+  /**
+   * **A voz do app**, que é a de verdade desde 08/12: arquivos gerados e guardados em `public/fala/`.
+   * O `speechSynthesis` abaixo continua no código como recuo para o idioma que ainda não tem voz
+   * escolhida (o inglês), e é só por isso que a pergunta antiga sobre vozes instaladas sobrevive.
+   */
+  const [vozPropria, setVozPropria] = useState(false);
+  useEffect(() => { void temFalaPropria(locale).then(setVozPropria); }, [locale]);
   useEffect(() => {
     if (temVoz || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const conferir = () => setTemVoz(vozDoIdioma(locale));
@@ -72,7 +80,7 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
     const t = window.setTimeout(conferir, 500);
     return () => { window.speechSynthesis.removeEventListener('voiceschanged', conferir); window.clearTimeout(t); };
   }, [locale, temVoz]);
-  const anuncioReal: Anuncio = anuncio === 'voz' && !temVoz ? 'repetir' : anuncio;
+  const anuncioReal: Anuncio = anuncio === 'voz' && !temVoz && !vozPropria ? 'repetir' : anuncio;
 
   useToolLog('maos-livres', 'Mãos livres', 'ouvido', rodando, { settings: { objetos, pensar, anuncio } });
   useEffect(() => { onRunning?.(rodando); }, [rodando, onRunning]);
@@ -82,7 +90,7 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
   const limpar = useCallback(() => { relogios.current.forEach(window.clearTimeout); relogios.current = []; }, []);
   const depois = (ms: number, fn: () => void) => { relogios.current.push(window.setTimeout(fn, ms)); };
 
-  useEffect(() => () => { limpar(); pararTudo(); calar(); }, [limpar]);
+  useEffect(() => () => { limpar(); pararTudo(); calar(); calarFala(); }, [limpar]);
 
   const ctx: Ctx = { naming, conv: locale, t, params };
 
@@ -106,17 +114,31 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
     const apresentacao = resolvePresentation([globalPresentation(params, p.pergunta.sound?.instrument), item.presentation]);
     const dur = p.pergunta.sound ? playContent(p.pergunta.sound, apresentacao) : 0;
 
+    /**
+     * Os termos do gabarito ficam prontos **durante** a pergunta: decodificar mp3 é rápido, mas não
+     * é instantâneo, e o ciclo não pode esperar isso no instante de falar.
+     */
+    void prepararFala(termosDoGabarito(p.resposta) ?? [], locale);
+
     depois((dur + pensar) * 1000, () => {
       setRevelado(true);
-      let extra = 2;
-      if (anuncioReal === 'repetir' || anuncioReal === 'ambos') {
-        if (p.pergunta.sound) extra = playContent(p.pergunta.sound, apresentacao) + 0.5;
-      }
-      if (anuncioReal === 'voz' || anuncioReal === 'ambos') {
-        extra = Math.max(extra, falar(p.resposta, locale));
-      }
-      setFeitas(n => n + 1);
-      depois(extra * 1000 + 600, ciclo);
+      void (async () => {
+        let extra = 2;
+        if (anuncioReal === 'repetir' || anuncioReal === 'ambos') {
+          if (p.pergunta.sound) extra = playContent(p.pergunta.sound, apresentacao) + 0.5;
+        }
+        if (anuncioReal === 'voz' || anuncioReal === 'ambos') {
+          /**
+           * A voz do app primeiro, e **a duração vem dela**, medida nos arquivos — não estimada. O
+           * `falar` só entra quando o gabarito não é dizível com os termos que existem, e aí a
+           * estimativa dele é o melhor que há.
+           */
+          const dito = await dizer(p.resposta, locale);
+          extra = Math.max(extra, dito || falar(p.resposta, locale));
+        }
+        setFeitas(n => n + 1);
+        depois(extra * 1000 + 600, ciclo);
+      })();
     });
   }, [objetos, pensar, anuncioReal, locale, params, ctx]);
 
@@ -126,7 +148,7 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
     setRodando(true);
     ciclo();
   };
-  const parar = () => { limpar(); pararTudo(); calar(); setRodando(false); setPasso(null); };
+  const parar = () => { limpar(); pararTudo(); calar(); calarFala(); setRodando(false); setPasso(null); };
 
   const alternar = (id: string) => setObjetos(o => (o.includes(id) ? o.filter(x => x !== id) : [...o, id]));
   const duracao = Math.round(duracaoDoPasso(2.5, pensar, anuncioReal));
@@ -158,7 +180,7 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
             <div className="row" style={{ flexWrap: 'wrap' }}>
               {ANUNCIOS.map(a => <Chip key={a.id} on={anuncio === a.id} onClick={() => setAnuncio(a.id)}>{t(a.label)}</Chip>)}
             </div>
-            {anuncio === 'voz' && !temVoz && <p className="muted" style={{ margin: 0 }}>{t('handsfree.noVoice')}</p>}
+            {anuncio === 'voz' && !temVoz && !vozPropria && <p className="muted" style={{ margin: 0 }}>{t('handsfree.noVoice')}</p>}
           </div>
         </>
       )}
