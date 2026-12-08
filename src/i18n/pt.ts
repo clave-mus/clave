@@ -103,6 +103,10 @@ const pt = {
     },
   },
   handsfree: {
+    title: 'Mãos livres',
+    paused: 'Pausado',
+    repeat: 'Repetir esta pergunta',
+    next: 'Próxima pergunta',
     objetos: 'O que tocar',
     obj_intervalos: 'Intervalos',
     obj_acordes: 'Acordes',

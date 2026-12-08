@@ -160,7 +160,10 @@ describe('catálogo de exercícios', () => {
       ['ouvido-tecla', {}, { ...base, gap: 0.9, voice: 'violao' }],
       ['ouvido-tecla', { onde: 'teclado' }, { ...base, gap: 0.9 }],
       ['ouvido-intervalo', {}, { ...base }],
-      ['ouvido-escala', {}, { ...base, gap: 0.3 }],
+      // 0,30 → 0,40 em 08/12, a pedido dele ouvindo no mãos livres (*"o padrão pode ser um pouquinho
+      // mais lento"*). O número é o de `reconhecer-padroes-escala`, o vizinho que também é escala e
+      // também é de ouvido — e **só o gap mudou**: timbre, arpejo e andamento seguem os de antes.
+      ['ouvido-escala', {}, { ...base, gap: 0.4 }],
       ['ouvido-celulas', {}, { ...base, gap: 0.55 }],
       ['ouvido-acorde', {}, { ...base, gap: 0.45, chord: 'arpeggio-block' }],
       ['ouvido-acorde', { arpejo: false }, { ...base, gap: 0.45, chord: 'block' }],

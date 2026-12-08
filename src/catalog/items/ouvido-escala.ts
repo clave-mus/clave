@@ -122,7 +122,16 @@ export const ouvidoEscala: CatalogItem = {
     { id: 'modos-todos', nome: 'presets.escalasModosTodos',
       settings: { material: 'modos', familia: ['maior', 'menor-harmonica', 'menor-melodica-jazz'], graus: ['1', '2', '3', '4', '5', '6', '7'], direcao: 'sobe' }, params: EM_DO_MAIOR },
   ],
-  presentation: { gap: 0.3 },
+  /**
+   * **0,40 s por nota**, e não 0,30 como até 08/12 — pedido dele ouvindo no mãos livres: *"o padrão
+   * pode ser um pouquinho mais lento"*.
+   *
+   * O número não é solto. Levantando o `gap` de todos os itens melódicos, este era **o mais rápido
+   * de todos**: 0,45 nos acordes, 0,55 nas células e na melodia, e 0,40 em "Padrões pela escala" —
+   * que é o vizinho mais próximo, também escala e também de ouvido. Igualar os dois é o que faz 0,40
+   * ser uma escolha e não um chute.
+   */
+  presentation: { gap: 0.4 },
   // As duas melódicas são IDÊNTICAS subindo (decisão 70). Com as duas marcadas e direção só
   // ascendente, a pergunta é fisicamente impossível de responder: é o mesmo áudio. Recusar é o
   // que a decisão 13 manda — item ambíguo não pode gerar "erro do usuário".
