@@ -1529,7 +1529,12 @@ function AnswerArea({ q, phase, picked, acc, setAcc, onAnswer, naming, montada }
 }
 
 // ---------------- personalizar ----------------
-function SettingsPanel({ def, ctx, values, onChange, onPreset, antes, depois, onReset }: { def: SeriesItem; ctx: Ctx; values: Record<string, SettingValue>; onChange: (v: Record<string, SettingValue>) => void; onPreset: (p: NonNullable<SeriesItem['presets']>[number]) => void; antes?: ReactNode; depois?: ReactNode; onReset: () => void }) {
+/**
+ * O painel de ajustes de um item. **Exportado desde 09/12** para o mãos livres poder abrir o painel
+ * de uma fonte da mesa — escrever um segundo renderizador de ajustes seria a mesma duplicação que a
+ * regra do projeto proíbe nos motores, só que em tela.
+ */
+export function SettingsPanel({ def, ctx, values, onChange, onPreset, antes, depois, onReset }: { def: SeriesItem; ctx: Ctx; values: Record<string, SettingValue>; onChange: (v: Record<string, SettingValue>) => void; onPreset: (p: NonNullable<SeriesItem['presets']>[number]) => void; antes?: ReactNode; depois?: ReactNode; onReset: () => void }) {
   const t = useT();
   /**
    * O atalho acende quando **clicar nele não mudaria nada** — e isso é o que ele governa, não tudo
