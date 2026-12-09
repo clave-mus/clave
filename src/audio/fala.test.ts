@@ -9,6 +9,7 @@ import { EXERCISES } from '../catalog/catalog';
 import { isSeries, type Ctx, type SettingValue } from '../catalog/types';
 import { resolveParams } from '../catalog/params';
 import { translate, type MessageKey, type Vars } from '../i18n';
+import { CHORDS } from '../theory/core';
 import { arquivoDoTermo, dizivel, termosDoGabarito, TERMOS, VOCABULARIO } from './fala';
 
 const ctx = (conv: 'pt' | 'en'): Ctx => ({
@@ -72,6 +73,20 @@ describe('o vocabulário', () => {
     expect(VOCABULARIO['nota-mi-b'].en).toBe('E-flat');
     // E o acidente sozinho sobrevive, porque o grau alterado precisa dele: "três bemol".
     expect(termosDoGabarito('♭3')).toEqual(['num-3', 'bemol']);
+  });
+
+  /**
+   * ⚠️ **Toda qualidade de acorde precisa de pronúncia, e nenhuma pronúncia pode sobrar.**
+   *
+   * Os dois lados já estavam errados quando este teste nasceu: faltavam `7M(#11)` e `m7b5(9)` — que
+   * apareciam mudos no `tonica-de-ouvido` —, e sobravam `7(b5)` e `7(#5)`, que eu inventei e que não
+   * existem no catálogo: dois arquivos gerados que ninguém tocaria nunca.
+   */
+  it('cada qualidade de acorde tem pronúncia, e nenhuma pronúncia é órfã', () => {
+    const ids = Object.keys(CHORDS);
+    for (const id of ids) expect(VOCABULARIO[`acorde-${id}`], `sem pronúncia: ${id}`).toBeDefined();
+    const orfas = TERMOS.filter(t => t.startsWith('acorde-') && !ids.includes(t.slice('acorde-'.length)));
+    expect(orfas, `pronúncia sem acorde: ${orfas.join(', ')}`).toEqual([]);
   });
 
   it('cabe no orçamento: menos de 200 arquivos por idioma', () => {
