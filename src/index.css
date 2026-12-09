@@ -1299,3 +1299,38 @@ select.sel {
 /* O disco de tocar encolhe aqui também — ver a nota no braço. */
 .foco-exercicio .stage.teclado.em-foco .listen { width: 76px; height: 76px; }
 .foco-exercicio .stage.teclado.em-foco .listen svg { width: 22px; height: 22px; }
+
+/* --- Mãos livres ---------------------------------------------------------
+ * Duas telas, escolhidas por ele em 09/12 vendo três propostas: a mesa manda em
+ * "montar", o transporte manda em "rodando". O relógio grande veio da terceira
+ * proposta, que ele não escolheu — era a melhor peça dela.
+ */
+.maos-rodando { display: grid; gap: 16px; justify-items: center; }
+
+/* O anel e o que fica dentro dele ocupam a MESMA célula do grid. Margem negativa em
+ * porcentagem conta a largura do pai, não a do círculo, e erra por ~15 px — medido. */
+.maos-anel { display: grid; place-items: center; }
+.maos-anel > * { grid-area: 1 / 1; }
+.maos-anel svg { width: min(230px, 62vw); height: auto; display: block; }
+.maos-meio { display: grid; gap: 2px; text-align: center; align-content: center; max-width: 60%; }
+
+/* "Falta quanto", respondido de longe: é o que se olha de relance sem parar de caminhar. */
+.maos-conta {
+  font-family: var(--mono); font-size: 34px; font-weight: 600;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1;
+}
+
+/* Alvo grande de propósito: esta é a tela que se aperta sem olhar. */
+.maos-transporte { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.maos-transporte button { min-width: 58px; min-height: 58px; font-size: 19px; }
+
+.maos-fonte {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--raised); border: 1px solid var(--rule);
+  border-radius: 12px; padding: 10px 12px;
+}
+.maos-numero {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--raised); border: 1px solid var(--rule);
+  border-radius: 11px; padding: 8px 11px;
+}

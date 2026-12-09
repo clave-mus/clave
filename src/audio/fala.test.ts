@@ -9,6 +9,7 @@ import { EXERCISES } from '../catalog/catalog';
 import { isSeries, type Ctx, type SettingValue } from '../catalog/types';
 import { resolveParams } from '../catalog/params';
 import { translate, type MessageKey, type Vars } from '../i18n';
+import { ITENS_DE_FONTE } from '../catalog/maos-livres';
 import { CHORDS } from '../theory/core';
 import { arquivoDoTermo, dizivel, termosDoGabarito, TERMOS, VOCABULARIO } from './fala';
 
@@ -18,13 +19,11 @@ const ctx = (conv: 'pt' | 'en'): Ctx => ({
 });
 
 /**
- * Os itens que o mãos livres oferece como fonte. **Esta lista é o contrato**: acrescentar uma fonte
- * à ferramenta é acrescentá-la aqui, e o teste passa a exigir que ela fale.
+ * **A lista vem da ferramenta, não daqui.** Era uma cópia até 09/12, e cópia divergiria: alguém
+ * acrescentaria uma fonte à mesa e este teste continuaria aprovando o silêncio dela. Agora
+ * acrescentar um item a `ITENS_DE_FONTE` passa a exigir, aqui, que ele fale.
  */
-const FONTES = [
-  'ouvido-intervalo', 'ouvido-intervalo-harmonico', 'ouvido-acorde',
-  'ouvido-escala', 'ouvido-celulas', 'ouvido-tecla',
-];
+const FONTES = ITENS_DE_FONTE;
 
 const gabaritos = (id: string, conv: 'pt' | 'en', quantos = 600) => {
   const ex = EXERCISES.filter(isSeries).find(e => e.id === id);

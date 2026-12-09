@@ -7,7 +7,7 @@
 // `tecnica` é `tarefa`, não `ambiente`: ela termina quando a pessoa se autoavalia (F6-5).
 // Título e descrição ficam em tools.<id> nos textos de cada idioma.
 import { FRETS } from './helpers';
-import { OBJETOS_DE_BOLSO, PENSAR } from './maos-livres';
+import { ENTRE, OBJETOS_DE_BOLSO, PENSAR, REPETICOES } from './maos-livres';
 import { PRESETS } from '../theory/rhythm-gen';
 import { LEGADO, RASCUNHO } from './publicacao';
 import type { MessageKey } from '../i18n';
@@ -47,6 +47,11 @@ export const AMBIENTES: CatalogItem[] = [
         options: OBJETOS_DE_BOLSO.map(id => ({ id, label: ctx.t(`handsfree.obj_${id}` as MessageKey) })) },
       { id: 'pensar', label: ctx.t('handsfree.pensar'), type: 'range',
         min: PENSAR.min, max: PENSAR.max, step: 1, format: v => `${v} s` },
+      // As repetições e a pausa entre elas, pedido dele em 08/12 com os números dele.
+      { id: 'repeticoes', label: ctx.t('handsfree.repeticoes'), type: 'range',
+        min: REPETICOES.min, max: REPETICOES.max, step: 1, format: v => `${v}×` },
+      { id: 'entre', label: ctx.t('handsfree.entre'), type: 'range',
+        min: ENTRE.min, max: ENTRE.max, step: 0.5, format: v => `${v} s` },
       { id: 'anuncio', label: ctx.t('handsfree.anuncio'), type: 'single', options: [
         { id: 'voz', label: ctx.t('handsfree.anuncioVoz') },
         { id: 'repetir', label: ctx.t('handsfree.anuncioRepetir') },
@@ -56,7 +61,15 @@ export const AMBIENTES: CatalogItem[] = [
     // O padrão é **um objeto só**: começar por intervalos é o que faz sentido para quem abre a
     // ferramenta sozinha, e de quebra nenhuma etapa da rotina "De bolso" coincide com o padrão — se
     // coincidisse, a linha dela ficaria em branco na lista (o resumo só mostra o que difere).
-    defaults: { objetos: ['intervalos'], pensar: PENSAR.padrao, anuncio: 'voz' },
+    /**
+     * O padrão é **uma fonte só** — começar por intervalos é o que faz sentido para quem abre a
+     * ferramenta sozinha. E o anúncio padrão virou `ambos`: *"diz o nome, e o som volta uma última
+     * vez"*, decisão dele em 08/12, para você ouvir o som já sabendo o que é.
+     */
+    defaults: {
+      objetos: ['intervalos'], pensar: PENSAR.padrao, anuncio: 'ambos',
+      repeticoes: REPETICOES.padrao, entre: ENTRE.padrao,
+    },
     screen: () => import('../tools/MaosLivres'),
   },
   {
