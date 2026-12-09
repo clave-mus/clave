@@ -9,8 +9,11 @@
  *
  * Agora a voz vem **com o app**: arquivos gerados uma vez por um sintetizador neural rodando local
  * (ver `scripts/gerar-fala.mjs`) e guardados em `public/fala/`. Em tempo de execução não há síntese,
- * não há rede e não há aparelho que possa estar sem a voz. A voz é a **cadu**, escolhida por ele num
- * teste cego entre as quatro vozes pt-BR que existem.
+ * não há rede e não há aparelho que possa estar sem a voz.
+ *
+ * As vozes foram escolhidas por ele ouvindo, em testes cegos: **cadu** em português (entre as quatro
+ * vozes pt-BR que existem) e **lessac** em inglês (entre quatro americanas, duas delas de qualidade
+ * `high`, nível que só o inglês tem).
  *
  * ⚠️ **Isto não é música de IA** — é o nome de um intervalo lido em voz alta. A proibição da visão é
  * de música gerada; ele decidiu explicitamente que voz gerada não é o mesmo caso.
@@ -21,9 +24,14 @@
  * todos os itens de ouvido com todos os atalhos: **18 013 gabaritos distintos**, dos quais 15 810 só
  * do `melodia-de-ouvido` (coisas como `6-2-♭3 · Dó-Fá-Fá♯`). Arquivo por frase é impossível.
  *
- * Mas o vocabulário é **composto**, e é aí que a conta vira pequena: nota é letra + acidente,
- * intervalo é ordinal + qualidade, oitava é um dígito. Montando o gabarito de pedaços, são ~120
- * arquivos de ~7 KB — **menos de 1 MB por idioma** para dizer dezoito mil respostas.
+ * Mas o vocabulário é **composto**, e é aí que a conta vira pequena: intervalo é ordinal +
+ * qualidade, oitava é um dígito, grau alterado é número + acidente. Montando o gabarito de pedaços,
+ * são **124 arquivos** de ~6 KB — 780 KB em português e 632 KB em inglês para dizer dezoito mil
+ * respostas.
+ *
+ * ⚠️ **A nota, porém, é um termo só** — e essa foi a única peça que o ouvido dele mudou no desenho.
+ * Ver `NOTAS` logo abaixo: em inglês a letra só é lida como letra quando está sozinha na frase, e o
+ * acidente é palavra composta.
  *
  * ## O que garante que nada fica mudo
  *
@@ -42,27 +50,66 @@ import { audio, now } from './engine';
 export type Termo = Record<Locale, string>;
 
 /**
- * **As sete letras.** Em português o nome da nota é uma palavra; em inglês é uma letra, e por isso o
- * texto en é escrito como a letra se pronuncia — "C" solto o sintetizador leria como palavra.
+ * **A nota inteira num termo só** — letra e acidente juntos, e isso foi descoberto ouvindo.
+ *
+ * A primeira versão tinha sete letras e dois acidentes, montando "lá sustenido" de dois clipes. Em
+ * português funcionava. **Em inglês, não**: o nome da letra A é /eɪ/, e escrevê-lo como "ay" para o
+ * sintetizador deu um som que o Paulo recusou. Testei nove escritas com ele, e as duas que
+ * funcionaram dizem a mesma coisa: em inglês a letra só é lida como letra quando está **sozinha na
+ * frase** (`A.`), e o acidente é **palavra composta** (`A-sharp`), não palavra solta.
+ *
+ * Daí a forma composta. E ela vale nos dois idiomas de propósito: uma regra de decomposição
+ * diferente por idioma seria dois caminhos para a mesma costura, e o português ganha a prosódia de
+ * "Lá sustenido" dito de uma vez.
+ *
+ * São 35 termos — sete letras × (natural, sustenido, bemol, e os dois dobrados, que aparecem em
+ * tonalidade livre).
  */
-const LETRAS: Record<string, Termo> = {
-  'nota-do': { pt: 'Dó', en: 'see' },
-  'nota-re': { pt: 'Ré', en: 'dee' },
-  'nota-mi': { pt: 'Mi', en: 'ee' },
-  'nota-fa': { pt: 'Fá', en: 'eff' },
-  'nota-sol': { pt: 'Sol', en: 'jee' },
-  'nota-la': { pt: 'Lá', en: 'ay' },
-  'nota-si': { pt: 'Si', en: 'bee' },
+const NOTAS: Record<string, Termo> = {
+  'nota-do': { pt: 'Dó', en: 'C' },
+  'nota-do-s': { pt: 'Dó sustenido', en: 'C-sharp' },
+  'nota-do-b': { pt: 'Dó bemol', en: 'C-flat' },
+  'nota-do-ss': { pt: 'Dó dobrado sustenido', en: 'C-double-sharp' },
+  'nota-do-bb': { pt: 'Dó dobrado bemol', en: 'C-double-flat' },
+  'nota-re': { pt: 'Ré', en: 'D' },
+  'nota-re-s': { pt: 'Ré sustenido', en: 'D-sharp' },
+  'nota-re-b': { pt: 'Ré bemol', en: 'D-flat' },
+  'nota-re-ss': { pt: 'Ré dobrado sustenido', en: 'D-double-sharp' },
+  'nota-re-bb': { pt: 'Ré dobrado bemol', en: 'D-double-flat' },
+  'nota-mi': { pt: 'Mi', en: 'E' },
+  'nota-mi-s': { pt: 'Mi sustenido', en: 'E-sharp' },
+  'nota-mi-b': { pt: 'Mi bemol', en: 'E-flat' },
+  'nota-mi-ss': { pt: 'Mi dobrado sustenido', en: 'E-double-sharp' },
+  'nota-mi-bb': { pt: 'Mi dobrado bemol', en: 'E-double-flat' },
+  'nota-fa': { pt: 'Fá', en: 'F' },
+  'nota-fa-s': { pt: 'Fá sustenido', en: 'F-sharp' },
+  'nota-fa-b': { pt: 'Fá bemol', en: 'F-flat' },
+  'nota-fa-ss': { pt: 'Fá dobrado sustenido', en: 'F-double-sharp' },
+  'nota-fa-bb': { pt: 'Fá dobrado bemol', en: 'F-double-flat' },
+  'nota-sol': { pt: 'Sol', en: 'G' },
+  'nota-sol-s': { pt: 'Sol sustenido', en: 'G-sharp' },
+  'nota-sol-b': { pt: 'Sol bemol', en: 'G-flat' },
+  'nota-sol-ss': { pt: 'Sol dobrado sustenido', en: 'G-double-sharp' },
+  'nota-sol-bb': { pt: 'Sol dobrado bemol', en: 'G-double-flat' },
+  'nota-la': { pt: 'Lá', en: 'A' },
+  'nota-la-s': { pt: 'Lá sustenido', en: 'A-sharp' },
+  'nota-la-b': { pt: 'Lá bemol', en: 'A-flat' },
+  'nota-la-ss': { pt: 'Lá dobrado sustenido', en: 'A-double-sharp' },
+  'nota-la-bb': { pt: 'Lá dobrado bemol', en: 'A-double-flat' },
+  'nota-si': { pt: 'Si', en: 'B' },
+  'nota-si-s': { pt: 'Si sustenido', en: 'B-sharp' },
+  'nota-si-b': { pt: 'Si bemol', en: 'B-flat' },
+  'nota-si-ss': { pt: 'Si dobrado sustenido', en: 'B-double-sharp' },
+  'nota-si-bb': { pt: 'Si dobrado bemol', en: 'B-double-flat' },
 };
 
-/** A ordem das letras como `theory/core.ts` as numera: dó = 0. */
-export const LETRAS_POR_INDICE = ['nota-do', 'nota-re', 'nota-mi', 'nota-fa', 'nota-sol', 'nota-la', 'nota-si'];
-
+/**
+ * Os acidentes **sozinhos** continuam existindo, e não é redundância: eles dizem o grau alterado de
+ * uma célula — `♭3` é "três bemol", e ali não há letra nenhuma a que se juntar.
+ */
 const ACIDENTES: Record<string, Termo> = {
   sustenido: { pt: 'sustenido', en: 'sharp' },
   bemol: { pt: 'bemol', en: 'flat' },
-  // Para os dobrados, que aparecem em tonalidade livre: "fá dobrado sustenido".
-  dobrado: { pt: 'dobrado', en: 'double' },
 };
 
 /**
@@ -217,7 +264,7 @@ const COLA: Record<string, Termo> = {
 
 /** O vocabulário inteiro: um arquivo de áudio por chave, por idioma. */
 export const VOCABULARIO: Record<string, Termo> = {
-  ...LETRAS, ...ACIDENTES, ...ORDINAIS, ...ORDINAIS_M, ...QUALIDADES, ...NUMEROS,
+  ...NOTAS, ...ACIDENTES, ...ORDINAIS, ...ORDINAIS_M, ...QUALIDADES, ...NUMEROS,
   ...ESCALAS, ...ACORDES, ...MODOS, ...COLA,
 };
 
@@ -287,13 +334,21 @@ const ESCRITO: [string, string][] = (() => {
   return t.sort((a, b) => b[0].length - a[0].length);
 })();
 
-/** As letras de nota nas duas convenções, da mais longa para a mais curta ("Sol" antes de "Si"). */
+/**
+ * **As letras escritas**, nas duas convenções e da mais longa para a mais curta ("Sol" antes de
+ * "Si"). O acidente é lido depois, pelo decompositor, e os dois juntos escolhem um termo composto.
+ */
 const LETRAS_ESCRITAS: [string, string][] = ([
-  ['Dó', 'nota-do'], ['Ré', 'nota-re'], ['Mi', 'nota-mi'], ['Fá', 'nota-fa'],
-  ['Sol', 'nota-sol'], ['Lá', 'nota-la'], ['Si', 'nota-si'],
-  ['C', 'nota-do'], ['D', 'nota-re'], ['E', 'nota-mi'], ['F', 'nota-fa'],
-  ['G', 'nota-sol'], ['A', 'nota-la'], ['B', 'nota-si'],
+  ['Dó', 'do'], ['Ré', 're'], ['Mi', 'mi'], ['Fá', 'fa'],
+  ['Sol', 'sol'], ['Lá', 'la'], ['Si', 'si'],
+  ['C', 'do'], ['D', 're'], ['E', 'mi'], ['F', 'fa'],
+  ['G', 'sol'], ['A', 'la'], ['B', 'si'],
 ] as [string, string][]).sort((a, b) => b[0].length - a[0].length);
+
+/** O sufixo do termo composto, pelo que está escrito depois da letra. */
+const SUFIXO_DE_ACIDENTE: Record<string, string> = {
+  '': '', '♯': '-s', '♭': '-b', '♯♯': '-ss', '♭♭': '-bb',
+};
 
 /** As qualidades de acorde que vêm coladas na fundamental: `Gm7`, `A♭7M`, `Cm7(9)`. */
 const SUFIXOS: [string, string][] = ESCRITO
@@ -328,21 +383,25 @@ export function termosDoGabarito(texto: string): string[] | null {
     //    como acorde sem a fundamental. A nota traz consigo acidentes, sufixo de acorde e oitava.
     const letra = LETRAS_ESCRITAS.find(([nome]) => resto.startsWith(nome) && !/^[a-záéíóúâêôãõç]/.test(resto.slice(nome.length)));
     if (letra) {
-      const depois = resto.slice(letra[0].length);
-      const accs = /^[♭♯]+/.exec(depois);
-      const sufixo = SUFIXOS.find(([e]) => depois.slice(accs?.[0].length ?? 0).startsWith(e));
-      const oit = /^\d/.exec(depois.slice(accs?.[0].length ?? 0));
-      // Letra solta sem nada em volta é nota só quando ela é mesmo um nome de nota no contexto:
-      // em português sempre é; em inglês uma maiúscula isolada também, porque a tela só escreve
-      // maiúscula de nota ali.
-      saida.push(letra[1]);
+      let depois = resto.slice(letra[0].length);
+      const accs = /^[♭♯]+/.exec(depois)?.[0] ?? '';
+      depois = depois.slice(accs.length);
+      /**
+       * **A letra e o acidente escolhem UM termo.** Acidente triplo não existe em música tonal, mas
+       * se aparecesse não haveria arquivo — e aí a regra do módulo vale: devolver `null` em vez de
+       * dizer a nota errada.
+       */
+      const sufixoAcc = SUFIXO_DE_ACIDENTE[accs];
+      if (sufixoAcc === undefined) return null;
+      const termo = `nota-${letra[1]}${sufixoAcc}`;
+      if (!VOCABULARIO[termo]) return null;
+      saida.push(termo);
       resto = depois;
-      if (accs) {
-        if (accs[0].length > 1) saida.push('dobrado');
-        saida.push(accs[0][0] === '♭' ? 'bemol' : 'sustenido');
-        resto = resto.slice(accs[0].length);
-      }
+
+      // A qualidade de acorde colada na fundamental: `A♭7M`, `Gm7`, `Cm7(9)`.
+      const sufixo = SUFIXOS.find(([e]) => resto.startsWith(e));
       if (sufixo) { saida.push(sufixo[1]); resto = resto.slice(sufixo[0].length); continue; }
+      const oit = /^\d/.exec(resto);
       if (oit) { saida.push(`num-${oit[0]}`); resto = resto.slice(oit[0].length); }
       continue;
     }

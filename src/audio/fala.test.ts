@@ -60,6 +60,20 @@ describe('o vocabulário', () => {
     }
   });
 
+  /**
+   * ⚠️ **A nota é um termo só, e isso veio do ouvido dele.** Em inglês a letra só é lida como letra
+   * quando está sozinha na frase, e o acidente é palavra composta (`A-sharp`) — montar de dois
+   * clipes dava um som que ele recusou. O teste trava a forma composta nos dois idiomas.
+   */
+  it('a nota com acidente é um termo só, nos dois idiomas', () => {
+    expect(termosDoGabarito('Lá♯')).toEqual(['nota-la-s']);
+    expect(termosDoGabarito('A♯')).toEqual(['nota-la-s']);
+    expect(VOCABULARIO['nota-la-s'].en).toBe('A-sharp');
+    expect(VOCABULARIO['nota-mi-b'].en).toBe('E-flat');
+    // E o acidente sozinho sobrevive, porque o grau alterado precisa dele: "três bemol".
+    expect(termosDoGabarito('♭3')).toEqual(['num-3', 'bemol']);
+  });
+
   it('cabe no orçamento: menos de 200 arquivos por idioma', () => {
     // Não é limite técnico, é o que mantém a promessa de "menos de 1 MB por idioma" (~7 KB cada).
     expect(TERMOS.length).toBeLessThan(200);
@@ -74,8 +88,8 @@ describe('decompor um gabarito', () => {
     ['uníssono justo', ['unissono', 'qual-justo']],
     ['Menor harmônica', ['escala-menor-harmonica']],
     ['Meio-diminuto', ['acorde-m7b5']],
-    ['Lá♯2', ['nota-la', 'sustenido', 'num-2']],
-    ['Mi♭', ['nota-mi', 'bemol']],
+    ['Lá♯2', ['nota-la-s', 'num-2']],
+    ['Mi♭', ['nota-mi-b']],
     ['4 3 2', ['num-4', 'num-3', 'num-2']],
   ])('%s', (texto, esperado) => {
     expect(termosDoGabarito(texto)).toEqual(esperado);

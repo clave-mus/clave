@@ -80,12 +80,29 @@ for (const [id, texto] of termos) {
    * Um termo por chamada paga o carregamento do modelo a cada vez. São ~100 termos e isto roda à
    * mão, uma vez por voz: não vale otimizar.
    */
-  try {
-    execFileSync(PIPER, ['-m', MODELO, '-f', wav], {
-      input: `${texto[IDIOMA]}.\n`, stdio: ['pipe', 'ignore', 'pipe'],
-    });
-  } catch (e) {
-    console.error(`piper falhou em ${id}: ${e.message}`);
+  /**
+   * **Duas tentativas, e isso é observado, não defensivo.** Gerando o inglês, o piper morreu uma vez
+   * no termo 101 de 124 com a voz `lessac-high` — um modelo de 113 MB, o dobro da brasileira — numa
+   * máquina com 800 MB livres. O mesmo termo gerou sozinho na hora seguinte, sem mudar nada.
+   *
+   * Então é pressão de memória, não texto ruim. Abortar na primeira falha jogava fora cem termos já
+   * sintetizados.
+   */
+  let erro = null;
+  for (let tentativa = 1; tentativa <= 2; tentativa++) {
+    try {
+      execFileSync(PIPER, ['-m', MODELO, '-f', wav], {
+        input: `${texto[IDIOMA]}.\n`, stdio: ['pipe', 'ignore', 'pipe'],
+      });
+      erro = null;
+      break;
+    } catch (e) {
+      erro = e;
+      if (tentativa === 1) console.warn(`  ${id}: falhou, tentando de novo`);
+    }
+  }
+  if (erro) {
+    console.error(`piper falhou duas vezes em ${id}: ${erro.message}`);
     process.exit(1);
   }
 
