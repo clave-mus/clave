@@ -24,6 +24,22 @@
 #
 # **Sem eles, este fluxo não falha: ele avisa e passa.** Fluxo vermelho a cada push por falta de
 # credencial ensina a equipe a ignorar fluxo vermelho.
+#
+# ⚠️ **E esse recuo tem um custo que se pagou por um mês.** Os dois segredos **nunca foram criados**,
+# e por isso este fluxo passou verde em todos os pushes desde 10/11 **sem publicar nada**:
+#
+#     success  Há credenciais do Cloudflare?
+#     skipped  Run npm ci
+#     skipped  Run npm run build
+#     skipped  Deploy
+#
+# Quem publicava era a integração git do painel do Cloudflare, por fora do repositório — e ela
+# falhava em todo commit de PR, deixando um check vermelho que ninguém sabia explicar. Dois caminhos
+# de publicação, e o que estava versionado era o inerte.
+#
+# Resolvido em 09/12/2026: os segredos existem, este fluxo publica de verdade, e a integração do
+# painel foi desligada. **Agora há um caminho só, e ele é este.** Se um dia alguém reativar o build
+# do painel, os dois voltam a concorrer — foi assim que a confusão começou.
 name: Publicar
 
 # **A produção sai da `dev`**, decidido em 10/11/2026 com os fatos na mão: a `main` estava 124
@@ -83,9 +99,12 @@ jobs:
       # `wrangler` é devDependency: a versão vem do package-lock, e não de uma ação de terceiro
       # pinada por tag. É a mesma disciplina de SHA que o ci.yml usa para as ações oficiais.
       #
-      # A configuração (nome do projeto, pasta e o modo de página única) está em `wrangler.jsonc`, e é
-      # **a mesma** que o build do painel do Cloudflare usa. Um arquivo, dois caminhos de publicação —
-      # se fossem dois, eles divergiriam no primeiro ajuste.
+      # A configuração (nome do projeto, pasta e o modo de página única) está em `wrangler.jsonc`.
+      # Desde 09/12 ela serve a um caminho só: o build do painel foi desligado.
+      #
+      # A troca foi conferida antes de desligar o antigo, e o que provou que os dois concordavam foi
+      # uma linha do log: *"No updated asset files to upload"* — os 295 arquivos que este fluxo
+      # subiu já estavam idênticos aos que o painel tinha publicado.
       - name: Deploy
         if: steps.cred.outputs.tem == 'true'
         env:
