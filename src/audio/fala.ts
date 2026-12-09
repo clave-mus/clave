@@ -252,8 +252,8 @@ const ACORDES: Record<string, Termo> = {
   'acorde-7(#9)': { pt: 'Dominante com nona aumentada', en: 'dominant sharp ninth' },
   'acorde-7(b13)': { pt: 'Dominante com décima terceira bemol', en: 'dominant flat thirteenth' },
   'acorde-7(#11)': { pt: 'Dominante com décima primeira aumentada', en: 'dominant sharp eleventh' },
-  'acorde-7(b5)': { pt: 'Dominante com quinta bemol', en: 'dominant flat five' },
-  'acorde-7(#5)': { pt: 'Dominante com quinta aumentada', en: 'dominant sharp five' },
+  'acorde-7M(#11)': { pt: 'Maior com sétima maior e décima primeira aumentada', en: 'major seventh sharp eleventh' },
+  'acorde-m7b5(9)': { pt: 'Meio-diminuto com nona', en: 'half-diminished with ninth' },
 };
 
 /** Cola: as poucas palavras de ligação que algum gabarito usa. */
@@ -274,8 +274,16 @@ export const TERMOS = Object.keys(VOCABULARIO);
  * A decomposição
  * ------------------------------------------------------------------ */
 
-/** O que se pula sem dizer nada: espaços e os separadores que a tela usa para organizar. */
-const SEPARADOR = /^[\s·—–/,()]+/;
+/**
+ * O que se pula sem dizer nada: espaços e os separadores que a tela usa para organizar.
+ *
+ * ⚠️ **O hífen está nesta lista, e ficar sem ele foi uma regressão minha.** Reescrevendo o
+ * decompositor em 09/12 eu o deixei cair, e com isso `melodia-de-ouvido` (`♭2-1-4 · Ré♯-Ré-Sol`) e
+ * `reconhecer-padroes-escala` (`3-5-6-1`) ficaram **100% mudos** — sem quebrar nada, porque nenhum
+ * dos dois era fonte do mãos livres e o teste de cobertura só varre as fontes. Achado medindo quais
+ * itens poderiam entrar na mesa.
+ */
+const SEPARADOR = /^[\s·—–\-/,()]+/;
 
 /**
  * **A tabela do ESCRITO para o FALADO** — e a distinção entre os dois é o defeito que o teste pegou
@@ -381,7 +389,20 @@ export function termosDoGabarito(texto: string): string[] | null {
 
     // 1. uma nota — ANTES das frases, porque `Dó` começa igual a nada mas `B♭7M` começaria a casar
     //    como acorde sem a fundamental. A nota traz consigo acidentes, sufixo de acorde e oitava.
-    const letra = LETRAS_ESCRITAS.find(([nome]) => resto.startsWith(nome) && !/^[a-záéíóúâêôãõç]/.test(resto.slice(nome.length)));
+    /**
+     * **A letra só é nota se o que vem depois não for o resto de uma palavra** — senão o "D" de
+     * "Dórico" e o "B" de "Blues" seriam notas, e o nome da escala sairia soletrado.
+     *
+     * ⚠️ Mas a guarda sozinha era rígida demais, e isso foi medido: ela rejeitava `Fm` e `Emaj7`,
+     * porque `m` É minúscula — e ali ela é o símbolo do acorde, não o começo de uma palavra. Com
+     * isso `nota-comum` tinha 115 gabaritos mudos e o `tonica-de-ouvido` em inglês, 8. A exceção é
+     * exatamente esta: minúscula passa quando ela abre um **símbolo de acorde conhecido**.
+     */
+    const letra = LETRAS_ESCRITAS.find(([nome]) => {
+      if (!resto.startsWith(nome)) return false;
+      const depois = resto.slice(nome.length).replace(/^[♭♯]+/, '');
+      return !/^[a-záéíóúâêôãõç]/.test(depois) || SUFIXOS.some(([e]) => depois.startsWith(e));
+    });
     if (letra) {
       let depois = resto.slice(letra[0].length);
       const accs = /^[♭♯]+/.exec(depois)?.[0] ?? '';
