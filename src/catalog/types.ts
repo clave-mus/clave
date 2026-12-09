@@ -424,6 +424,16 @@ export interface Question {
   autoplay?: boolean;
   reveal: string; // a resposta certa, por extenso
   /**
+   * **O que a VOZ diz**, quando o que está escrito não serve para ser dito. Opcional, e o padrão é
+   * o `reveal`.
+   *
+   * Existe por causa do `ouvido-campo`: a revelação dele é `iii7`, notação que o olho lê e a voz
+   * não. A alternativa era ensinar notação romana ao decompositor da fala — e isso seria motor
+   * duplicado, porque **o item já sabe a qualidade do acorde** (ele tem `alvo.qualidade` ao lado de
+   * `alvo.roman`). Declarar é mais honesto que deduzir.
+   */
+  falado?: string;
+  /**
    * **O que se vê DEPOIS de responder** — a peça que faltava, pedida por ele em 26/11: *"seria legal
    * poder ver os voicings do piano (além de ler o nome do acorde) depois de ver a resposta. e poder
    * conferir o som de cada tecla, pra saber onde se confundiu."*

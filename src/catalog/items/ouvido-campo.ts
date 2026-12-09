@@ -1,4 +1,4 @@
-import { CHORDS, EM_DO_MAIOR, SCALES, arr, chordSymbol, mod, notaGrafada, pick, randInt, regiao, scaleName, tonicaNaRegiao, TIMBRE, TIMBRE_DEFAULTS, vozDaPergunta } from '../helpers';
+import { CHORDS, EM_DO_MAIOR, SCALES, arr, chordName, chordSymbol, ordinal, mod, notaGrafada, pick, randInt, regiao, scaleName, tonicaNaRegiao, TIMBRE, TIMBRE_DEFAULTS, vozDaPergunta } from '../helpers';
 import { qualidadeEnfeitada } from '../enfeites';
 import { voicingsDe } from '../../theory/voicings';
 import { VER_O_QUE_SOOU, faixaDaRevelacao, noteName } from '../helpers';
@@ -277,6 +277,23 @@ export const ouvidoCampo: CatalogItem = {
     const revelacaoDoAcorde = vestindo ? `${alvo.roman} · ${chordSymbol(raiz, qualidade, ctx.conv)}` : alvo.roman;
 
     /**
+     * **O que a voz diz**, que não é o que a tela escreve: `iii7` o olho lê e a voz não. A forma é a
+     * que o Paulo aprovou em 09/12 — *"o terceiro grau, menor com sétima"* —, e cada pedaço dela sai
+     * das tabelas que já existem: `ordinal` escreve o grau e `chordName` nomeia a qualidade. Sem
+     * tabela nova, e sem o decompositor da fala aprender notação romana.
+     */
+    /**
+     * O grau vem de `semi`, que é o que este item tem — `grau` e `alt` moram no empréstimo, não no
+     * acorde do exercício. `grauDaFundamental` devolve "3" ou "♭6", e daí sai a fala: o ordinal, e a
+     * palavra do acidente quando ele existe. É a identidade que o próprio `campo-harmonico`
+     * descreve: *"o sexto grau, abaixado"*.
+     */
+    const cromatico = grauDaFundamental(alvo.semi);
+    const acc = cromatico.startsWith('♭') ? ' bemol' : cromatico.startsWith('♯') ? ' sustenido' : '';
+    const numeroDoGrau = Number(cromatico.replace(/[♭♯]/, ''));
+    const falado = `o ${ordinal(numeroDoGrau, ctx.conv)} grau${acc} · ${chordName(ctx.t, qualidade, ctx.conv)}`;
+
+    /**
      * **A nota parada por cima** (ou por baixo, ou no meio) — o modo "melodia fixa" dele.
      *
      * A altura sai da POSIÇÃO pedida, e não de uma oitava escrita: por cima é a primeira ocorrência
@@ -347,7 +364,7 @@ export const ouvidoCampo: CatalogItem = {
             { id: 'resposta', label: ctx.t('quiz.partAnswer'), groups: ms.map(m => [m]) },
           ],
         },
-        autoplay: false, reveal: revelacao, presentation: vozDaPergunta(s),
+        autoplay: false, reveal: revelacao, falado, presentation: vozDaPergunta(s),
       };
     }
     /** O que soa no lugar do alvo: o acorde, com a nota segurada quando ela existe. */
@@ -386,7 +403,7 @@ export const ouvidoCampo: CatalogItem = {
           ...(melodia === null ? [] : [{ id: 'melodia', label: ctx.t('quiz.partMelody'), groups: [[melodia]] }]),
         ],
       },
-      autoplay: true, reveal: revelacao, presentation: vozDaPergunta(s),
+      autoplay: true, reveal: revelacao, falado, presentation: vozDaPergunta(s),
       /**
        * O teclado do que soou **no lugar do alvo** — o acorde e a nota segurada, se houver. A
        * fundamental vai nomeada, grafada pela tonalidade (`raiz` já saiu de `notaGrafada`).

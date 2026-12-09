@@ -152,8 +152,13 @@ describe('o recuo para os seis objetos antigos', () => {
     expect(fontesDosSettings({})).toHaveLength(1);
   });
 
+  /**
+   * O exemplo era `ouvido-campo` até ele ganhar fala, em 09/12. Agora o item que sobra de fora é o
+   * `ritmo-ouvido`, e por outro motivo: ele não produz altura nenhuma, e o gabarito dele não é um
+   * nome que se diga.
+   */
   it('fonte apontando para item que não pode ser fonte é descartada', () => {
-    expect(fontesDosSettings({ fontes: ['ouvido-campo', 'ouvido-acorde'] }))
+    expect(fontesDosSettings({ fontes: ['ritmo-ouvido', 'ouvido-acorde'] }))
       .toEqual([{ itemId: 'ouvido-acorde', settings: {} }]);
   });
 
