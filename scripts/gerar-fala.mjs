@@ -40,7 +40,7 @@
  * O resto da emenda é do app: 60 ms entre termos, em `src/audio/fala.ts`.
  */
 import { execFile, execFileSync } from 'node:child_process';
-import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -121,6 +121,16 @@ for (const [id, texto] of termos) {
  * **O manifesto** existe para o app saber o que foi gerado sem pedir arquivo por arquivo. Guarda
  * também a voz usada: quando alguém perguntar "quem é essa voz?", a resposta está no repositório.
  */
+/**
+ * **Apagar o que não é mais termo.** O gerador só escrevia, e por isso dois arquivos de qualidades
+ * que eu havia inventado e depois removi — `7(b5)` e `7(#5)` — sobreviveram nas duas pastas: peso
+ * morto comitado, que ninguém tocaria nunca.
+ */
+const esperados = new Set(termos.map(([id]) => `${arquivoDoTermo(id)}.mp3`));
+for (const f of (await readdir(destino)).filter(x => x.endsWith('.mp3'))) {
+  if (!esperados.has(f)) { await rm(join(destino, f)); console.log(`  órfão apagado: ${f}`); }
+}
+
 const arquivos = (await readdir(destino)).filter(f => f.endsWith('.mp3'));
 let bytes = 0;
 for (const f of arquivos) bytes += (await stat(join(destino, f))).size;

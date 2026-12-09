@@ -259,7 +259,13 @@ const ACORDES: Record<string, Termo> = {
 /** Cola: as poucas palavras de ligação que algum gabarito usa. */
 const COLA: Record<string, Termo> = {
   'fundamental-e': { pt: 'a fundamental é', en: 'the root is' },
+  /**
+   * `artigo-o` e `grau` servem ao `ouvido-campo`, que **declara** o que dizer em vez de escrever
+   * notação romana para a voz tentar ler: *"o terceiro grau, menor com sétima"* — a forma que o
+   * Paulo aprovou em 09/12.
+   */
   grau: { pt: 'grau', en: 'degree' },
+  'artigo-o': { pt: 'o', en: 'the' },
 };
 
 /** O vocabulário inteiro: um arquivo de áudio por chave, por idioma. */
@@ -336,6 +342,10 @@ const ESCRITO: [string, string][] = (() => {
     ['oitava', 'oitava'], ['octave', 'oitava'],
     ['trítono', 'tritono'], ['tritone', 'tritono'],
     ['a fundamental é', 'fundamental-e'], ['the root is', 'fundamental-e'],
+    ['grau', 'grau'], ['degree', 'grau'], ['o', 'artigo-o'], ['the', 'artigo-o'],
+    // Os acidentes também como PALAVRA, e não só como símbolo: o `ouvido-campo` declara "o sexto
+    // grau bemol", e ali `bemol` está escrito por extenso.
+    ['bemol', 'bemol'], ['sustenido', 'sustenido'], ['flat', 'bemol'], ['sharp', 'sustenido'],
   ] as [string, string][]) por(palavra, termo);
   // Do mais longo para o mais curto: "Maior" é prefixo de "Maior com sétima maior", e casar o curto
   // primeiro deixaria "com sétima maior" sobrando sem ninguém para dizer.

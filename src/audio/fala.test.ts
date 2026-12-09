@@ -32,7 +32,11 @@ const gabaritos = (id: string, conv: 'pt' | 'en', quantos = 600) => {
   const vistos = new Set<string>();
   for (const conf of confs) {
     for (let i = 0; i < quantos; i++) {
-      try { vistos.add(ex.make({ ...ex.defaults, ...conf }, ctx(conv)).reveal); } catch { break; }
+      try {
+        const q = ex.make({ ...ex.defaults, ...conf }, ctx(conv));
+        // O que se confere é o que a VOZ vai dizer, que não é sempre o que a tela escreve.
+        vistos.add(q.falado ?? q.reveal);
+      } catch { break; }
     }
   }
   return [...vistos];

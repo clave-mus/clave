@@ -41,17 +41,20 @@ export interface Fonte {
  * Varri os onze itens de ouvido gerando os gabaritos de todos os atalhos nos dois idiomas e
  * conferindo um por um contra o vocabulário da fala. Dez passam. O que falta é um só:
  *
- * ⚠️ **`ouvido-campo` está fora, e a decisão é dele.** Os gabaritos são cifras romanas (`iii7`,
- * `viiø`, `I7M`) e dizer isso em voz alta exige escolher palavras — "o terceiro grau, menor com
- * sétima"? —, o que é nome que a pessoa ouve. `ritmo-ouvido` está fora por outro motivo: ele não
- * produz altura nenhuma, e o gabarito dele não é um nome.
+ * **`ouvido-campo` entrou em 09/12**, quando o Paulo aprovou a forma de dizer uma cifra romana em
+ * voz alta: *"o terceiro grau, menor com sétima"*. Quem declara isso é o próprio item, pelo campo
+ * `falado` da pergunta — ele já sabe a qualidade do acorde, e ensinar notação romana ao decompositor
+ * da fala seria motor duplicado.
+ *
+ * O único que segue fora é o `ritmo-ouvido`, e por outro motivo: ele não produz altura nenhuma, e o
+ * gabarito dele não é um nome que se diga.
  *
  * `fala.test.ts` trava esta lista: acrescentar um item aqui e ele passa a ser exigido como dizível.
  */
 export const ITENS_DE_FONTE: readonly string[] = [
   'ouvido-intervalo', 'ouvido-intervalo-harmonico', 'ouvido-acorde', 'ouvido-escala',
   'ouvido-celulas', 'ouvido-tecla', 'tonica-de-ouvido', 'nota-comum',
-  'melodia-de-ouvido', 'reconhecer-padroes-escala',
+  'melodia-de-ouvido', 'reconhecer-padroes-escala', 'ouvido-campo',
 ];
 
 /**
@@ -199,7 +202,8 @@ export function proximoPasso(
   if (fontes.length === 0) return null;
   const f = fontes[Math.floor(random() * fontes.length) % fontes.length];
   const pergunta = fazer(f.itemId, f.settings);
-  return { itemId: f.itemId, pergunta, resposta: pergunta.reveal };
+  // `falado` quando o item declara um, porque há revelação que o olho lê e a voz não (`iii7`).
+  return { itemId: f.itemId, pergunta, resposta: pergunta.falado ?? pergunta.reveal };
 }
 
 /**
