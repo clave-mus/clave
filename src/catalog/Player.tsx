@@ -12,6 +12,7 @@ import { useRegistroDePratica } from '../state/useRegistro';
 import { buildAttempt, buildFeedback, CONFIDENCE_SERIES, newId, shouldAskConfidence, type AttemptFeedback } from '../state/attempts';
 import { saveAttempt, saveFeedback } from '../state/attemptLog';
 import { fromStep, keyAccidentals, midi, mod, noteName, type Naming, type Note } from '../theory/core';
+import RhythmScore from '../components/music/RhythmScore';
 import Fretboard from '../components/music/Fretboard';
 import { useFocoDeTela, useTela } from '../components/useTela';
 import Keyboard from '../components/music/Keyboard';
@@ -1153,6 +1154,14 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
  */
 function RevelacaoVisual({ r, naming, onTocar }: { r: Revelacao; naming: Naming; onTocar: (m: number) => void }) {
   const t = useT();
+  if (r.kind === 'ritmo') {
+    return (
+      <div className="revelacao-visual">
+        <span className="eyebrow">{t('player.revealRhythm')}</span>
+        <RhythmScore exercise={r.exercise} />
+      </div>
+    );
+  }
   /**
    * **Tudo que soou vai em acento cheio**, e a fundamental se distingue pelo **nome escrito na
    * tecla**. Medi as três tentativas anteriores em 26/11, nos dois temas: um segundo tom para as

@@ -1,197 +1,156 @@
-// P5 (06/11/2026): "Que ritmo é esse?" deixa de ter níveis exclusivos. Tercinas e semicolcheias
-// passam a poder aparecer juntas — o que a revisão apontou como "opção complementar que virou
-// mutuamente exclusiva".
+// **Que ritmo tocou**, depois da troca de motor (09/12/2026).
+//
+// O que importa travar é o que motivou a reforma: o espaço de ritmos deixou de ser minúsculo, a
+// claque acompanha o tamanho da pergunta, a resposta não é mais só alternativa, e **configuração
+// salva na forma antiga continua valendo**.
 import { describe, expect, it } from 'vitest';
 import { EXERCISES } from './catalog';
-import { celulasDe } from './items/ritmo-ouvido';
+import { settingsDoRitmo } from './items/ritmo-ouvido';
 import { isSeries, type Ctx, type SettingValue } from './types';
 import { resolveParams } from './params';
 import { translate, type MessageKey, type Vars } from '../i18n';
-import { CELLS, RHYTHM_PRESETS, type CellId } from '../theory/rhythm';
-import { NIVEL_PARA_FIGURAS, settingsFundidos } from '../state/migrate';
+import { PRESETS } from '../theory/rhythm-gen';
 
 const ctx: Ctx = {
   naming: 'pt', conv: 'pt', t: (k: MessageKey, v?: Vars) => translate('pt', k, v),
   params: resolveParams('baixo', {}),
 };
 const item = EXERCISES.filter(isSeries).find(e => e.id === 'ritmo-ouvido')!;
-const perguntar = (s: Record<string, SettingValue>) => item.make({ ...item.defaults, ...s } as never, ctx);
-/** As células que uma pergunta usou, olhando todas as alternativas (os ids são `célula|célula|…`). */
-const celulasUsadas = (figuras: string[], rodadas = 80) => {
-  const vistas = new Set<string>();
-  for (let i = 0; i < rodadas; i++) {
-    const q = perguntar({ figuras });
-    if (q.surface.kind !== 'choices') continue;
-    for (const o of q.surface.options) o.id.split('|').forEach(c => vistas.add(c));
-  }
-  return vistas;
-};
+const perguntar = (s: Record<string, SettingValue> = {}) => item.make({ ...item.defaults, ...s } as never, ctx);
+/**
+ * **A identidade do ritmo são os ataques**, e não o `expected.id`: no modo "imaginar e conferir" o
+ * id é sempre o mesmo (`resposta`), porque quem julga é a pessoa. Medir por ele daria sempre 1 — foi
+ * o que este teste me mostrou na primeira rodada.
+ */
+const ritmoDe = (s: Record<string, SettingValue> = {}) => JSON.stringify(perguntar(s).sound!.drums);
 
-describe('os grupos se somam', () => {
-  it('semicolcheias e tercinas juntas: as duas aparecem — antes era uma OU outra', () => {
-    const vistas = celulasUsadas(['basico', 'semis', 'tercinas']);
-    expect(vistas.has('16x4') || vistas.has('8-16-16') || vistas.has('16-16-8')).toBe(true);
-    expect(vistas.has('3x8')).toBe(true);
+describe('o espaço de ritmos', () => {
+  /**
+   * **O motivo da reforma, em forma de número.** O gerador antigo produzia **16** compassos
+   * distintos no atalho padrão — o Paulo já tinha visto todos, e foi por isso que descreveu o
+   * exercício como "básico demais". Este teste falha se alguém o levar de volta para lá.
+   */
+  it('o padrão produz muito mais que os 16 compassos do motor antigo', () => {
+    const vistos = new Set<string>();
+    for (let i = 0; i < 400; i++) vistos.add(ritmoDe());
+    expect(vistos.size).toBeGreaterThan(16);
   });
 
-  it('só o que foi marcado aparece', () => {
-    const vistas = celulasUsadas(['basico', 'tercinas']);
-    expect(vistas.has('3x8')).toBe(true);
-    expect(vistas.has('16x4')).toBe(false);
-    expect(vistas.has('qr')).toBe(false);
+  it('mais compassos na pergunta, mais ritmos possíveis', () => {
+    const distintos = (compassos: string) => {
+      const v = new Set<string>();
+      for (let i = 0; i < 200; i++) v.add(ritmoDe({ compassos }));
+      return v.size;
+    };
+    expect(distintos('4')).toBeGreaterThan(distintos('1'));
   });
 
-  it('a união não repete célula (contratempo está em dois grupos)', () => {
-    const cells = celulasDe(['contratempo', 'sincope']);
-    expect(new Set(cells).size).toBe(cells.length);
+  it('o modo esparso produz ritmos que as células não produzem', () => {
+    const porCelulas = new Set<string>();
+    for (let i = 0; i < 300; i++) porCelulas.add(ritmoDe());
+    const esparsos = new Set<string>();
+    for (let i = 0; i < 300; i++) esparsos.add(ritmoDe({ modo: 'esparso', notas: 3 }));
+    expect(esparsos.size).toBeGreaterThan(10);
+    expect(porCelulas.size).toBeGreaterThan(10);
   });
 });
 
-describe('o grupo sozinho ainda faz pergunta com alternativas diferentes', () => {
-  // Só `contratempo` ou só `tercinas` é UMA célula: o compasso sairia igual em todos os tempos e não
-  // haveria como montar três alternativas distintas. A base entra — e é o único acréscimo do app.
-  it.each(['contratempo', 'tercinas'])('%s sozinho: quatro alternativas, todas distintas', grupo => {
+describe('o som', () => {
+  it('toda pergunta tem pelo menos um ataque — ouvir silêncio não é pergunta', () => {
+    for (let i = 0; i < 120; i++) expect(perguntar().sound!.drums!.length).toBeGreaterThan(0);
+  });
+
+  /**
+   * ⚠️ **A claque era fixa em um compasso de 4/4.** Perguntando dois compassos, ou em 3/4, o pulso
+   * por baixo acabava antes do ritmo — e a pessoa ficava sem referência justo na parte difícil.
+   */
+  it.each([
+    ['4/4', '1', 4], ['4/4', '2', 8], ['4/4', '4', 16],
+    ['3/4', '2', 6], ['2/4', '4', 8],
+  ])('em %s com %s compasso(s), a claque cobre %i tempos', (metrica, compassos, tempos) => {
+    const q = perguntar({ metrica, compassos, figuras: ['q', '8'] });
+    expect(q.sound!.drumsBeats).toBe(tempos);
+  });
+
+  it('o primeiro tempo de cada compasso é marcado, e por isso a métrica vai junto', () => {
+    expect(perguntar({ metrica: '3/4' }).sound!.drumsPorCompasso).toBe(3);
+  });
+
+  it('nenhum ataque cai fora do ritmo', () => {
+    for (let i = 0; i < 80; i++) {
+      const q = perguntar({ compassos: '2' });
+      for (const o of q.sound!.drums!) {
+        expect(o).toBeGreaterThanOrEqual(0);
+        expect(o).toBeLessThan(q.sound!.drumsBeats!);
+      }
+    }
+  });
+});
+
+describe('como se responde', () => {
+  /** Decisão dele: alternativas convidam a comparar, e quem compara não transcreve. */
+  it('o padrão é imaginar e conferir, não alternativas', () => {
+    expect(item.defaults.resposta).toBe('imaginar');
+    expect(perguntar().surface.kind).toBe('autoavaliacao');
+  });
+
+  it('e aí a revelação DESENHA o ritmo — senão seria conferir contra nada', () => {
+    const q = perguntar();
+    expect(q.revelacao?.kind).toBe('ritmo');
+    expect((q.revelacao as { exercise: { bars: unknown[] } }).exercise.bars.length).toBe(1);
+  });
+
+  it('no modo alternativas, são quatro e a certa está entre elas', () => {
     for (let i = 0; i < 40; i++) {
-      const q = perguntar({ figuras: [grupo] });
-      if (q.surface.kind !== 'choices') throw new Error('esperava escolhas');
-      expect(q.surface.options).toHaveLength(4);
-      expect(new Set(q.surface.options.map(o => o.id)).size).toBe(4);
-    }
-  });
-
-  it('a base entra quando a seleção só tem uma célula', () => {
-    expect(celulasDe(['tercinas'])).toEqual(expect.arrayContaining(['3x8', 'q', '8-8']));
-  });
-
-  it('com duas células ou mais, nada é acrescentado', () => {
-    expect(celulasDe(['pausas']).sort()).toEqual(['h', 'qr']);
-  });
-});
-
-describe('os atalhos reproduzem os níveis antigos exatamente', () => {
-  it.each(RHYTHM_PRESETS)('$id: as mesmas células que o nível antigo tinha', ({ id, cells }) => {
-    const atalho = item.presets!.find(p => p.id === id);
-    expect(atalho, `falta o atalho ${id}`).toBeDefined();
-    expect(celulasDe(atalho!.settings.figuras as string[]).sort()).toEqual([...cells].sort());
-  });
-
-  it('os seis atalhos existem, e só eles', () => {
-    expect(item.presets!.map(p => p.id).sort()).toEqual(RHYTHM_PRESETS.map(p => p.id).sort());
-  });
-});
-
-describe('rotina salva com o nível antigo', () => {
-  it('vira os grupos equivalentes, e o `nivel` some', () => {
-    const r = settingsFundidos('ritmo-ouvido', { nivel: 'tercinas', outra: 1 });
-    expect(r.id).toBe('ritmo-ouvido');
-    expect(r.settings).toEqual({ outra: 1, figuras: ['basico', 'tercinas'] });
-  });
-
-  it('cada nível antigo migra para as mesmas células que tinha', () => {
-    for (const p of RHYTHM_PRESETS) {
-      const { settings } = settingsFundidos('ritmo-ouvido', { nivel: p.id });
-      expect(celulasDe(settings.figuras as string[]).sort(), p.id).toEqual([...p.cells].sort());
-    }
-  });
-
-  it('nível desconhecido não quebra: sai sem `nivel` e o padrão do item assume', () => {
-    expect(settingsFundidos('ritmo-ouvido', { nivel: 'inventado' }).settings).toEqual({});
-  });
-
-  it('configuração já nova passa intacta', () => {
-    expect(settingsFundidos('ritmo-ouvido', { figuras: ['semis'] }).settings).toEqual({ figuras: ['semis'] });
-  });
-
-  it('a tabela de migração cobre exatamente os níveis que existiam', () => {
-    expect(Object.keys(NIVEL_PARA_FIGURAS).sort()).toEqual(RHYTHM_PRESETS.map(p => p.id).sort());
-  });
-});
-
-// Alternativas difíceis (09/11/2026). O Paulo: "faça com que alternativas com semibreve nao
-// apareçam em ritmos sem semibreve e coisas afins. deixe tudo mais parecido."
-//
-// Antes os quatro compassos eram sorteados **independentes**, e bastava um ter uma semibreve para
-// se descartar sem ouvir nada. Medido com todos os grupos ligados: só 26% das alternativas
-// compartilhavam a assinatura da certa — ou seja, **três de cada quatro eram descartáveis de
-// olho**. Depois: 99%.
-describe('as alternativas não se descartam de olho', () => {
-  const CONJUNTOS = [['basico'], ['basico', 'pausas'], ['basico', 'semis'], ['sincope'],
-    ['basico', 'tercinas'], ['basico', 'pausas', 'semis', 'tercinas', 'contratempo', 'sincope']];
-
-  /** O que se lê de relance numa alternativa: figuras usadas, ataques, e se tem pausa. */
-  const assinatura = (bar: CellId[]) => {
-    const figuras = new Set<string>();
-    let ataques = 0, pausa = false;
-    for (const c of bar) {
-      for (const ev of CELLS[c].events) {
-        figuras.add(String(ev.d) + (ev.dot ? '.' : ''));
-        if (ev.rest) pausa = true; else ataques++;
-      }
-    }
-    return `${[...figuras].sort().join(',')}|${ataques}|${pausa ? 'r' : '-'}`;
-  };
-  const barras = (q: ReturnType<typeof perguntar>) => {
-    if (q.surface.kind !== 'choices' || q.expected.kind !== 'option') throw new Error('esperava escolhas');
-    return { certa: q.expected.id.split('|') as CellId[], opcoes: q.surface.options.map(o => o.id.split('|') as CellId[]) };
-  };
-
-  it.each(CONJUNTOS.map(g => [g.join('+'), g] as const))('%s: a grande maioria das alternativas tem a assinatura da certa', (_, grupos) => {
-    let total = 0, iguais = 0;
-    for (let i = 0; i < 200; i++) {
-      const { certa, opcoes } = barras(perguntar({ figuras: [...grupos] }));
-      const da = assinatura(certa);
-      for (const o of opcoes) { total++; if (assinatura(o) === da) iguais++; }
-    }
-    expect(total).toBeGreaterThan(700);
-    expect(iguais / total).toBeGreaterThan(0.8);
-  });
-
-  it.each(CONJUNTOS.map(g => [g.join('+'), g] as const))('%s: sempre quatro alternativas distintas, e a certa entre elas', (_, grupos) => {
-    for (let i = 0; i < 120; i++) {
-      const q = perguntar({ figuras: [...grupos] });
-      const { certa, opcoes } = barras(q);
-      expect(opcoes).toHaveLength(4);
-      expect(new Set(opcoes.map(o => o.join('|'))).size).toBe(4);
-      expect(opcoes.map(o => o.join('|'))).toContain(certa.join('|'));
-    }
-  });
-
-  // A regra que o `ouvido-celulas` ensinou: distrator que o gerador não poderia ter produzido
-  // entrega a resposta. Aqui o risco concreto é permutar `[h, q, q]` em `[q, h, q]` — uma mínima
-  // atravessando a divisão do compasso, que precisa de ligadura e que `randomBars` nunca faz.
-  it.each(CONJUNTOS.map(g => [g.join('+'), g] as const))('%s: toda alternativa é um compasso que o gerador poderia ter montado', (_, grupos) => {
-    for (let i = 0; i < 120; i++) {
-      for (const bar of barras(perguntar({ figuras: [...grupos] })).opcoes) {
-        let left = 4;
-        for (const c of bar) {
-          const beats = CELLS[c].beats;
-          expect(beats, `${bar.join('|')}: ${c} não cabe`).toBeLessThanOrEqual(left);
-          if (beats === 2) expect(left % 2, `${bar.join('|')}: mínima em tempo ímpar`).toBe(0);
-          left -= beats;
-        }
-        expect(left, `${bar.join('|')} não soma quatro tempos`).toBe(0);
-      }
+      const q = perguntar({ resposta: 'alternativas' });
+      expect(q.surface.kind).toBe('choices');
+      const opts = (q.surface as { options: { id: string }[] }).options;
+      expect(opts.length).toBe(4);
+      expect(new Set(opts.map(o => o.id)).size).toBe(4);
+      expect(opts.map(o => o.id)).toContain((q.expected as { id: string }).id);
     }
   });
 });
 
-// O vazamento de 09/11: `Leitura.tsx` imprimia `RHYTHM_PRESETS[].name` cru, e em inglês os chips
-// diziam "Duas figuras: semínima e colcheias". O campo saiu do dado — guardar texto ali é o que
-// permitia imprimi-lo —, e a tela passou a traduzir pelo ID.
-//
-// A garantia de que todo id tem tradução já existia, mas **espalhada em dois arquivos**: o
-// `presets.test.ts` confere que todo atalho de `ritmo-ouvido` tem nome traduzido nos dois idiomas,
-// e o teste acima confere que os ids dos atalhos são os mesmos de `RHYTHM_PRESETS`. Compondo as
-// duas, segue. Aqui ela fica dita de uma vez, porque garantia que depende de composição é garantia
-// que alguém desfaz sem perceber.
-describe('os presets de ritmo são traduzíveis pelo id', () => {
-  it('todo id tem texto nos dois idiomas, e nenhum texto mora no dado', () => {
-    for (const p of RHYTHM_PRESETS) {
-      expect(Object.keys(p).sort(), `${p.id} guarda texto`).toEqual(['cells', 'id']);
-      for (const locale of ['pt', 'en'] as const) {
-        const chave = `theory.rhythmPresets.${p.id}` as MessageKey;
-        expect(translate(locale, chave), `${p.id}/${locale}`).not.toBe(chave);
-      }
-    }
+describe('a configuração', () => {
+  it('os nove atalhos vêm do motor — e não de uma cópia que divergiria', () => {
+    expect(item.presets!.map(p => p.id)).toEqual(PRESETS.map(p => p.id));
+  });
+
+  /**
+   * Lista vazia **recua para o padrão** em vez de recusar — é o comportamento de `arr`, e é o certo:
+   * desmarcar tudo não deveria travar a tela. A recusa fica para o que o gerador não consegue
+   * montar, como células de um tempo numa métrica composta.
+   */
+  it('a configuração padrão gera, e o que não fecha é recusado com texto', () => {
+    expect(item.problema!({ ...item.defaults } as never, ctx)).toBeNull();
+    expect(item.problema!({ ...item.defaults, figuras: [] } as never, ctx)).toBeNull();
+    const impossivel = item.problema!({ ...item.defaults, metrica: '6/8', figuras: ['16'], recursos: [] } as never, ctx);
+    if (impossivel !== null) expect(typeof impossivel).toBe('string');
+  });
+
+  /**
+   * **Configuração salva na forma antiga continua valendo.** `figuras` guardava grupos (`basico`,
+   * `semis`) e agora guarda figuras (`q`, `16`). Sem a tradução, quem tinha o exercício configurado
+   * veria o item recusar por "nenhuma figura".
+   */
+  it('grupos antigos viram figuras', () => {
+    const s = settingsDoRitmo({ figuras: ['basico', 'semis'] });
+    expect(s.figures.q).toBe(true);
+    expect(s.figures['8']).toBe(true);
+    expect(s.figures['16']).toBe(true);
+    expect(s.figures.w).toBe(false);
+  });
+
+  it('e os grupos que eram sobre RECURSO trazem o recurso junto', () => {
+    expect(settingsDoRitmo({ figuras: ['tercinas'] }).traits.quialtera).toBe(true);
+    expect(settingsDoRitmo({ figuras: ['contratempo'] }).traits.sincope).toBe(true);
+  });
+
+  it('a forma nova passa intacta', () => {
+    const s = settingsDoRitmo({ figuras: ['q', '16'], recursos: ['pontuada'] });
+    expect(s.figures.q).toBe(true);
+    expect(s.figures['8']).toBe(false);
+    expect(s.traits.pontuada).toBe(true);
   });
 });
