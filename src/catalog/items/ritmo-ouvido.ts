@@ -1,101 +1,164 @@
-import { CELLS, arr, randomBars, shuffle } from '../helpers';
-import type { CellId, MessageKey } from '../helpers';
-import { LEGADO } from '../publicacao';
-import type { CatalogItem } from '../types';
+import type { MessageKey } from '../helpers';
+import { arr } from '../helpers';
+import { RASCUNHO } from '../publicacao';
+import type { CatalogItem, SettingValue } from '../types';
+import { cellById, METERS, TPQ, type Figure, type MeterId, type Trait } from '../../theory/rhythm-cells';
+import {
+  CELULAS_ESSENCIAIS, DEFAULT_SETTINGS, PRESETS, barSignature, generateExercise, GenerationError,
+  type Bar, type Exercise, type RhythmSettings,
+} from '../../theory/rhythm-gen';
 
 /**
- * Grupos de figuras que **se somam** (P5, 06/11/2026).
+ * **Que ritmo tocou** — ouvir um ritmo e dizer qual foi.
  *
- * Antes eram seis níveis exclusivos — `semis` OU `tercinas` —, e quem queria os dois juntos não
- * tinha como. É o defeito que a revisão chamou de *"opções que deveriam ser complementares estão
- * sendo mutuamente exclusivas"*. Agora a pessoa marca o que pode aparecer, e as células são a união
- * dos grupos marcados.
- */
-const GRUPOS: { id: string; cells: CellId[] }[] = [
-  { id: 'basico', cells: ['q', '8-8'] },
-  { id: 'pausas', cells: ['qr', 'h'] },
-  { id: 'contratempo', cells: ['8r-8'] },
-  { id: 'semis', cells: ['16x4', '8-16-16', '16-16-8'] },
-  { id: 'sincope', cells: ['8-8', '8.-16', '16-8-16', '8r-8'] },
-  { id: 'tercinas', cells: ['3x8'] },
-];
-
-/**
- * Os seis níveis antigos, agora **atalhos** — o mesmo desenho de `ouvido-acorde`. Cada um reproduz
- * exatamente as células que o nível antigo tinha (o teste confere); nada se perdeu, só deixou de ser
- * a única forma de escolher.
- */
-const ATALHOS: { id: string; grupos: string[] }[] = [
-  { id: 'duas', grupos: ['basico'] },
-  { id: 'pausas', grupos: ['basico', 'pausas'] },
-  { id: 'contratempo', grupos: ['basico', 'contratempo'] },
-  { id: 'semis', grupos: ['basico', 'semis'] },
-  { id: 'sincope', grupos: ['sincope'] },
-  { id: 'tercinas', grupos: ['basico', 'tercinas'] },
-];
-
-/**
- * As células de uma seleção de grupos.
+ * ## A troca de motor (09/12/2026)
  *
- * Se a união tem menos de duas células (só `contratempo`, ou só `tercinas`), o compasso sairia
- * igual em todos os tempos e **não haveria três alternativas diferentes** para a pergunta — então a
- * base entra. É a única situação em que o app acrescenta algo que a pessoa não marcou.
+ * Este item vivia em `theory/rhythm.ts`, um gerador de **doze células, só 4/4**, que sorteia
+ * uniformemente. O Paulo relatou: *"está muito fraco — não me ajuda a praticar ritmos... sinto que
+ * já está básico demais para mim"*.
+ *
+ * Medi antes de propor qualquer coisa, contando os compassos distintos que ele consegue produzir:
+ *
+ * | atalho | compassos possíveis |
+ * |---|---|
+ * | padrão ("duas figuras") | **16** |
+ * | contratempo · tercinas | 81 |
+ * | com pausas | 99 |
+ * | síncope | 256 |
+ * | semicolcheias | 624 |
+ *
+ * Dezesseis. Ele já tinha visto todos. **Não era percepção, era aritmética.**
+ *
+ * E o projeto já tinha o motor certo: `rhythm-cells.ts` + `rhythm-gen.ts`, com **63 células**,
+ * quatro métricas, ligaduras, quiálteras, pontuadas, pesos por dificuldade e modo esparso — movendo
+ * a ferramenta **Ritmo** desde sempre. O exercício estava no lado pobre de uma duplicação que já
+ * existia. Trocar o motor é quase todo o ganho, e não é invenção: é parar de duplicar.
+ *
+ * ## O que ficou de pé do item antigo
+ *
+ * Duas coisas estavam certas e sobreviveram de propósito:
+ *
+ * - **A contagem**, um compasso inteiro antes. Sem pulso, ditado rítmico é adivinhação. (E ela
+ *   deixou de ser fixa em 4/4: ver `drumsBeats` em `SoundContent`.)
+ * - **Os distratores por permutação**: quando a resposta é por alternativas, as outras são o mesmo
+ *   compasso com as células em outra ordem — mesmas figuras, mesmos ataques, mesmas pausas, e a
+ *   única diferença é *onde* cada coisa cai. Que é a pergunta.
+ *
+ * ## O que ainda não entrou
+ *
+ * ⚠️ **A pergunta de UM TEMPO** — a primeira coisa que ele pediu (*"isolar células rítmicas de um
+ * tempo"*). Não entrou aqui porque o motor novo pensa em **compassos**, e uma célula solta não
+ * preenche métrica nenhuma: ou se inventa um compasso de 1/4 (que mexe no que a ferramenta Ritmo
+ * oferece), ou se desenha a célula mais uma pausa que não foi perguntada. É decisão de desenho, e
+ * merece ser tomada de propósito, não no fim de uma reforma.
+ *
+ * ⚠️ **O modo "montar"** — responder construindo o ritmo, célula por célula — é superfície nova e
+ * vem depois. Por ora os modos são "imaginar e conferir" (o padrão, decisão dele) e "alternativas".
  */
-/** O compasso tem pelo menos um ataque — o que separa ouvir de ler. */
-const soaAlgo = (bar: readonly CellId[]) => bar.some(c => CELLS[c].events.some(ev => !ev.rest));
 
-export function celulasDe(grupos: readonly string[]): CellId[] {
-  const uniao = [...new Set(GRUPOS.filter(g => grupos.includes(g.id)).flatMap(g => g.cells))];
-  return uniao.length >= 2 ? uniao : [...new Set<CellId>([...uniao, 'q', '8-8'])];
+const FIGURAS: Figure[] = ['h', 'q', '8', '16'];
+const RECURSOS: Trait[] = ['pontuada', 'sincope', 'ligadura', 'quialtera'];
+const METRICAS: MeterId[] = ['2/4', '3/4', '4/4', '6/8'];
+
+/** Quantos tempos tem um compasso da métrica — o que a claque precisa saber. */
+const TEMPOS_POR_COMPASSO: Record<MeterId, number> = { '2/4': 2, '3/4': 3, '4/4': 4, '6/8': 2 };
+
+/**
+ * **O que `figuras` queria dizer antes da troca de motor**, e por que isto existe.
+ *
+ * Até 09/12 a chave guardava *grupos* (`basico`, `semis`, `tercinas`); agora guarda *figuras*
+ * (`q`, `8`, `16`). Quem tivesse configuração salva veria o item recusar por "nenhuma figura" — não
+ * perderia dados em silêncio, mas perderia a configuração que montou. Traduzir é mais barato que
+ * explicar.
+ */
+const GRUPOS_ANTIGOS: Record<string, { figuras: Figure[]; recursos?: Trait[] }> = {
+  basico: { figuras: ['q', '8'] },
+  pausas: { figuras: ['q', '8', 'h'] },
+  contratempo: { figuras: ['q', '8'], recursos: ['sincope'] },
+  semis: { figuras: ['q', '8', '16'] },
+  sincope: { figuras: ['8', '16'], recursos: ['sincope', 'pontuada'] },
+  tercinas: { figuras: ['q', '8'], recursos: ['quialtera'] },
+};
+
+/** A configuração do gerador, montada do que a pessoa escolheu nos chips. */
+export function settingsDoRitmo(s: Record<string, SettingValue>): RhythmSettings {
+  const guardadas = arr(s.figuras, ['q', '8']);
+  const antigos = guardadas.filter(f => GRUPOS_ANTIGOS[f]);
+  const figuras = (antigos.length
+    ? [...new Set(antigos.flatMap(g => GRUPOS_ANTIGOS[g].figuras))]
+    : guardadas) as Figure[];
+  const recursosAntigos = [...new Set(antigos.flatMap(g => GRUPOS_ANTIGOS[g].recursos ?? []))];
+  const recursos = [...new Set([...arr(s.recursos, []) as Trait[], ...recursosAntigos])];
+  const metrica = (typeof s.metrica === 'string' && METRICAS.includes(s.metrica as MeterId) ? s.metrica : '4/4') as MeterId;
+  return {
+    ...DEFAULT_SETTINGS,
+    meter: metrica,
+    bars: Number(s.compassos ?? 1),
+    figures: Object.fromEntries(
+      (['w', 'h', 'q', '8', '16'] as Figure[]).map(f => [f, figuras.includes(f)]),
+    ) as Record<Figure, boolean>,
+    traits: Object.fromEntries(RECURSOS.map(r => [r, recursos.includes(r)])) as Record<Trait, boolean>,
+    pausas: Number(s.pausas ?? 0.45),
+    modo: s.modo === 'esparso' ? 'esparso' : 'celulas',
+    notasPorCompasso: Number(s.notas ?? 3),
+  };
 }
 
 /**
- * A **assinatura grosseira** de um compasso: o que se vê numa alternativa sem ouvir nada.
+ * **Um compasso com UMA célula**, montado à mão em vez de sorteado — porque o que se pede aqui não
+ * é um ritmo qualquer, é *esta célula* em posições escolhidas.
  *
- * Pedido do Paulo (09/11/2026), com a lógica da assinatura de repetição do `ouvido-celulas`:
- * *"faça com que alternativas com semibreve nao apareçam em ritmos sem semibreve e coisas afins.
- * deixe tudo mais parecido"*.
+ * `isolada` põe a célula nos tempos ímpares, separada por pausas de semínima; `repetida` a põe em
+ * todos. A diferença é decisão dele em 11/12, e o argumento é de ouvido: *"às vezes uma célula
+ * repetida ela soa de outra forma, pode confundir"*. Está certo — quatro `16-8-16` seguidos viram
+ * uma corrente contínua de semicolcheias, e o que o ouvido reconhece é a corrente, não a peça. A
+ * fronteira da célula some, que é justamente a informação a treinar.
  *
- * São três coisas que a pessoa lê de relance: quais figuras aparecem, quantos ataques há, e se tem
- * pausa. Antes os quatro compassos eram sorteados **independentes**, e bastava um deles ter uma
- * semibreve para se descartar de olho.
+ * ⚠️ Em 2/4 só cabe uma repetição, e em 3/4 a segunda cai no tempo 3 — fraco. **Não é defeito**:
+ * ouvir a mesma célula em tempo forte e em tempo fraco é treino, e 2/4 vira o caso "soa uma vez só".
  */
-function assinatura(bar: readonly CellId[]): string {
-  const figuras = new Set<string>();
-  let ataques = 0, pausa = false;
-  for (const c of bar) {
-    for (const ev of CELLS[c].events) {
-      figuras.add(String(ev.d) + (ev.dot ? '.' : ''));
-      if (ev.rest) pausa = true; else ataques++;
+function compassoDeUmaCelula(celulaId: string, meter: MeterId, isolada: boolean): Bar | null {
+  const celula = cellById[celulaId];
+  const pausa = cellById.rq;
+  const m = METERS[meter];
+  if (!celula || !pausa || celula.span !== TPQ || m.compound) return null;
+
+  const cells: string[] = [];
+  for (let t = 0; t < m.beats; t++) cells.push(isolada && t % 2 === 1 ? 'rq' : celulaId);
+
+  /**
+   * A quiáltera muda de nome entre os dois módulos: na célula o campo é `group`, no exercício é
+   * `id`. Copiar o objeto inteiro passaria batido pelo tipo e quebraria o desenho da tercina.
+   */
+  const events = cells.flatMap((id, i) => cellById[id].events.map(ev => ({
+    at: i * TPQ + ev.at, dur: ev.dur, value: ev.value, dots: ev.dots, rest: ev.rest, tie: ev.tie,
+    tuplet: ev.tuplet ? { id: i * 10 + ev.tuplet.group, num: ev.tuplet.num, occupied: ev.tuplet.occupied } : undefined,
+    cell: i,
+  })));
+  return { cells, events };
+}
+
+/** Os ataques em TEMPOS a partir do começo, que é o que o som pede. */
+function ataques(ex: Exercise, temposPorCompasso: number): number[] {
+  const out: number[] = [];
+  ex.bars.forEach((bar, i) => {
+    for (const ev of bar.events) {
+      if (!ev.rest) out.push(i * temposPorCompasso + ev.at / TPQ);
     }
-  }
-  return `${[...figuras].sort().join(',')}|${ataques}|${pausa ? 'r' : '-'}`;
+  });
+  return out;
 }
 
 /**
- * O compasso é montável pelo gerador?
+ * As ordens distintas das mesmas células de um compasso — o distrator difícil.
  *
- * Mesma regra de `randomBars`: célula de dois tempos só começa em tempo par. Sem conferir isto,
- * permutar `[h, q, q]` produziria `[q, h, q]` — uma mínima atravessando a divisão do compasso, que
- * precisa de ligadura para se escrever e que o gerador nunca produz. Distrator que o gerador não
- * poderia ter feito entrega a resposta, e foi o bug 2 do `ouvido-celulas`.
+ * Só permuta **dentro de cada compasso**: trocar células entre compassos produziria ritmo que o
+ * gerador não faria, e distrator que o gerador não poderia ter feito entrega a resposta.
  */
-function montavel(bar: readonly CellId[]): boolean {
-  let left = 4;
-  for (const c of bar) {
-    const beats = CELLS[c].beats;
-    if (beats > left) return false;
-    if (beats === 2 && left % 2 !== 0) return false;
-    left -= beats;
-  }
-  return left === 0;
-}
-
-/** As ordens distintas das mesmas células. No máximo quatro células por compasso: 24 arranjos. */
-function permutacoes(xs: readonly CellId[]): CellId[][] {
+function permutacoes<T>(xs: readonly T[]): T[][] {
   if (xs.length <= 1) return [[...xs]];
-  const out: CellId[][] = [];
-  const vistos = new Set<CellId>();
+  const out: T[][] = [];
+  const vistos = new Set<T>();
   xs.forEach((x, i) => {
     if (vistos.has(x)) return;
     vistos.add(x);
@@ -111,67 +174,218 @@ export const ritmoOuvido: CatalogItem = {
   contentTags: ['rhythm.quarter', 'rhythm.eighth', 'rhythm.sixteenth', 'rhythm.rests', 'rhythm.syncopation', 'rhythm.triplets'],
   kind: 'serie', requires: {}, validation: ['deterministic'], mobile: true,
   respeita: [],
-  publicacao: LEGADO,
-  settings: ctx => [{
-    id: 'figuras', label: ctx.t('settings.rhythmValues'), type: 'multi',
-    options: GRUPOS.map(g => ({ id: g.id, label: ctx.t(`settings.rhythmGroup_${g.id}` as MessageKey) })),
-  }],
-  defaults: { figuras: ['basico'] },
-  presets: ATALHOS.map(a => ({ id: a.id, nome: `theory.rhythmPresets.${a.id}` as MessageKey, settings: { figuras: a.grupos } })),
+  publicacao: RASCUNHO,
+  settings: ctx => [
+    /**
+     * **Como se responde**, e o padrão deixou de ser alternativas por decisão dele: *"ao invés de
+     * dar alternativas logo de cara, o que pode fazer com que o usuário chute ou faça uma mera
+     * comparação"*. Com quatro opções na tela, o exercício vira comparação visual — e quem compara
+     * não transcreve.
+     */
+    { id: 'resposta', label: ctx.t('settings.answerHow'), type: 'single', options: [
+      { id: 'imaginar', label: ctx.t('settings.rhythmImagine') },
+      { id: 'alternativas', label: ctx.t('settings.rhythmChoices') },
+    ] },
+    /**
+     * **O que soa**: um ritmo de compasso cheio, ou UMA célula — isolada entre pausas, ou girando.
+     *
+     * São três perguntas diferentes com o mesmo motor, e ficaram num parâmetro em vez de em itens
+     * separados por uma razão que mudou esta semana: com a **mesa de fontes** do mãos livres, duas
+     * configurações do mesmo item já convivem como se fossem dois exercícios — é o que faz
+     * "escalas" e "modos" saírem de um item só sem nunca se confundirem.
+     */
+    { id: 'apresentacao', label: ctx.t('settings.rhythmWhatSounds'), type: 'single', options: [
+      { id: 'compasso', label: ctx.t('settings.rhythmWholeBar') },
+      { id: 'isolada', label: ctx.t('settings.rhythmCellAlone') },
+      { id: 'repetida', label: ctx.t('settings.rhythmCellLooped') },
+    ] },
+    /** As nove que ele escolheu em 09/11, e o painel inteiro atrás de "ajustar" para quem quiser. */
+    { id: 'celulas', label: ctx.t('settings.rhythmCells'), type: 'multi',
+      quando: s => s.apresentacao === 'isolada' || s.apresentacao === 'repetida',
+      /**
+       * ⚠️ O nome vem do **i18n**, não do `name` da célula: aquele é português cru dentro do dado, e
+       * há guarda que acusa quando ele escapa para uma tela em inglês. Foi o que aconteceu aqui.
+       */
+      options: CELULAS_ESSENCIAIS.map(c => ({ id: c, label: ctx.t(`rhythm.cellNames.${c}` as MessageKey) })) },
+    { id: 'compassos', label: ctx.t('settings.rhythmBars'), type: 'single', justify: true,
+      quando: s => s.apresentacao === 'compasso',
+      options: ['1', '2', '4'].map(n => ({ id: n, label: n })) },
+    { id: 'metrica', label: ctx.t('settings.meter'), type: 'single', justify: true,
+      options: METRICAS.map(m => ({ id: m, label: m })) },
+    { id: 'figuras', label: ctx.t('settings.rhythmValues'), type: 'multi',
+      options: FIGURAS.map(f => ({ id: f, label: ctx.t(`rhythm.figureNames.${f}` as MessageKey) })) },
+    { id: 'recursos', label: ctx.t('settings.rhythmTraits'), type: 'multi',
+      options: RECURSOS.map(r => ({ id: r, label: ctx.t(`rhythm.traitNames.${r}` as MessageKey) })) },
+    { id: 'pausas', label: ctx.t('settings.rhythmRests'), type: 'range', min: 0, max: 2, step: 0.45,
+      format: v => (v === 0 ? ctx.t('settings.rhythmNoRests') : `${v.toFixed(1)}×`) },
+    /**
+     * **O modo esparso** é a melhor ideia que já estava no motor e que este item não usava: sorteia
+     * N ataques numa grade de semicolcheias e o resto vira pausa. Produz ritmos que catálogo de
+     * célula nenhum produz, e é **posicional** — que é o eixo que treina transcrição de verdade.
+     */
+    { id: 'modo', label: ctx.t('settings.rhythmMode'), type: 'single', options: [
+      { id: 'celulas', label: ctx.t('settings.rhythmByCells') },
+      { id: 'esparso', label: ctx.t('settings.rhythmSparse') },
+    ] },
+    { id: 'notas', label: ctx.t('settings.rhythmSparseNotes'), type: 'range', min: 1, max: 6, step: 1,
+      quando: s => s.modo === 'esparso' },
+  ],
+  defaults: {
+    resposta: 'imaginar', apresentacao: 'compasso', celulas: [...CELULAS_ESSENCIAIS],
+    compassos: '1', metrica: '4/4',
+    figuras: ['q', '8'], recursos: [], pausas: 0.45, modo: 'celulas', notas: 3,
+  },
+  /**
+   * **Os dois atalhos de célula vêm primeiro**, e existem para que "ouvir a célula isolada" e
+   * "ouvi-la girando" estejam a um toque — e apareçam no catálogo e na mesa do mãos livres como se
+   * fossem dois exercícios. São duas habilidades, como ele notou; não precisam ser dois itens.
+   *
+   * Depois deles, os nove atalhos **vêm do motor** — são os mesmos da ferramenta Ritmo, e dela não
+   * divergem.
+   */
+  presets: ([
+    { id: 'celula-isolada', nome: 'rhythm.presetCellAlone' as MessageKey,
+      settings: { apresentacao: 'isolada', celulas: [...CELULAS_ESSENCIAIS], resposta: 'imaginar' } },
+    { id: 'celula-repetida', nome: 'rhythm.presetCellLooped' as MessageKey,
+      settings: { apresentacao: 'repetida', celulas: [...CELULAS_ESSENCIAIS], resposta: 'imaginar' } },
+  ] as { id: string; nome: MessageKey; settings: Record<string, SettingValue> }[]).concat(PRESETS.map(p => ({
+    id: p.id,
+    nome: `rhythm.presetNames.${p.id}` as MessageKey,
+    settings: {
+      figuras: (['w', 'h', 'q', '8', '16'] as Figure[]).filter(f => p.settings.figures?.[f]),
+      recursos: RECURSOS.filter(r => p.settings.traits?.[r]),
+      pausas: p.settings.pausas ?? 0.45,
+      modo: p.settings.modo ?? 'celulas',
+      apresentacao: 'compasso',
+    },
+  }))),
   presentation: { bpm: 84 },
   /**
-   * **Figuras que não soam não fazem pergunta de ouvido** (decisão 13). Marcando só pausas, não há
-   * compasso que soe — e aí o item explica em vez de tocar silêncio cinquenta vezes seguidas.
+   * **Figuras que não soam não fazem pergunta de ouvido** (decisão 13). Quem recusa é o próprio
+   * gerador: `checkSettings` já sabe dizer que não há figura, que o compasso não fecha, ou que as
+   * células não cabem na métrica. Traduzir a resposta dele é mais honesto que reimplementar a
+   * conferência aqui.
    */
   problema(s, ctx) {
-    const cells = celulasDe(arr(s.figuras, ['basico']));
-    return cells.some(c => CELLS[c].events.some(ev => !ev.rest)) ? null : ctx.t('player.poucasNotas');
+    try {
+      generateExercise(settingsDoRitmo(s), { seed: 1 });
+      return null;
+    } catch (e) {
+      if (!(e instanceof GenerationError)) throw e;
+      /** As três recusas do gerador já têm texto nos dois idiomas, escrito para a ferramenta Ritmo. */
+      const texto: Record<string, MessageKey> = {
+        noFigures: 'rhythm.errorNoFigures',
+        cantFill: 'rhythm.errorCantFill',
+        cellsNotInMeter: 'rhythm.errorCellsNotInMeter',
+      };
+      return ctx.t(texto[e.message] ?? 'rhythm.generateError');
+    }
   },
   make(s, ctx) {
-    const cells = celulasDe(arr(s.figuras, ['basico']));
-    /**
-     * **O compasso certo tem de SOAR.** Medido em 29/11, varrendo o catálogo: no atalho "Com pausas
-     * e mínimas", **1% das perguntas** saía `qr|qr|qr|qr` — quatro pausas de semínima, ou seja,
-     * silêncio absoluto, e o enunciado perguntando qual ritmo soou.
-     *
-     * O conserto é aqui e não em `randomBars`: compasso só de pausas é legítimo para **ler** (a
-     * `leitura` e o `ritmo` usam o mesmo gerador, e ali uma pausa é tão nota quanto as outras). O
-     * que não existe é ouvir o que não soa.
-     *
-     * Sortear de novo, e não remendar o compasso: trocar uma pausa por uma nota mudaria a
-     * distribuição das figuras em silêncio — e é a distribuição que a pessoa escolheu nos chips.
-     */
-    let bar = randomBars(cells, 1);
-    for (let i = 0; i < 50 && !soaAlgo(bar[0]); i++) bar = randomBars(cells, 1);
-    const key = (b: CellId[][]) => b[0].join('|');
-    const chave = (b: readonly CellId[]) => b.join('|');
-    const others = new Map<string, CellId[][]>();
-    const juntar = (b: CellId[]) => { if (chave(b) !== chave(bar[0])) others.set(chave(b), [b]); };
+    const config = settingsDoRitmo(s);
+    const umaCelula = s.apresentacao === 'isolada' || s.apresentacao === 'repetida';
+    let ex: Exercise;
+    if (umaCelula) {
+      /**
+       * A pergunta é **uma célula**, não um ritmo sorteado — então o compasso se monta, e o que se
+       * sorteia é qual célula. Se a montagem não for possível (6/8, ou célula que não ocupa um
+       * tempo), cai no sorteio normal em vez de recusar: melhor uma pergunta legítima que um erro.
+       */
+      const escolhidas = arr(s.celulas, [...CELULAS_ESSENCIAIS]);
+      const qual = escolhidas[Math.floor(Math.random() * escolhidas.length)];
+      const bar = compassoDeUmaCelula(qual, config.meter, s.apresentacao === 'isolada');
+      ex = bar
+        ? { seed: 0, meter: config.meter, bars: [bar] }
+        : generateExercise({ ...config, bars: 1 });
+    } else {
+      /**
+       * **A pergunta tem de SOAR.** Medido em 29/11 no motor antigo: com pausas fartas, 1% das
+       * perguntas saía em silêncio absoluto — e o enunciado perguntando qual ritmo tocou. O motor
+       * mudou; o defeito não some sozinho, porque quem sorteia pausa pode sortear só pausa.
+       *
+       * Sortear de novo, e não remendar: trocar uma pausa por nota mudaria a distribuição das
+       * figuras, que é o que a pessoa escolheu nos chips.
+       */
+      ex = generateExercise(config);
+      for (let i = 0; i < 50 && !ex.bars.some(b => b.events.some(ev => !ev.rest)); i++) {
+        ex = generateExercise(config);
+      }
+    }
+    const porCompasso = TEMPOS_POR_COMPASSO[config.meter];
+    const onsets = ataques(ex, porCompasso);
+    const som = {
+      groups: [] as number[][],
+      drums: onsets,
+      drumsBeats: ex.bars.length * porCompasso,
+      drumsPorCompasso: porCompasso,
+    };
 
-    // Primeiro: as **mesmas células em outra ordem**. É o distrator mais difícil que existe aqui —
-    // todas as alternativas ficam com as mesmas figuras, o mesmo número de ataques e as mesmas
-    // pausas, e a única diferença é ONDE cada coisa cai. Que é a pergunta.
-    for (const perm of shuffle(permutacoes(bar[0]))) {
-      if (others.size >= 3) break;
-      if (montavel(perm)) juntar(perm);
+    /**
+     * **Imaginar e conferir** — o padrão. A pessoa ouve, imagina a escrita, e só então vê o ritmo
+     * desenhado e julga a si mesma. Não há o que chutar, e é o que ele descreveu primeiro.
+     */
+    if (s.resposta !== 'alternativas') {
+      return {
+        prompt: ctx.t('quiz.rhythmImagine'),
+        visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint') },
+        surface: { kind: 'autoavaliacao' },
+        /** `facil` é a opção que a superfície de autoavaliação de fato oferece — ver `catalog.test`. */
+        expected: { kind: 'option', id: 'facil' },
+        /**
+         * **O gabarito para reouvir.** Autoavaliação sem ele é julgar no vácuo, e há guarda que
+         * exige. Aqui ele não tem altura nenhuma: são os mesmos ataques, e é por isso que
+         * `ParteDoSom` passou a aceitar ritmo.
+         */
+        sound: {
+          ...som,
+          partes: [{
+            id: 'resposta', label: ctx.t('quiz.partAnswer'), groups: [],
+            drums: onsets, drumsBeats: som.drumsBeats, drumsPorCompasso: porCompasso,
+          }],
+        },
+        autoplay: true,
+        revelacao: { kind: 'ritmo', exercise: ex },
+        reveal: ctx.t('quiz.rhythmReveal'),
+      };
     }
-    // Depois: compassos diferentes com a MESMA assinatura. Entra quando a ordem não dá três —
-    // `[q,q,q,q]` tem uma ordem só, e `[h,h]` também.
-    const daCerta = assinatura(bar[0]);
-    for (let tries = 0; others.size < 3 && tries < 200; tries++) {
-      const o = randomBars(cells, 1);
-      if (assinatura(o[0]) === daCerta) juntar(o[0]);
+
+    // Alternativas: o compasso certo e três com as mesmas células em outra ordem.
+    const chave = (e: Exercise) => e.bars.map(b => b.cells.join('-')).join('|');
+    const certa = chave(ex);
+    const outras = new Map<string, Exercise>();
+    const juntar = (e: Exercise) => { if (chave(e) !== certa) outras.set(chave(e), e); };
+
+    const primeiro = ex.bars[0];
+    for (const perm of permutacoes(primeiro.cells)) {
+      if (outras.size >= 3) break;
+      if (perm.join('-') === primeiro.cells.join('-')) continue;
+      try {
+        juntar(generateExercise({ ...config, celulas: perm }, { seed: Math.floor(Math.random() * 1e9) }));
+      } catch { /* a permutação não preenche a métrica: segue */ }
     }
-    // Último recurso: qualquer compasso. Melhor um distrator descartável que três alternativas.
-    for (let tries = 0; others.size < 3 && tries < 60; tries++) juntar(randomBars(cells, 1)[0]);
-    const opts = shuffle([{ id: key(bar), label: '', rhythm: bar }, ...[...others].map(([k, b]) => ({ id: k, label: '', rhythm: b }))]);
-    const onsets: number[] = [];
-    let t = 0;
-    bar[0].forEach(c => CELLS[c].events.forEach(ev => { if (!ev.rest) onsets.push(t); t += ev.d; }));
+    /** Depois, compassos com a **mesma assinatura** — mesma textura vista de relance. */
+    const assinatura = barSignature(primeiro);
+    for (let i = 0; outras.size < 3 && i < 300; i++) {
+      const o = generateExercise(config);
+      if (barSignature(o.bars[0]) === assinatura) juntar(o);
+    }
+    // Último recurso: qualquer um. Melhor um distrator descartável que três alternativas.
+    for (let i = 0; outras.size < 3 && i < 80; i++) juntar(generateExercise(config));
+
+    const opcoes = [{ id: certa, label: '', ritmo: ex }, ...[...outras].map(([k, e]) => ({ id: k, label: '', ritmo: e }))]
+      .sort(() => Math.random() - 0.5);
+
     return {
-      prompt: ctx.t('quiz.rhythm'), visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint') },
-      surface: { kind: 'choices', options: opts, wide: true }, expected: { kind: 'option', id: key(bar) },
-      sound: { groups: [], drums: onsets }, autoplay: true, reveal: ctx.t('quiz.rhythmReveal'),
+      prompt: ctx.t('quiz.rhythm'),
+      visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint') },
+      surface: { kind: 'choices', options: opcoes, wide: true },
+      expected: { kind: 'option', id: certa },
+      sound: som, autoplay: true,
+      revelacao: { kind: 'ritmo', exercise: ex },
+      reveal: ctx.t('quiz.rhythmReveal'),
     };
   },
 };
+
+/** Exportado para o teste: a assinatura de um compasso, como o item a usa. */
+export const assinaturaDoCompasso = (b: Bar) => barSignature(b);

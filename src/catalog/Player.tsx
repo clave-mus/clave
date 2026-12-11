@@ -12,6 +12,7 @@ import { useRegistroDePratica } from '../state/useRegistro';
 import { buildAttempt, buildFeedback, CONFIDENCE_SERIES, newId, shouldAskConfidence, type AttemptFeedback } from '../state/attempts';
 import { saveAttempt, saveFeedback } from '../state/attemptLog';
 import { fromStep, keyAccidentals, midi, mod, noteName, type Naming, type Note } from '../theory/core';
+import RhythmScore from '../components/music/RhythmScore';
 import Fretboard from '../components/music/Fretboard';
 import { useFocoDeTela, useTela } from '../components/useTela';
 import Keyboard from '../components/music/Keyboard';
@@ -235,7 +236,12 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
     // `parte.voz` manda sobre o timbre da pergunta: um pedaço pode ser de outra natureza de som
     // (a melodia do braço contra a cadência harmônica — ver `vozPorGrupo`).
     const dur = playContent(
-      { groups: parte.groups, instrument: question.sound?.instrument, vozPorGrupo: parte.voz ? parte.groups.map(() => parte.voz) : undefined },
+      {
+        groups: parte.groups, instrument: question.sound?.instrument,
+        vozPorGrupo: parte.voz ? parte.groups.map(() => parte.voz) : undefined,
+        // Um pedaço de ritmo não tem altura: o que ele leva são ataques.
+        drums: parte.drums, drumsBeats: parte.drumsBeats, drumsPorCompasso: parte.drumsPorCompasso,
+      },
       presentationFor(question),
     );
     setPlaying(true);
@@ -1153,6 +1159,14 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
  */
 function RevelacaoVisual({ r, naming, onTocar }: { r: Revelacao; naming: Naming; onTocar: (m: number) => void }) {
   const t = useT();
+  if (r.kind === 'ritmo') {
+    return (
+      <div className="revelacao-visual">
+        <span className="eyebrow">{t('player.revealRhythm')}</span>
+        <RhythmScore exercise={r.exercise} />
+      </div>
+    );
+  }
   /**
    * **Tudo que soou vai em acento cheio**, e a fundamental se distingue pelo **nome escrito na
    * tecla**. Medi as três tentativas anteriores em 26/11, nos dois temas: um segundo tom para as

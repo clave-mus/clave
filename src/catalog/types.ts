@@ -7,6 +7,7 @@ import type { Classification } from './taxonomy';
 import type { GlobalParams, ParametroDePratica, ParametrosDePratica } from './params';
 import type { Publicacao } from './publicacao';
 import type { CellId } from '../theory/rhythm';
+import type { Exercise as RhythmExercise } from '../theory/rhythm-gen';
 import type { FretMark } from '../components/music/Fretboard';
 import type { FamiliaBase } from '../theory/digitacoes';
 import type { Voice } from '../audio/engine';
@@ -337,6 +338,15 @@ export interface Apoio {
 export interface SoundContent {
   groups: number[][]; // grupos de alturas MIDI, em sequência; as notas de um grupo são simultâneas
   drums?: number[]; // ataques, em tempos (para ritmo)
+  /**
+   * **Quantos tempos o ritmo dura**, e quantos cabem num compasso.
+   *
+   * Sem isto a claque era fixa em um compasso de 4/4 — era o que o `ritmo-ouvido` precisava quando
+   * só perguntava um compasso. Perguntando dois, quatro, ou em 3/4, o pulso por baixo acabava antes
+   * do ritmo e a pessoa ficava sem referência justo na parte mais difícil.
+   */
+  drumsBeats?: number;
+  drumsPorCompasso?: number;
   /** De que instrumento é o som, para usar o timbre escolhido para ele. Sem isso, piano. */
   instrument?: Instrument;
   /**
@@ -379,6 +389,17 @@ export interface ParteDoSom {
   id: string;
   label: string;
   groups: number[][];
+  /**
+   * **Os ataques deste pedaço, quando ele é ritmo** — e aí `groups` fica vazio, porque ritmo não
+   * tem altura nenhuma.
+   *
+   * O `ritmo-ouvido` é a primeira resposta sem altura do app, e o contrato da autoavaliação tinha
+   * sido escrito quando toda resposta era nota: o guarda exigia `groups` cheio, e um gabarito
+   * rítmico não tem como cumprir isso sem mentir uma altura.
+   */
+  drums?: number[];
+  drumsBeats?: number;
+  drumsPorCompasso?: number;
   /**
    * Este pedaço **é o gabarito**, e ouvi-lo libera a autoavaliação (ver `playParte`).
    *
@@ -479,7 +500,16 @@ export type Revelacao =
        * Vem **do item** e não do Player: quem sabe grafar pela tonalidade é quem sorteou o acorde
        * (em Ré♭ maior a classe 1 é Ré♭, não Dó♯), e esta é a regra de ouro do projeto.
        */
-      rotulos?: Record<number, string> };
+      rotulos?: Record<number, string> }
+  /**
+   * **O ritmo escrito**, para o modo "imaginar e conferir" do `ritmo-ouvido`: a pessoa ouve, imagina
+   * a escrita, e **aqui** vê o que era. Sem isto, autoavaliação de ritmo seria conferir de memória
+   * contra nada.
+   *
+   * Leva o exercício inteiro do gerador — e não uma lista de ataques —, porque quem desenha é o
+   * `RhythmScore`, que precisa de figuras, pausas, ligaduras e quiálteras, não de instantes.
+   */
+  | { kind: 'ritmo'; exercise: RhythmExercise };
 
 export type SettingValue = string | string[] | boolean | number;
 

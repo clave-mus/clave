@@ -116,11 +116,24 @@ export const DRUM_GAIN = { click: 1.5, accent: 3 };
 export function playContent(content: SoundContent, p: Presentation): number {
   if (content.drums) {
     const beat = 60 / p.bpm;
+    const porCompasso = content.drumsPorCompasso ?? 4;
+    const total = content.drumsBeats ?? porCompasso;
     const t0 = now() + 0.1;
-    for (let i = 0; i < 4; i++) drum(i === 0 ? 'clique-forte' : 'clique', t0 + i * beat, p.volume * DRUM_GAIN.click);
-    content.drums.forEach(o => drum('aro', t0 + (4 + o) * beat, p.volume * DRUM_GAIN.accent));
-    for (let i = 0; i < 4; i++) drum('clique', t0 + (4 + i) * beat, 0.35 * p.volume * DRUM_GAIN.click);
-    return 8 * beat;
+    // A contagem: um compasso inteiro antes, com o primeiro tempo marcado.
+    for (let i = 0; i < porCompasso; i++) {
+      drum(i === 0 ? 'clique-forte' : 'clique', t0 + i * beat, p.volume * DRUM_GAIN.click);
+    }
+    content.drums.forEach(o => drum('aro', t0 + (porCompasso + o) * beat, p.volume * DRUM_GAIN.accent));
+    /**
+     * O pulso por baixo cobre **o ritmo inteiro**, e o primeiro tempo de cada compasso soa marcado.
+     * Não é entregar resposta: numa transcrição a pessoa sempre sabe onde cai a barra de compasso —
+     * o que ela não sabe, e é o que se pergunta, é onde caem os ataques.
+     */
+    for (let i = 0; i < total; i++) {
+      const forte = i % porCompasso === 0;
+      drum(forte ? 'clique-forte' : 'clique', t0 + (porCompasso + i) * beat, 0.35 * p.volume * DRUM_GAIN.click);
+    }
+    return (porCompasso + total) * beat;
   }
   const t0 = now() + 0.05;
   const { notes, length } = schedule(content, p);
