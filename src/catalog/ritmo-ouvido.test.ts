@@ -100,6 +100,39 @@ describe('como se responde', () => {
     expect((q.revelacao as { exercise: { bars: unknown[] } }).exercise.bars.length).toBe(1);
   });
 
+  /**
+   * **Montar é o modo que mede transcrição.** Não há silhueta para reconhecer: a pessoa diz, tempo
+   * a tempo, qual célula caiu onde.
+   */
+  it('montar: uma escolha por tempo, e a certa é montável com a paleta', () => {
+    for (let i = 0; i < 30; i++) {
+      const q = perguntar({ resposta: 'montar' });
+      expect(q.surface.kind).toBe('sequence');
+      const sf = q.surface as { options: { id: string; exercicio?: unknown }[]; comprimento: number };
+      const certa = (q.expected as { id: string }).id.split(' ');
+      expect(sf.comprimento).toBe(certa.length);
+      // Cada pedaço da resposta tem de estar na paleta, senão a pergunta não tem resposta possível.
+      for (const c of certa) expect(sf.options.map(o => o.id)).toContain(c);
+      // E cada opção se desenha — paleta de ritmo com botão vazio não é paleta.
+      for (const o of sf.options) expect(o.exercicio).toBeDefined();
+    }
+  });
+
+  /**
+   * ⚠️ **A paleta não pode ser só o que saiu.** Com as células da resposta e mais nada, bastaria
+   * permutá-las — a pergunta entregaria metade de si.
+   */
+  it('a paleta tem mais células que as da resposta', () => {
+    let maior = 0;
+    for (let i = 0; i < 30; i++) {
+      const q = perguntar({ resposta: 'montar', figuras: ['q', '8', '16'] });
+      const sf = q.surface as { options: { id: string }[] };
+      const naResposta = new Set((q.expected as { id: string }).id.split(' '));
+      maior = Math.max(maior, sf.options.length - naResposta.size);
+    }
+    expect(maior).toBeGreaterThan(0);
+  });
+
   it('no modo alternativas, são quatro e a certa está entre elas', () => {
     for (let i = 0; i < 40; i++) {
       const q = perguntar({ resposta: 'alternativas' });
@@ -108,6 +141,9 @@ describe('como se responde', () => {
       expect(opts.length).toBe(4);
       expect(new Set(opts.map(o => o.id)).size).toBe(4);
       expect(opts.map(o => o.id)).toContain((q.expected as { id: string }).id);
+      // E cada alternativa DESENHA o ritmo — eu as criei num campo que não existia no tipo, e
+      // por isso saíam como botões vazios. Os ids batiam; a tela, não.
+      for (const o of opts as { exercicio?: unknown }[]) expect(o.exercicio).toBeDefined();
     }
   });
 });

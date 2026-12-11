@@ -1040,6 +1040,7 @@ const en: Shape<typeof pt> = {
     'deslocamento-ritmico': { title: 'Pattern shift', desc: 'A one-beat pattern played in each of its modes: from the first subdivision, then the second, and so on.' },
   },
   settings: {
+    rhythmBuild: 'Build the answer',
     rhythmWhatSounds: 'What sounds',
     rhythmWholeBar: 'A whole bar',
     rhythmCellAlone: 'One cell, on its own',
@@ -1259,6 +1260,7 @@ const en: Shape<typeof pt> = {
     rhythmGroup_tercinas: 'Triplets',
   },
   quiz: {
+    rhythmBuild: 'Build the rhythm you heard, one beat at a time.',
     rhythmImagine: 'Listen, picture how it is written, then check.',
     tapNoteOnString: 'Play {note} on string {corda}',
     tapNoteNearest: 'Play {note} — the position nearest the marked one',

@@ -138,6 +138,19 @@ function compassoDeUmaCelula(celulaId: string, meter: MeterId, isolada: boolean)
   return { cells, events };
 }
 
+/** As células que a configuração permite — a paleta do modo "montar". */
+function poolDaConfig(config: RhythmSettings): string[] {
+  try {
+    return [...new Set(Array.from({ length: 40 }, () => generateExercise({ ...config, bars: 1 }))
+      .flatMap(e => e.bars[0].cells))];
+  } catch { return []; }
+}
+
+/** Um compasso com a célula repetida, só para DESENHAR a opção na paleta. */
+function umCompassoDe(id: string, meter: MeterId): Bar {
+  return compassoDeUmaCelula(id, meter, false) ?? { cells: [id], events: [] };
+}
+
 /** Os ataques em TEMPOS a partir do começo, que é o que o som pede. */
 function ataques(ex: Exercise, temposPorCompasso: number): number[] {
   const out: number[] = [];
@@ -184,6 +197,7 @@ export const ritmoOuvido: CatalogItem = {
      */
     { id: 'resposta', label: ctx.t('settings.answerHow'), type: 'single', options: [
       { id: 'imaginar', label: ctx.t('settings.rhythmImagine') },
+      { id: 'montar', label: ctx.t('settings.rhythmBuild') },
       { id: 'alternativas', label: ctx.t('settings.rhythmChoices') },
     ] },
     /**
@@ -324,7 +338,7 @@ export const ritmoOuvido: CatalogItem = {
      * **Imaginar e conferir** — o padrão. A pessoa ouve, imagina a escrita, e só então vê o ritmo
      * desenhado e julga a si mesma. Não há o que chutar, e é o que ele descreveu primeiro.
      */
-    if (s.resposta !== 'alternativas') {
+    if (s.resposta !== 'alternativas' && s.resposta !== 'montar') {
       return {
         prompt: ctx.t('quiz.rhythmImagine'),
         visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint') },
@@ -344,6 +358,37 @@ export const ritmoOuvido: CatalogItem = {
           }],
         },
         autoplay: true,
+        revelacao: { kind: 'ritmo', exercise: ex },
+        reveal: ctx.t('quiz.rhythmReveal'),
+      };
+    }
+
+    /**
+     * **Montar** — uma escolha por tempo, entre as células que podiam ter saído. É o modo que mede
+     * transcrição de verdade: não há o que comparar nem o que descartar de olho, e acertar exige
+     * dizer **onde** cada figura cai, não reconhecer uma silhueta.
+     *
+     * Reusa a superfície `sequence`, que já existia para "escolher entre todas as opções, em
+     * ordem". Não precisou de superfície nova — só de a opção saber desenhar uma célula.
+     */
+    if (s.resposta === 'montar') {
+      const paleta = [...new Set(ex.bars.flatMap(b => b.cells))];
+      /**
+       * A paleta é **o que podia ter saído**, não só o que saiu: com as células da resposta apenas,
+       * a pergunta entregaria metade de si — bastaria permutar o que está na tela.
+       */
+      for (const c of poolDaConfig(config)) if (paleta.length < 10) paleta.push(c);
+      const opcoes = [...new Set(paleta)].map(id => ({
+        id,
+        label: ctx.t(`rhythm.cellNames.${id}` as MessageKey),
+        exercicio: { seed: 0, meter: config.meter, bars: [umCompassoDe(id, config.meter)] } as Exercise,
+      }));
+      return {
+        prompt: ctx.t('quiz.rhythmBuild'),
+        visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint') },
+        surface: { kind: 'sequence', options: opcoes, comprimento: ex.bars[0].cells.length, separador: ' ' },
+        expected: { kind: 'option', id: ex.bars[0].cells.join(' ') },
+        sound: som, autoplay: true,
         revelacao: { kind: 'ritmo', exercise: ex },
         reveal: ctx.t('quiz.rhythmReveal'),
       };
@@ -372,7 +417,7 @@ export const ritmoOuvido: CatalogItem = {
     // Último recurso: qualquer um. Melhor um distrator descartável que três alternativas.
     for (let i = 0; outras.size < 3 && i < 80; i++) juntar(generateExercise(config));
 
-    const opcoes = [{ id: certa, label: '', ritmo: ex }, ...[...outras].map(([k, e]) => ({ id: k, label: '', ritmo: e }))]
+    const opcoes = [{ id: certa, label: '', exercicio: ex }, ...[...outras].map(([k, e]) => ({ id: k, label: '', exercicio: e }))]
       .sort(() => Math.random() - 0.5);
 
     return {

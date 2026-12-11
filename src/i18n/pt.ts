@@ -1042,6 +1042,7 @@ const pt = {
     'deslocamento-ritmico': { title: 'Deslocamento de padrão', desc: 'Um padrão de um tempo, tocado em cada um dos seus modos: da primeira subdivisão, depois da segunda, e assim por diante.' },
   },
   settings: {
+    rhythmBuild: 'Montar a resposta',
     rhythmWhatSounds: 'O que soa',
     rhythmWholeBar: 'Um compasso inteiro',
     rhythmCellAlone: 'Uma célula, isolada',
@@ -1261,6 +1262,7 @@ const pt = {
     rhythmGroup_tercinas: 'Tercinas',
   },
   quiz: {
+    rhythmBuild: 'Monte o ritmo que você ouviu, um tempo de cada vez.',
     rhythmImagine: 'Ouça, imagine como se escreve, e confira.',
     tapNoteOnString: 'Toque {note} na {corda}ª corda',
     tapNoteNearest: 'Toque {note} — a posição mais perto da marcada',

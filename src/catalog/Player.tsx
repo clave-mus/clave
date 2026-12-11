@@ -1482,13 +1482,15 @@ function AnswerArea({ q, phase, picked, acc, setAcc, onAnswer, naming, montada }
   const state = (id: string, correct: boolean) => (phase === 'ask' ? '' : correct ? 'right' : picked === id ? 'wrong' : '');
 
   if (sf.kind === 'choices') {
-    const rhythm = sf.options.some(o => o.rhythm);
+    const rhythm = sf.options.some(o => o.rhythm || o.exercicio);
     return (
       <div className={`answers ${sf.wide ? 'wide' : ''} ${sf.compact ? 'compact' : ''} ${rhythm ? 'rhythm' : ''}`}>
         {sf.options.map((o, i) => (
           <button key={o.id} type="button" className={`ans ${sf.compact ? 'compact' : ''} ${rhythm ? 'rhythm' : ''} ${state(o.id, ok(optionResponse(o)))}`} disabled={phase !== 'ask'} onClick={() => onAnswer(optionResponse(o), o.id)}>
             {i < 9 && <span className="k">{i + 1}</span>}
-            {o.rhythm ? <RhythmLine bars={o.rhythm} label={t('player.option', { n: i + 1 })} /> : o.label}
+            {o.exercicio
+              ? <RhythmScore exercise={o.exercicio} />
+              : o.rhythm ? <RhythmLine bars={o.rhythm} label={t('player.option', { n: i + 1 })} /> : o.label}
           </button>
         ))}
       </div>
@@ -1672,8 +1674,13 @@ function SequenceArea({ sf, q, phase, picked, onAnswer }: {
         <>
           <div className="answers compact seq-paleta">
             {paleta.map(o => (
-              <button key={o.id} type="button" className="ans compact" disabled={cheia}
-                onClick={() => setEscolhidos(v => (v.length >= quantos ? v : [...v, o.id]))}>{o.label}</button>
+              <button key={o.id} type="button" className={`ans compact ${o.exercicio ? 'rhythm' : ''}`} disabled={cheia}
+                aria-label={o.label}
+                onClick={() => setEscolhidos(v => (v.length >= quantos ? v : [...v, o.id]))}>
+                {/* Paleta de ritmo mostra o ritmo. O nome fica no rótulo acessível: quem monta um
+                    ritmo escolhe pela figura, não por ler "colcheia pontuada e semicolcheia". */}
+                {o.exercicio ? <RhythmScore exercise={o.exercicio} /> : o.label}
+              </button>
             ))}
           </div>
           <div className="row seq-acoes">

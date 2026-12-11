@@ -129,6 +129,12 @@ export interface ChoiceOption {
   id: string;
   label: string;
   rhythm?: CellId[][];
+  /**
+   * **O ritmo desenhado, no motor novo.** `rhythm` acima é do gerador antigo (12 células, só 4/4);
+   * desde 11/12 o `ritmo-ouvido` gera pelo `rhythm-gen`, e uma opção dele não cabe naquele tipo —
+   * ligadura, quiáltera e métrica composta não existem lá.
+   */
+  exercicio?: RhythmExercise;
   /** O que a opção significa, quando a conferência é musical (ex.: a cifra); sem isso, vale o id. */
   value?: Response;
 }

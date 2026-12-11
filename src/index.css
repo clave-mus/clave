@@ -1342,3 +1342,7 @@ select.sel {
  * existe. Resultado: o rótulo "O ritmo que soou" aparecia sobre o nada, sem erro no console.
  */
 .revelacao-visual .rhythm-score { width: 100%; }
+
+/* A paleta do "montar": cada botão é uma célula desenhada, e o `RhythmScore` precisa de largura
+   para existir — mesma armadilha da revelação. */
+.ans.rhythm .rhythm-score { width: 100%; min-width: 92px; }
