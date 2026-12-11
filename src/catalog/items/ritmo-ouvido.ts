@@ -117,25 +117,44 @@ export function settingsDoRitmo(s: Record<string, SettingValue>): RhythmSettings
  * ⚠️ Em 2/4 só cabe uma repetição, e em 3/4 a segunda cai no tempo 3 — fraco. **Não é defeito**:
  * ouvir a mesma célula em tempo forte e em tempo fraco é treino, e 2/4 vira o caso "soa uma vez só".
  */
+function montarCompasso(ids: readonly string[]): Bar | null {
+  if (!ids.every(id => cellById[id])) return null;
+  let at = 0;
+  const events = ids.flatMap((id, i) => {
+    const fonte = cellById[id];
+    const base = at;
+    at += fonte.span;
+    /**
+     * A quiáltera muda de nome entre os dois módulos: na célula o campo é `group`, no exercício é
+     * `id`. Copiar o objeto inteiro passaria pelo tipo e quebraria o desenho da tercina.
+     */
+    return fonte.events.map(ev => ({
+      at: base + ev.at, dur: ev.dur, value: ev.value, dots: ev.dots, rest: ev.rest, tie: ev.tie,
+      tuplet: ev.tuplet ? { id: i * 10 + ev.tuplet.group, num: ev.tuplet.num, occupied: ev.tuplet.occupied } : undefined,
+      cell: i,
+    }));
+  });
+  return { cells: [...ids], events };
+}
+
+/**
+ * **Um compasso com UMA célula**, montado à mão em vez de sorteado — porque o que se pede aqui não
+ * é um ritmo qualquer, é *esta célula* em posições escolhidas.
+ *
+ * `isolada` põe a célula nos tempos ímpares, separada por pausas de semínima; `repetida` a põe em
+ * todos. A diferença é decisão dele em 11/12, e o argumento é de ouvido: *"às vezes uma célula
+ * repetida ela soa de outra forma, pode confundir"*. Está certo — quatro `16-8-16` seguidos viram
+ * uma corrente contínua de semicolcheias, e o que o ouvido reconhece é a corrente, não a peça.
+ *
+ * ⚠️ Em 2/4 só cabe uma repetição, e em 3/4 a segunda cai no tempo 3 — fraco. **Não é defeito**:
+ * ouvir a mesma célula em tempo forte e em tempo fraco é treino, e 2/4 vira o caso "soa uma vez só".
+ */
 function compassoDeUmaCelula(celulaId: string, meter: MeterId, isolada: boolean): Bar | null {
   const celula = cellById[celulaId];
-  const pausa = cellById.rq;
   const m = METERS[meter];
-  if (!celula || !pausa || celula.span !== TPQ || m.compound) return null;
-
-  const cells: string[] = [];
-  for (let t = 0; t < m.beats; t++) cells.push(isolada && t % 2 === 1 ? 'rq' : celulaId);
-
-  /**
-   * A quiáltera muda de nome entre os dois módulos: na célula o campo é `group`, no exercício é
-   * `id`. Copiar o objeto inteiro passaria batido pelo tipo e quebraria o desenho da tercina.
-   */
-  const events = cells.flatMap((id, i) => cellById[id].events.map(ev => ({
-    at: i * TPQ + ev.at, dur: ev.dur, value: ev.value, dots: ev.dots, rest: ev.rest, tie: ev.tie,
-    tuplet: ev.tuplet ? { id: i * 10 + ev.tuplet.group, num: ev.tuplet.num, occupied: ev.tuplet.occupied } : undefined,
-    cell: i,
-  })));
-  return { cells, events };
+  if (!celula || !cellById.rq || celula.span !== TPQ || m.compound) return null;
+  const ids = Array.from({ length: m.beats }, (_, t) => (isolada && t % 2 === 1 ? 'rq' : celulaId));
+  return montarCompasso(ids);
 }
 
 /** As células que a configuração permite — a paleta do modo "montar". */
@@ -146,9 +165,24 @@ function poolDaConfig(config: RhythmSettings): string[] {
   } catch { return []; }
 }
 
-/** Um compasso com a célula repetida, só para DESENHAR a opção na paleta. */
-function umCompassoDe(id: string, meter: MeterId): Bar {
-  return compassoDeUmaCelula(id, meter, false) ?? { cells: [id], events: [] };
+/**
+ * **O desenho de uma opção da paleta**: a célula, e pausas até fechar o compasso.
+ *
+ * ⚠️ Antes isto repetia a célula pelo compasso e recuava para `{ events: [] }` quando ela não
+ * ocupava um tempo — e aí o botão saía **vazio**. Medido: 43 de 467 opções, 9%, todas as de mínima.
+ * O recuo era o defeito, não a exceção.
+ */
+function desenhoDaCelula(id: string, meter: MeterId): Bar | null {
+  const celula = cellById[id];
+  const m = METERS[meter];
+  if (!celula) return null;
+  const ids = [id];
+  let sobra = m.barTicks - celula.span;
+  for (const pausa of ['rh', 'rq'] as const) {
+    const c = cellById[pausa];
+    while (c && sobra >= c.span) { ids.push(pausa); sobra -= c.span; }
+  }
+  return montarCompasso(ids);
 }
 
 /** Os ataques em TEMPOS a partir do começo, que é o que o som pede. */
@@ -372,22 +406,30 @@ export const ritmoOuvido: CatalogItem = {
      * ordem". Não precisou de superfície nova — só de a opção saber desenhar uma célula.
      */
     if (s.resposta === 'montar') {
-      const paleta = [...new Set(ex.bars.flatMap(b => b.cells))];
+      const paleta = [...new Set(ex.bars.flatMap(b => b.cells))].filter(id => desenhoDaCelula(id, config.meter));
       /**
        * A paleta é **o que podia ter saído**, não só o que saiu: com as células da resposta apenas,
        * a pergunta entregaria metade de si — bastaria permutar o que está na tela.
        */
-      for (const c of poolDaConfig(config)) if (paleta.length < 10) paleta.push(c);
+      for (const c of poolDaConfig(config)) if (paleta.length < 10 && desenhoDaCelula(c, config.meter)) paleta.push(c);
       const opcoes = [...new Set(paleta)].map(id => ({
         id,
         label: ctx.t(`rhythm.cellNames.${id}` as MessageKey),
-        exercicio: { seed: 0, meter: config.meter, bars: [umCompassoDe(id, config.meter)] } as Exercise,
+        exercicio: { seed: 0, meter: config.meter, bars: [desenhoDaCelula(id, config.meter)!] } as Exercise,
       }));
       return {
         prompt: ctx.t('quiz.rhythmBuild'),
         visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint') },
-        surface: { kind: 'sequence', options: opcoes, comprimento: ex.bars[0].cells.length, separador: ' ' },
-        expected: { kind: 'option', id: ex.bars[0].cells.join(' ') },
+        /**
+         * ⚠️ **Todos os compassos, e não só o primeiro.** Pedindo quatro escolhas para um ritmo de
+         * quatro compassos, a resposta certa era **impossível de dar** — a pessoa ouvia dezesseis
+         * tempos e só podia montar quatro. Medido.
+         */
+        surface: {
+          kind: 'sequence', options: opcoes,
+          comprimento: ex.bars.reduce((n, b) => n + b.cells.length, 0), separador: ' ',
+        },
+        expected: { kind: 'option', id: ex.bars.flatMap(b => b.cells).join(' ') },
         sound: som, autoplay: true,
         revelacao: { kind: 'ritmo', exercise: ex },
         reveal: ctx.t('quiz.rhythmReveal'),
@@ -404,9 +446,14 @@ export const ritmoOuvido: CatalogItem = {
     for (const perm of permutacoes(primeiro.cells)) {
       if (outras.size >= 3) break;
       if (perm.join('-') === primeiro.cells.join('-')) continue;
-      try {
-        juntar(generateExercise({ ...config, celulas: perm }, { seed: Math.floor(Math.random() * 1e9) }));
-      } catch { /* a permutação não preenche a métrica: segue */ }
+      /**
+       * ⚠️ **Permutar é montar a ordem, não sortear do mesmo conjunto.** Eu passava as células
+       * permutadas como `celulas` — que é um **pool**, e o gerador sorteava dele livremente. O
+       * comentário prometia "as mesmas células em outra ordem" e o código entregava outra coisa:
+       * medido, só 21% dos distratores tinham as mesmas células da resposta.
+       */
+      const bar = montarCompasso(perm);
+      if (bar) juntar({ seed: 0, meter: config.meter, bars: [bar] });
     }
     /** Depois, compassos com a **mesma assinatura** — mesma textura vista de relance. */
     const assinatura = barSignature(primeiro);
