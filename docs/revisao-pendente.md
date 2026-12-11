@@ -292,6 +292,7 @@ são rascunhos: nome de coisa que a pessoa vê é decisão do Paulo.
 |---|---|---|
 | **FM-4** · conduções de voz | `theory/conducoes.ts` | as cinco medidas e os âmbitos corais (largos de propósito). **O corte de quatro vozes está marcado como revisável** (decisão 66) |
 | **FM-5** · rearmonizações | `theory/rearmonizacoes.ts` | as sete transformações (decisão 78), e **a questão em aberto** de onde a nota da melodia cai dentro do compasso |
+| `ritmo-ouvido` | saiu de `legado` em 11/12 com a troca de motor: 63 células no lugar de 12, quatro métricas, e os modos de célula isolada e repetida. Falta o olho dele nos nomes das nove células e na pergunta de um tempo |
 
 Não têm tela, então não há o que esconder; entram no portão quando ganharem uma.
 

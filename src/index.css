@@ -1334,3 +1334,11 @@ select.sel {
   background: var(--raised); border: 1px solid var(--rule);
   border-radius: 11px; padding: 8px 11px;
 }
+
+/**
+ * ⚠️ **A partitura de ritmo precisa de largura para existir.** O `RhythmScore` mede o próprio
+ * contêiner com um `ResizeObserver` e só desenha acima de 50 px — e dentro do grid da revelação ele
+ * nascia com **largura 0**, porque a célula do grid se ajusta ao conteúdo e o conteúdo ainda não
+ * existe. Resultado: o rótulo "O ritmo que soou" aparecia sobre o nada, sem erro no console.
+ */
+.revelacao-visual .rhythm-score { width: 100%; }

@@ -24,16 +24,22 @@ describe('o compasso da pergunta soa', () => {
    * ⚠️ **Mas o distrator pode ser mudo, e isso é bom**: `qr|qr|qr|qr` como alternativa errada é um
    * distrator honesto — quem ouviu quatro ataques sabe descartá-lo. O que não pode é ser a resposta.
    */
-  it('o silêncio continua valendo como alternativa', () => {
-    const base = { ...item.defaults, ...(item.defaultsDo?.(ctx) ?? {}), figuras: ['pausas'] };
-    let comDistratorMudo = 0;
-    for (let i = 0; i < 200; i++) {
+  /**
+   * **A pergunta tem de soar**, e isto é o guarda de um defeito medido: em 29/11, no motor antigo,
+   * 1% das perguntas do atalho com pausas saía em silêncio absoluto — o enunciado perguntando qual
+   * ritmo tocou, e nada tocando.
+   *
+   * O teste mudou de forma junto com o item (11/12): antes olhava os distratores, porque a resposta
+   * era sempre por alternativas. Agora o padrão é imaginar e conferir, e o que importa é o mesmo
+   * fato na sua forma essencial — **o ritmo perguntado tem pelo menos um ataque**, inclusive com as
+   * pausas no máximo.
+   */
+  it('mesmo com pausas no máximo, o ritmo perguntado soa', () => {
+    const base = { ...item.defaults, ...(item.defaultsDo?.(ctx) ?? {}), pausas: 2, figuras: ['q', '8'] };
+    for (let i = 0; i < 300; i++) {
       const q = item.make(base as never, ctx);
-      if (q.surface.kind !== 'choices') throw new Error('a superfície deixou de ser alternativas');
-      if (q.surface.options.some(o => /^(qr\|)+qr$/.test(o.id) || o.id === 'hr|hr')) comDistratorMudo++;
+      expect(q.sound?.drums?.length, 'pergunta em silêncio absoluto').toBeGreaterThan(0);
     }
-    // Não é obrigatório em toda pergunta; o que importa é que o gerador não o proibiu por acidente.
-    expect(comDistratorMudo).toBeGreaterThan(0);
   });
 
   /** Só pausas marcadas: recusar e explicar, como manda a decisão 13. */

@@ -196,7 +196,7 @@ export const ROTINAS_DO_TIME: readonly RotinaDoTime[] = [
     // dentro da tela, e as quatro etapas abririam no mesmo estado.
     etapas: [
       { porque: 'ouvir o ritmo e reconhecê-lo escrito: entra antes de ler, porque ouvir é mais fácil',
-        instancias: [i('ritmo-ouvido', { figuras: ['basico', 'semis'] })] },
+        instancias: [i('ritmo-ouvido', { figuras: ['q', '8', '16'] })] },
       { porque: 'ler só pontuadas: a figura que mais engana quem conta de cabeça',
         instancias: [i('ritmo', { preset: 'pontuadas' })] },
       { porque: 'ler só quiálteras: a divisão que não cabe na conta binária',
@@ -274,7 +274,7 @@ export const ROTINAS_DO_TIME: readonly RotinaDoTime[] = [
       { minutos: 5, porque: 'altura só, numa clave só, sem acidentes',
         instancias: [i('nota-na-pauta', { direcao: 'ler', claves: ['sol'], acidentes: false })] },
       { minutos: 5, porque: 'ritmo só, no nível de entrada (semínima e colcheias)',
-        instancias: [i('ritmo-ouvido', { figuras: ['basico'] })] },
+        instancias: [i('ritmo-ouvido', { figuras: ['q', '8'] })] },
       { minutos: 5, porque: 'os dois juntos, no ambiente de leitura corrida',
         instancias: [i('leitura')] },
     ],

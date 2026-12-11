@@ -390,6 +390,17 @@ export interface ParteDoSom {
   label: string;
   groups: number[][];
   /**
+   * **Os ataques deste pedaço, quando ele é ritmo** — e aí `groups` fica vazio, porque ritmo não
+   * tem altura nenhuma.
+   *
+   * O `ritmo-ouvido` é a primeira resposta sem altura do app, e o contrato da autoavaliação tinha
+   * sido escrito quando toda resposta era nota: o guarda exigia `groups` cheio, e um gabarito
+   * rítmico não tem como cumprir isso sem mentir uma altura.
+   */
+  drums?: number[];
+  drumsBeats?: number;
+  drumsPorCompasso?: number;
+  /**
    * Este pedaço **é o gabarito**, e ouvi-lo libera a autoavaliação (ver `playParte`).
    *
    * O id `resposta` já dizia isso, e basta onde o gabarito é um botão só. Em `ouvido-intervalo`

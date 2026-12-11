@@ -236,7 +236,12 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
     // `parte.voz` manda sobre o timbre da pergunta: um pedaço pode ser de outra natureza de som
     // (a melodia do braço contra a cadência harmônica — ver `vozPorGrupo`).
     const dur = playContent(
-      { groups: parte.groups, instrument: question.sound?.instrument, vozPorGrupo: parte.voz ? parte.groups.map(() => parte.voz) : undefined },
+      {
+        groups: parte.groups, instrument: question.sound?.instrument,
+        vozPorGrupo: parte.voz ? parte.groups.map(() => parte.voz) : undefined,
+        // Um pedaço de ritmo não tem altura: o que ele leva são ataques.
+        drums: parte.drums, drumsBeats: parte.drumsBeats, drumsPorCompasso: parte.drumsPorCompasso,
+      },
       presentationFor(question),
     );
     setPlaying(true);

@@ -2,9 +2,9 @@ import type { MessageKey } from '../helpers';
 import { arr } from '../helpers';
 import { RASCUNHO } from '../publicacao';
 import type { CatalogItem, SettingValue } from '../types';
-import { TPQ, type Figure, type MeterId, type Trait } from '../../theory/rhythm-cells';
+import { cellById, METERS, TPQ, type Figure, type MeterId, type Trait } from '../../theory/rhythm-cells';
 import {
-  DEFAULT_SETTINGS, PRESETS, barSignature, generateExercise, GenerationError,
+  CELULAS_ESSENCIAIS, DEFAULT_SETTINGS, PRESETS, barSignature, generateExercise, GenerationError,
   type Bar, type Exercise, type RhythmSettings,
 } from '../../theory/rhythm-gen';
 
@@ -104,6 +104,40 @@ export function settingsDoRitmo(s: Record<string, SettingValue>): RhythmSettings
   };
 }
 
+/**
+ * **Um compasso com UMA célula**, montado à mão em vez de sorteado — porque o que se pede aqui não
+ * é um ritmo qualquer, é *esta célula* em posições escolhidas.
+ *
+ * `isolada` põe a célula nos tempos ímpares, separada por pausas de semínima; `repetida` a põe em
+ * todos. A diferença é decisão dele em 11/12, e o argumento é de ouvido: *"às vezes uma célula
+ * repetida ela soa de outra forma, pode confundir"*. Está certo — quatro `16-8-16` seguidos viram
+ * uma corrente contínua de semicolcheias, e o que o ouvido reconhece é a corrente, não a peça. A
+ * fronteira da célula some, que é justamente a informação a treinar.
+ *
+ * ⚠️ Em 2/4 só cabe uma repetição, e em 3/4 a segunda cai no tempo 3 — fraco. **Não é defeito**:
+ * ouvir a mesma célula em tempo forte e em tempo fraco é treino, e 2/4 vira o caso "soa uma vez só".
+ */
+function compassoDeUmaCelula(celulaId: string, meter: MeterId, isolada: boolean): Bar | null {
+  const celula = cellById[celulaId];
+  const pausa = cellById.rq;
+  const m = METERS[meter];
+  if (!celula || !pausa || celula.span !== TPQ || m.compound) return null;
+
+  const cells: string[] = [];
+  for (let t = 0; t < m.beats; t++) cells.push(isolada && t % 2 === 1 ? 'rq' : celulaId);
+
+  /**
+   * A quiáltera muda de nome entre os dois módulos: na célula o campo é `group`, no exercício é
+   * `id`. Copiar o objeto inteiro passaria batido pelo tipo e quebraria o desenho da tercina.
+   */
+  const events = cells.flatMap((id, i) => cellById[id].events.map(ev => ({
+    at: i * TPQ + ev.at, dur: ev.dur, value: ev.value, dots: ev.dots, rest: ev.rest, tie: ev.tie,
+    tuplet: ev.tuplet ? { id: i * 10 + ev.tuplet.group, num: ev.tuplet.num, occupied: ev.tuplet.occupied } : undefined,
+    cell: i,
+  })));
+  return { cells, events };
+}
+
 /** Os ataques em TEMPOS a partir do começo, que é o que o som pede. */
 function ataques(ex: Exercise, temposPorCompasso: number): number[] {
   const out: number[] = [];
@@ -152,7 +186,29 @@ export const ritmoOuvido: CatalogItem = {
       { id: 'imaginar', label: ctx.t('settings.rhythmImagine') },
       { id: 'alternativas', label: ctx.t('settings.rhythmChoices') },
     ] },
+    /**
+     * **O que soa**: um ritmo de compasso cheio, ou UMA célula — isolada entre pausas, ou girando.
+     *
+     * São três perguntas diferentes com o mesmo motor, e ficaram num parâmetro em vez de em itens
+     * separados por uma razão que mudou esta semana: com a **mesa de fontes** do mãos livres, duas
+     * configurações do mesmo item já convivem como se fossem dois exercícios — é o que faz
+     * "escalas" e "modos" saírem de um item só sem nunca se confundirem.
+     */
+    { id: 'apresentacao', label: ctx.t('settings.rhythmWhatSounds'), type: 'single', options: [
+      { id: 'compasso', label: ctx.t('settings.rhythmWholeBar') },
+      { id: 'isolada', label: ctx.t('settings.rhythmCellAlone') },
+      { id: 'repetida', label: ctx.t('settings.rhythmCellLooped') },
+    ] },
+    /** As nove que ele escolheu em 09/11, e o painel inteiro atrás de "ajustar" para quem quiser. */
+    { id: 'celulas', label: ctx.t('settings.rhythmCells'), type: 'multi',
+      quando: s => s.apresentacao === 'isolada' || s.apresentacao === 'repetida',
+      /**
+       * ⚠️ O nome vem do **i18n**, não do `name` da célula: aquele é português cru dentro do dado, e
+       * há guarda que acusa quando ele escapa para uma tela em inglês. Foi o que aconteceu aqui.
+       */
+      options: CELULAS_ESSENCIAIS.map(c => ({ id: c, label: ctx.t(`rhythm.cellNames.${c}` as MessageKey) })) },
     { id: 'compassos', label: ctx.t('settings.rhythmBars'), type: 'single', justify: true,
+      quando: s => s.apresentacao === 'compasso',
       options: ['1', '2', '4'].map(n => ({ id: n, label: n })) },
     { id: 'metrica', label: ctx.t('settings.meter'), type: 'single', justify: true,
       options: METRICAS.map(m => ({ id: m, label: m })) },
@@ -175,11 +231,24 @@ export const ritmoOuvido: CatalogItem = {
       quando: s => s.modo === 'esparso' },
   ],
   defaults: {
-    resposta: 'imaginar', compassos: '1', metrica: '4/4',
+    resposta: 'imaginar', apresentacao: 'compasso', celulas: [...CELULAS_ESSENCIAIS],
+    compassos: '1', metrica: '4/4',
     figuras: ['q', '8'], recursos: [], pausas: 0.45, modo: 'celulas', notas: 3,
   },
-  /** Os nove atalhos vêm do motor — são os mesmos da ferramenta Ritmo, e dela não divergem. */
-  presets: PRESETS.map(p => ({
+  /**
+   * **Os dois atalhos de célula vêm primeiro**, e existem para que "ouvir a célula isolada" e
+   * "ouvi-la girando" estejam a um toque — e apareçam no catálogo e na mesa do mãos livres como se
+   * fossem dois exercícios. São duas habilidades, como ele notou; não precisam ser dois itens.
+   *
+   * Depois deles, os nove atalhos **vêm do motor** — são os mesmos da ferramenta Ritmo, e dela não
+   * divergem.
+   */
+  presets: ([
+    { id: 'celula-isolada', nome: 'rhythm.presetCellAlone' as MessageKey,
+      settings: { apresentacao: 'isolada', celulas: [...CELULAS_ESSENCIAIS], resposta: 'imaginar' } },
+    { id: 'celula-repetida', nome: 'rhythm.presetCellLooped' as MessageKey,
+      settings: { apresentacao: 'repetida', celulas: [...CELULAS_ESSENCIAIS], resposta: 'imaginar' } },
+  ] as { id: string; nome: MessageKey; settings: Record<string, SettingValue> }[]).concat(PRESETS.map(p => ({
     id: p.id,
     nome: `rhythm.presetNames.${p.id}` as MessageKey,
     settings: {
@@ -187,8 +256,9 @@ export const ritmoOuvido: CatalogItem = {
       recursos: RECURSOS.filter(r => p.settings.traits?.[r]),
       pausas: p.settings.pausas ?? 0.45,
       modo: p.settings.modo ?? 'celulas',
+      apresentacao: 'compasso',
     },
-  })),
+  }))),
   presentation: { bpm: 84 },
   /**
    * **Figuras que não soam não fazem pergunta de ouvido** (decisão 13). Quem recusa é o próprio
@@ -213,7 +283,34 @@ export const ritmoOuvido: CatalogItem = {
   },
   make(s, ctx) {
     const config = settingsDoRitmo(s);
-    const ex = generateExercise(config);
+    const umaCelula = s.apresentacao === 'isolada' || s.apresentacao === 'repetida';
+    let ex: Exercise;
+    if (umaCelula) {
+      /**
+       * A pergunta é **uma célula**, não um ritmo sorteado — então o compasso se monta, e o que se
+       * sorteia é qual célula. Se a montagem não for possível (6/8, ou célula que não ocupa um
+       * tempo), cai no sorteio normal em vez de recusar: melhor uma pergunta legítima que um erro.
+       */
+      const escolhidas = arr(s.celulas, [...CELULAS_ESSENCIAIS]);
+      const qual = escolhidas[Math.floor(Math.random() * escolhidas.length)];
+      const bar = compassoDeUmaCelula(qual, config.meter, s.apresentacao === 'isolada');
+      ex = bar
+        ? { seed: 0, meter: config.meter, bars: [bar] }
+        : generateExercise({ ...config, bars: 1 });
+    } else {
+      /**
+       * **A pergunta tem de SOAR.** Medido em 29/11 no motor antigo: com pausas fartas, 1% das
+       * perguntas saía em silêncio absoluto — e o enunciado perguntando qual ritmo tocou. O motor
+       * mudou; o defeito não some sozinho, porque quem sorteia pausa pode sortear só pausa.
+       *
+       * Sortear de novo, e não remendar: trocar uma pausa por nota mudaria a distribuição das
+       * figuras, que é o que a pessoa escolheu nos chips.
+       */
+      ex = generateExercise(config);
+      for (let i = 0; i < 50 && !ex.bars.some(b => b.events.some(ev => !ev.rest)); i++) {
+        ex = generateExercise(config);
+      }
+    }
     const porCompasso = TEMPOS_POR_COMPASSO[config.meter];
     const onsets = ataques(ex, porCompasso);
     const som = {
@@ -232,8 +329,21 @@ export const ritmoOuvido: CatalogItem = {
         prompt: ctx.t('quiz.rhythmImagine'),
         visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint') },
         surface: { kind: 'autoavaliacao' },
-        expected: { kind: 'option', id: 'resposta' },
-        sound: som, autoplay: true,
+        /** `facil` é a opção que a superfície de autoavaliação de fato oferece — ver `catalog.test`. */
+        expected: { kind: 'option', id: 'facil' },
+        /**
+         * **O gabarito para reouvir.** Autoavaliação sem ele é julgar no vácuo, e há guarda que
+         * exige. Aqui ele não tem altura nenhuma: são os mesmos ataques, e é por isso que
+         * `ParteDoSom` passou a aceitar ritmo.
+         */
+        sound: {
+          ...som,
+          partes: [{
+            id: 'resposta', label: ctx.t('quiz.partAnswer'), groups: [],
+            drums: onsets, drumsBeats: som.drumsBeats, drumsPorCompasso: porCompasso,
+          }],
+        },
+        autoplay: true,
         revelacao: { kind: 'ritmo', exercise: ex },
         reveal: ctx.t('quiz.rhythmReveal'),
       };

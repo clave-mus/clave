@@ -236,8 +236,12 @@ describe('a autoavaliação tem o que conferir', () => {
   it('todo item de autoavaliação oferece o pedaço `resposta` para ouvir', () => {
     for (const { q, onde } of todasAsPerguntas()) {
       if (q.surface.kind !== 'autoavaliacao') continue;
+      /**
+       * Um gabarito **soa**, e desde 11/12 soar não quer dizer ter altura: o `ritmo-ouvido` é a
+       * primeira resposta sem nota nenhuma, e o que ele oferece para conferir são os ataques.
+       */
       const temResposta = (q.sound?.partes ?? [])
-        .some(p => (p.id === 'resposta' || p.gabarito) && p.groups.flat().length > 0);
+        .some(p => (p.id === 'resposta' || p.gabarito) && (p.groups.flat().length > 0 || (p.drums?.length ?? 0) > 0));
       expect(temResposta, `autoavaliação sem gabarito para ouvir · ${onde}`).toBe(true);
     }
   });

@@ -113,8 +113,40 @@ describe('como se responde', () => {
 });
 
 describe('a configuração', () => {
-  it('os nove atalhos vêm do motor — e não de uma cópia que divergiria', () => {
-    expect(item.presets!.map(p => p.id)).toEqual(PRESETS.map(p => p.id));
+  it('os nove atalhos do motor estão lá, e não como cópia que divergiria', () => {
+    const ids = item.presets!.map(p => p.id);
+    for (const p of PRESETS) expect(ids).toContain(p.id);
+  });
+
+  /** Os dois que põem as duas habilidades a um toque — e na mesa do mãos livres, lado a lado. */
+  it('e na frente deles, os dois de célula', () => {
+    expect(item.presets!.slice(0, 2).map(p => p.id)).toEqual(['celula-isolada', 'celula-repetida']);
+  });
+
+  /**
+   * **A célula isolada soa nos tempos ímpares, entre pausas** — desenho dele em 11/12. Repetida,
+   * uma corrente de `16-8-16` deixa de soar como célula e vira fluxo contínuo; isolada, a forma
+   * interna se mantém contra fundo silencioso.
+   */
+  it('isolada: a célula nos tempos 1 e 3, com pausas entre elas', () => {
+    const q = perguntar({ apresentacao: 'isolada', celulas: ['16-8-16'], metrica: '4/4' });
+    expect((q.revelacao as { exercise: { bars: { cells: string[] }[] } }).exercise.bars[0].cells)
+      .toEqual(['16-8-16', 'rq', '16-8-16', 'rq']);
+    // Dois grupos de três ataques, e nada entre eles.
+    expect(q.sound!.drums!.length).toBe(6);
+  });
+
+  it('repetida: a célula em todos os tempos', () => {
+    const q = perguntar({ apresentacao: 'repetida', celulas: ['16-8-16'], metrica: '4/4' });
+    expect((q.revelacao as { exercise: { bars: { cells: string[] }[] } }).exercise.bars[0].cells)
+      .toEqual(['16-8-16', '16-8-16', '16-8-16', '16-8-16']);
+    expect(q.sound!.drums!.length).toBe(12);
+  });
+
+  it('em 2/4 a isolada soa uma vez só — que era o pedido original dele', () => {
+    const q = perguntar({ apresentacao: 'isolada', celulas: ['16-8-16'], metrica: '2/4' });
+    expect((q.revelacao as { exercise: { bars: { cells: string[] }[] } }).exercise.bars[0].cells)
+      .toEqual(['16-8-16', 'rq']);
   });
 
   /**
