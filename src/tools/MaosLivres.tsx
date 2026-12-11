@@ -179,7 +179,16 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
     }
     const fimDoSom = dur * repeticoes + entre * Math.max(0, repeticoes - 1);
 
-    // O relógio do passo, para o anel e para a contagem grande. 200 ms é o suficiente para o olho.
+    /**
+     * O relógio do passo, para o anel e para a contagem grande. 200 ms basta para o olho.
+     *
+     * ⚠️ **Apagar o anterior é obrigatório, e faltava.** `ciclo` se chama de volta no fim de cada
+     * passo **sem passar pelo `limpar`**, então cada pergunta deixava um `setInterval` vivo: depois
+     * de cinco perguntas havia cinco relógios, cada um com o seu próprio início, escrevendo no
+     * mesmo anel a cada 200 ms. Ele descreveu exatamente o sintoma — *"como se tivesse o círculo
+     * completo e o novo sobrepostos, flickering"* —, e piorava quanto mais tempo rodava.
+     */
+    if (pulso.current !== undefined) window.clearInterval(pulso.current);
     const inicio = performance.now();
     const total = duracaoDoPasso(dur, { pensar, repeticoes, entre, anuncio: anuncioReal });
     setDecorrido(0);
@@ -224,20 +233,37 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
   /** Os quatro comandos, escritos uma vez só para servir à tela e à tela de bloqueio. */
   const calarTudo = useCallback(() => { limpar(); pararTudo(); calar(); calarFala(); }, [limpar]);
   const pausar = useCallback(() => { calarTudo(); setPausado(true); estadoDaSessao('paused'); }, [calarTudo]);
-  const retomar = useCallback(() => { setPausado(false); estadoDaSessao('playing'); ciclo(); }, [ciclo]);
-  const proxima = useCallback(() => { calarTudo(); setPausado(false); estadoDaSessao('playing'); ciclo(); }, [calarTudo, ciclo]);
-  const repetir = useCallback(() => {
+
+  /** Tocar de novo a pergunta que está no ar, do começo, sem trocá-la. Serve ao ↺ e ao despausar. */
+  const repetirDoInicio = useCallback(() => {
     const atual = noAr.current;
     if (!atual) return;
     calarTudo();
-    setPausado(false);
     setFase('toca');
     setVez(1);
-    estadoDaSessao('playing');
     const dur = playContent(atual.som, atual.apresentacao);
     depois(dur * 1000, () => setFase('pensa'));
     depois((dur + pensar) * 1000, () => setFase('gabarito'));
   }, [calarTudo, pensar]);
+  /**
+   * **Despausar continua a pergunta que estava no ar** — não sorteia outra.
+   *
+   * Chamava `ciclo`, que gera uma pergunta nova, e ele relatou: *"quando pauso e despauso, reseta o
+   * intervalo"*. Está certo que é defeito: pausar é interromper, não desistir. O passo recomeça do
+   * princípio (o som já tinha sido cortado), mas **com o mesmo intervalo**.
+   */
+  const retomar = useCallback(() => {
+    setPausado(false);
+    estadoDaSessao('playing');
+    if (noAr.current) repetirDoInicio();
+    else ciclo();
+  }, [ciclo]);
+  const proxima = useCallback(() => { calarTudo(); setPausado(false); estadoDaSessao('playing'); ciclo(); }, [calarTudo, ciclo]);
+  const repetir = useCallback(() => {
+    setPausado(false);
+    estadoDaSessao('playing');
+    repetirDoInicio();
+  }, [repetirDoInicio]);
 
   const comecar = () => {
     if (fontes.length === 0) return;
