@@ -122,6 +122,44 @@ describe('como se responde', () => {
    * ⚠️ **A paleta não pode ser só o que saiu.** Com as células da resposta e mais nada, bastaria
    * permutá-las — a pergunta entregaria metade de si.
    */
+  /**
+   * ⚠️ **Os três defeitos que uma revisão achou, e que os testes de antes deixavam passar.** Os
+   * dois primeiros tornavam a pergunta **impossível de responder** ou a paleta ilegível; o terceiro
+   * era um comentário prometendo o que o código não fazia.
+   */
+  it('montar cobre TODOS os compassos, não só o primeiro', () => {
+    for (const compassos of ['1', '2', '4']) {
+      const q = perguntar({ resposta: 'montar', compassos });
+      const sf = q.surface as { comprimento: number };
+      const ex = (q.revelacao as { exercise: { bars: { cells: string[] }[] } }).exercise;
+      const tempos = ex.bars.reduce((n, b) => n + b.cells.length, 0);
+      expect(sf.comprimento, `${compassos} compasso(s)`).toBe(tempos);
+      expect((q.expected as { id: string }).id.split(' ').length).toBe(tempos);
+    }
+  });
+
+  it('nenhuma opção da paleta sai sem desenho — nem com figuras de mais de um tempo', () => {
+    for (let i = 0; i < 40; i++) {
+      const sf = perguntar({ resposta: 'montar', figuras: ['h', 'q', '8', '16'] })
+        .surface as { options: { id: string; exercicio?: { bars: { events: unknown[] }[] } }[] };
+      for (const o of sf.options) {
+        expect(o.exercicio?.bars[0]?.events.length, `opção vazia: ${o.id}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('os distratores são MESMO as mesmas células em outra ordem', () => {
+    const ordenar = (x: string) => x.split('-').sort().join('-');
+    for (let i = 0; i < 40; i++) {
+      const q = perguntar({ resposta: 'alternativas' });
+      const certa = (q.expected as { id: string }).id;
+      for (const o of (q.surface as { options: { id: string }[] }).options) {
+        if (o.id === certa) continue;
+        expect(ordenar(o.id), `distrator com outras células: ${o.id}`).toBe(ordenar(certa));
+      }
+    }
+  });
+
   it('a paleta tem mais células que as da resposta', () => {
     let maior = 0;
     for (let i = 0; i < 30; i++) {
