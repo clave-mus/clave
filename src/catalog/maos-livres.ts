@@ -39,7 +39,7 @@ export interface Fonte {
  * ferramenta é usada.
  *
  * Varri os onze itens de ouvido gerando os gabaritos de todos os atalhos nos dois idiomas e
- * conferindo um por um contra o vocabulário da fala. Dez passam. O que falta é um só:
+ * conferindo um por um contra o vocabulário da fala. **Onze passam** — todos os que soam.
  *
  * **`ouvido-campo` entrou em 09/12**, quando o Paulo aprovou a forma de dizer uma cifra romana em
  * voz alta: *"o terceiro grau, menor com sétima"*. Quem declara isso é o próprio item, pelo campo

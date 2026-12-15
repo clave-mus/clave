@@ -6,6 +6,10 @@ família ser publicada.
 Escrito em 03/11/2026, a partir do documento de visão (`Clave.md`), do rascunho "com instrumento"
 e da sessão de descoberta da mesma data. As decisões estão em [decisoes.md](decisoes.md), 36 a 51.
 
+> **Isto é o catálogo PLANEJADO.** Para o que está construído hoje — 36 itens, o que cada um
+> pergunta, com que atalhos e em que estado —, ver **[catalogo-hoje.md](catalogo-hoje.md)**, que é
+> medido no código e tem teste contra envelhecer.
+
 ---
 
 ## O critério

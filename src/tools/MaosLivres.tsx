@@ -17,7 +17,7 @@
 //
 // O relógio grande veio da terceira proposta, que ele não escolheu — era a melhor peça dela, e ele
 // concordou em trazê-la para dentro desta.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { exerciseById } from '../catalog/catalog';
 import { SettingsPanel } from '../catalog/Player';
 import { globalPresentation, useGlobalParams } from '../catalog/params';
@@ -111,7 +111,12 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
 
   useEffect(() => () => { limpar(); pararTudo(); calar(); calarFala(); fecharSessaoDeMidia(); }, [limpar]);
 
-  const ctx: Ctx = { naming, conv: locale, t, params };
+  /**
+   * ⚠️ **Em `useMemo` de propósito.** Montado solto, `ctx` é um objeto novo a cada render, e aí todo
+   * `useCallback` que depende dele se recria também — inclusive o `ciclo`. Foi assim que o anel
+   * acumulou relógios: função instável é função que escapa da limpeza.
+   */
+  const ctx: Ctx = useMemo(() => ({ naming, conv: locale, t, params }), [naming, locale, t, params]);
   const itemDe = (id: string): SeriesItem | null => {
     const i = exerciseById[id];
     return i && isSeries(i) ? i : null;
@@ -257,7 +262,11 @@ export default function MaosLivres({ onRunning, settings }: { onRunning?: (r: bo
     estadoDaSessao('playing');
     if (noAr.current) repetirDoInicio();
     else ciclo();
-  }, [ciclo]);
+    /**
+     * ⚠️ `repetirDoInicio` **precisa estar aqui**: ele fecha sobre `pensar`, e sem a dependência o
+     * despausar usaria o tempo de pensar de quando a função foi criada, não o atual.
+     */
+  }, [ciclo, repetirDoInicio]);
   const proxima = useCallback(() => { calarTudo(); setPausado(false); estadoDaSessao('playing'); ciclo(); }, [calarTudo, ciclo]);
   const repetir = useCallback(() => {
     setPausado(false);
