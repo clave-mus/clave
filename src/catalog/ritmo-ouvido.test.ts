@@ -119,10 +119,6 @@ describe('como se responde', () => {
   });
 
   /**
-   * ⚠️ **A paleta não pode ser só o que saiu.** Com as células da resposta e mais nada, bastaria
-   * permutá-las — a pergunta entregaria metade de si.
-   */
-  /**
    * ⚠️ **Os três defeitos que uma revisão achou, e que os testes de antes deixavam passar.** Os
    * dois primeiros tornavam a pergunta **impossível de responder** ou a paleta ilegível; o terceiro
    * era um comentário prometendo o que o código não fazia.
@@ -160,6 +156,10 @@ describe('como se responde', () => {
     }
   });
 
+  /**
+   * ⚠️ **A paleta não pode ser só o que saiu.** Com as células da resposta e mais nada, bastaria
+   * permutá-las — a pergunta entregaria metade de si.
+   */
   it('a paleta tem mais células que as da resposta', () => {
     let maior = 0;
     for (let i = 0; i < 30; i++) {

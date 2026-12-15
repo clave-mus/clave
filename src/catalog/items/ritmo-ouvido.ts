@@ -44,16 +44,23 @@ import {
  *   compasso com as células em outra ordem — mesmas figuras, mesmos ataques, mesmas pausas, e a
  *   única diferença é *onde* cada coisa cai. Que é a pergunta.
  *
- * ## O que ainda não entrou
+ * ## A pergunta de um tempo, e como ela foi resolvida
  *
- * ⚠️ **A pergunta de UM TEMPO** — a primeira coisa que ele pediu (*"isolar células rítmicas de um
- * tempo"*). Não entrou aqui porque o motor novo pensa em **compassos**, e uma célula solta não
- * preenche métrica nenhuma: ou se inventa um compasso de 1/4 (que mexe no que a ferramenta Ritmo
- * oferece), ou se desenha a célula mais uma pausa que não foi perguntada. É decisão de desenho, e
- * merece ser tomada de propósito, não no fim de uma reforma.
+ * Ele pediu primeiro *"isolar células rítmicas de um tempo"*, e isso esbarrou num fato do motor: ele
+ * pensa em **compassos**, e uma célula solta não preenche métrica nenhuma. Comparei três saídas com
+ * ele em 11/12 — inventar um compasso de 1/4, desenhar a célula mais uma pausa não perguntada, ou
+ * pôr a célula **dentro** de um compasso de verdade. Ele escolheu a terceira e a melhorou: a célula
+ * nos tempos ímpares, entre pausas.
  *
- * ⚠️ **O modo "montar"** — responder construindo o ritmo, célula por célula — é superfície nova e
- * vem depois. Por ora os modos são "imaginar e conferir" (o padrão, decisão dele) e "alternativas".
+ * O argumento dele é de ouvido e venceu o meu: *"às vezes uma célula repetida soa de outra forma,
+ * pode confundir"*. Está certo — quatro `16-8-16` seguidos viram uma corrente contínua de
+ * semicolcheias, e o ouvido reconhece a corrente, não a peça. Ver `compassoDeUmaCelula`.
+ *
+ * ## Os três modos de resposta
+ *
+ * **Imaginar e conferir** é o padrão, por decisão dele: *"alternativas logo de cara fazem o usuário
+ * chutar ou fazer mera comparação"*. **Montar** é o que mede transcrição — uma escolha por tempo,
+ * sem silhueta para reconhecer. **Alternativas** continua, para quem está começando.
  */
 
 const FIGURAS: Figure[] = ['h', 'q', '8', '16'];
@@ -105,17 +112,11 @@ export function settingsDoRitmo(s: Record<string, SettingValue>): RhythmSettings
 }
 
 /**
- * **Um compasso com UMA célula**, montado à mão em vez de sorteado — porque o que se pede aqui não
- * é um ritmo qualquer, é *esta célula* em posições escolhidas.
+ * **Monta um compasso a partir de uma SEQUÊNCIA de células**, em vez de sortear.
  *
- * `isolada` põe a célula nos tempos ímpares, separada por pausas de semínima; `repetida` a põe em
- * todos. A diferença é decisão dele em 11/12, e o argumento é de ouvido: *"às vezes uma célula
- * repetida ela soa de outra forma, pode confundir"*. Está certo — quatro `16-8-16` seguidos viram
- * uma corrente contínua de semicolcheias, e o que o ouvido reconhece é a corrente, não a peça. A
- * fronteira da célula some, que é justamente a informação a treinar.
- *
- * ⚠️ Em 2/4 só cabe uma repetição, e em 3/4 a segunda cai no tempo 3 — fraco. **Não é defeito**:
- * ouvir a mesma célula em tempo forte e em tempo fraco é treino, e 2/4 vira o caso "soa uma vez só".
+ * É a peça que faltava quando quatro lugares construíam eventos à mão e divergiam entre si: a célula
+ * isolada, a repetida, o desenho de uma opção da paleta e o distrator por permutação. Todos pedem a
+ * mesma coisa — "um compasso com estas células, nesta ordem".
  */
 function montarCompasso(ids: readonly string[]): Bar | null {
   if (!ids.every(id => cellById[id])) return null;

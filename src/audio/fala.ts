@@ -711,11 +711,11 @@ export function temFalaPropria(locale: Locale): Promise<boolean> {
   const guardado = manifestos.get(locale);
   if (guardado) return guardado;
   /**
-   * ⚠️ **`r.ok` não basta, e isto foi medido**: com a interface em inglês — que ainda não tem voz —
-   * o aviso "este aparelho não tem voz" desapareceu, porque o servidor devolve o `index.html` com
-   * status 200 para qualquer caminho que não existe (é o recuo de aplicação de página única). O
-   * manifesto "existia" sendo HTML. Conferir que é JSON com o campo dentro é o que torna a pergunta
-   * verdadeira.
+   * ⚠️ **`r.ok` não basta, e isto foi medido**: em 08/12, quando o inglês ainda não tinha voz, o
+   * aviso "este aparelho não tem voz" desapareceu na interface inglesa — porque o servidor devolve o
+   * `index.html` com status 200 para qualquer caminho que não existe (é o recuo de aplicação de
+   * página única), e o manifesto "existia" sendo HTML. Os dois idiomas têm voz desde 09/12, mas a
+   * armadilha continua valendo para o próximo que não tiver.
    */
   const p = fetch(`${import.meta.env.BASE_URL ?? '/'}fala/${locale}/manifesto.json`)
     .then(r => (r.ok ? r.json() : null))
