@@ -18,16 +18,27 @@
  * ⚠️ **Isto não é música de IA** — é o nome de um intervalo lido em voz alta. A proibição da visão é
  * de música gerada; ele decidiu explicitamente que voz gerada não é o mesmo caso.
  *
- * ## Por que por TOKEN, e não por frase
+ * ## Frase inteira onde o conjunto é fechado; composição no resto
  *
- * A primeira ideia era um arquivo por gabarito. Medi antes de construir, gerando os gabaritos de
- * todos os itens de ouvido com todos os atalhos: **18 013 gabaritos distintos**, dos quais 15 810 só
- * do `melodia-de-ouvido` (coisas como `6-2-♭3 · Dó-Fá-Fá♯`). Arquivo por frase é impossível.
+ * A primeira ideia era um arquivo por gabarito. Medi antes de construir: **18 013 gabaritos
+ * distintos**, dos quais 15 810 só do `melodia-de-ouvido` (`6-2-♭3 · Dó-Fá-Fá♯`). Arquivo por frase
+ * para tudo é impossível, e o vocabulário passou a ser **composto**.
  *
- * Mas o vocabulário é **composto**, e é aí que a conta vira pequena: intervalo é ordinal +
- * qualidade, oitava é um dígito, grau alterado é número + acidente. Montando o gabarito de pedaços,
- * são **124 arquivos** de ~6 KB — 780 KB em português e 632 KB em inglês para dizer dezoito mil
- * respostas.
+ * Só que compor tem um preço que só apareceu no ouvido dele, em 11/12: cada termo é sintetizado
+ * **sozinho, como uma frase completa**, e ganha entonação de fim de frase — alonga, cai, engole a
+ * terminação. Emendadas, as palavras soam como itens de uma lista. Ele descreveu como *"alguém de
+ * outro idioma falando"*.
+ *
+ * Então o desenho é misto, e a linha divisória é **se o conjunto é fechado**:
+ *
+ * | | como soa | por quê |
+ * |---|---|---|
+ * | intervalos, acordes, escalas, notas com oitava | frase gravada de uma vez | conjunto fechado |
+ * | graus, melodias, campo, nota comum | montado de palavras | combinatório |
+ *
+ * São **240 arquivos** por idioma — 1,56 MB em português e 1,27 MB em inglês. E a composição
+ * continua existindo como **recuo**: uma nota fora da faixa gravada se monta por palavras em vez de
+ * ficar muda.
  *
  * ⚠️ **A nota, porém, é um termo só** — e essa foi a única peça que o ouvido dele mudou no desenho.
  * Ver `NOTAS` logo abaixo: em inglês a letra só é lida como letra quando está sozinha na frase, e o
@@ -43,6 +54,7 @@
  * verdadeiro: toca o som de novo. Nunca inventa pronúncia.
  */
 import { translate, type Locale, type MessageKey } from '../i18n';
+import { semitoneName } from '../theory/names';
 import { ALL_SCALE_IDS, CHORDS } from '../theory/core';
 import { audio, now } from './engine';
 
@@ -268,11 +280,108 @@ const COLA: Record<string, Termo> = {
   'artigo-o': { pt: 'o', en: 'the' },
 };
 
-/** O vocabulário inteiro: um arquivo de áudio por chave, por idioma. */
-export const VOCABULARIO: Record<string, Termo> = {
+/** Os termos de uma palavra só, dos quais as frases inteiras são montadas. */
+const BASE: Record<string, Termo> = {
   ...NOTAS, ...ACIDENTES, ...ORDINAIS, ...ORDINAIS_M, ...QUALIDADES, ...NUMEROS,
   ...ESCALAS, ...ACORDES, ...MODOS, ...COLA,
 };
+
+/* ------------------------------------------------------------------ *
+ * As frases inteiras
+ * ------------------------------------------------------------------ */
+
+/**
+ * **Um gabarito de conjunto fechado é gravado inteiro**, e não montado de palavras.
+ *
+ * O Paulo ouviu no celular em 11/12 e descreveu com precisão: *"terça menor soa como tesa meno...
+ * como se fosse alguém de outro idioma falando"*. A causa é o jeito como os clipes nascem — cada
+ * termo é sintetizado **sozinho, como uma frase completa**, e o sintetizador aplica entonação de fim
+ * de frase em cada palavra: alonga, cai, e engole a terminação. Emendadas, soam como itens de lista.
+ *
+ * O próprio dado dele apontava para isso: *"oitava soa OK"* — porque é uma palavra só, que **é** uma
+ * frase inteira. E a medição confirmou: "terça menor" gravada de uma vez leva 0,86 s contra 1,17 s
+ * emendada. A diferença não é só a emenda de 60 ms; é o alongamento que cada palavra ganha.
+ *
+ * ⚠️ **Não dá para fazer isso com tudo**, e o limite é aritmético: o app produz **18 013 gabaritos
+ * distintos**, a maioria combinatória (`6-2-♭3 · Dó-Fá-Fá♯` sozinho são 15 810). Frase inteira exige
+ * um arquivo por frase, então ela vale onde o conjunto é **fechado** — e o decompositor continua
+ * montando por palavras onde não é. Acordes e escalas já eram frases desde o começo, pela mesma
+ * razão.
+ */
+interface Frase {
+  termo: string;
+  /** Como aparece ESCRITO, por idioma — é o que o decompositor procura. */
+  escrito: Record<Locale, string>;
+  /** De que termos da base ela é feita, por idioma — é de onde sai o texto falado. */
+  partes: Record<Locale, string[]>;
+}
+
+/**
+ * **Os intervalos**, do `semitoneName` — a mesma função que escreve o gabarito, para não haver
+ * segunda lista que divirja.
+ *
+ * Só os compostos entram: `uníssono`, `trítono` e `oitava` já são uma palavra só, e gravá-los de
+ * novo seria um arquivo duplicado dizendo o mesmo. Em português o ordinal vem antes da qualidade
+ * ("terça maior") e em inglês o contrário ("minor third") — por isso a ordem das partes é por
+ * idioma, e não uma só.
+ */
+const PAR_DO_INTERVALO: Record<number, [ordinal: string, qualidade: string]> = {
+  1: ['ord-2', 'qual-menor'], 2: ['ord-2', 'qual-maior'],
+  3: ['ord-3', 'qual-menor'], 4: ['ord-3', 'qual-maior'],
+  5: ['ord-4', 'qual-justa'], 7: ['ord-5', 'qual-justa'],
+  8: ['ord-6', 'qual-menor'], 9: ['ord-6', 'qual-maior'],
+  10: ['ord-7', 'qual-menor'], 11: ['ord-7', 'qual-maior'],
+};
+
+/**
+ * **As notas com oitava.** Ele aprovou a frase inteira também aqui, e a medição diz que o conjunto
+ * é fechado na prática: o `ouvido-tecla` produz **58 gabaritos** distintos, dentro de sete letras,
+ * três acidentes e as oitavas 1 a 5.
+ *
+ * Gero as 105 combinações dessa faixa, e não as 58 medidas: as outras 47 custam 300 KB e cobrem
+ * configurações que eu não amostrei (outro instrumento, outra região). Fora da faixa, o
+ * decompositor monta por palavras como antes — o recuo é o que impede uma nota de ficar muda.
+ */
+const OITAVAS_COM_FRASE = [1, 2, 3, 4, 5];
+
+const FRASES: Frase[] = (() => {
+  const out: Frase[] = [];
+  for (const [semis, [ord, qual]] of Object.entries(PAR_DO_INTERVALO)) {
+    out.push({
+      termo: `frase-iv-${semis}`,
+      escrito: { pt: semitoneName(Number(semis), 'pt'), en: semitoneName(Number(semis), 'en') },
+      partes: { pt: [ord, qual], en: [qual, ord] },
+    });
+  }
+  for (const [slug, escritoPt, escritoEn] of [
+    ['do', 'Dó', 'C'], ['re', 'Ré', 'D'], ['mi', 'Mi', 'E'], ['fa', 'Fá', 'F'],
+    ['sol', 'Sol', 'G'], ['la', 'Lá', 'A'], ['si', 'Si', 'B'],
+  ] as [string, string, string][]) {
+    for (const [sufixo, simbolo] of [['', ''], ['-s', '♯'], ['-b', '♭']] as [string, string][]) {
+      for (const oct of OITAVAS_COM_FRASE) {
+        out.push({
+          termo: `frase-nota-${slug}${sufixo}-${oct}`,
+          escrito: { pt: `${escritoPt}${simbolo}${oct}`, en: `${escritoEn}${simbolo}${oct}` },
+          partes: { pt: [`nota-${slug}${sufixo}`, `num-${oct}`], en: [`nota-${slug}${sufixo}`, `num-${oct}`] },
+        });
+      }
+    }
+  }
+  return out;
+})();
+
+/**
+ * **O texto falado de uma frase é a junção dos termos que ela substitui** — as mesmas palavras, ditas
+ * de uma vez. Não há string escrita à mão aqui, e é de propósito: escrever "terça maior" à mão
+ * abriria a porta para ela divergir de `ord-3` + `qual-maior` na primeira correção.
+ */
+const vocabDasFrases = (): Record<string, Termo> => Object.fromEntries(FRASES.map(f => [f.termo, {
+  pt: f.partes.pt.map(t => BASE[t].pt).join(' '),
+  en: f.partes.en.map(t => BASE[t].en).join(' '),
+}]));
+
+/** O vocabulário inteiro: um arquivo de áudio por chave, por idioma. */
+export const VOCABULARIO: Record<string, Termo> = { ...BASE, ...vocabDasFrases() };
 
 export const TERMOS = Object.keys(VOCABULARIO);
 
@@ -353,6 +462,14 @@ const ESCRITO: [string, string][] = (() => {
 })();
 
 /**
+ * O que está escrito quando existe uma frase gravada para aquilo — da mais longa para a mais curta,
+ * senão `Dó3` casaria antes de `Dó♯3` e a nota sairia errada.
+ */
+const ESCRITAS_INTEIRAS: [string, string][] = FRASES
+  .flatMap(f => (['pt', 'en'] as Locale[]).map(l => [f.escrito[l], f.termo] as [string, string]))
+  .sort((a, b) => b[0].length - a[0].length);
+
+/**
  * **As letras escritas**, nas duas convenções e da mais longa para a mais curta ("Sol" antes de
  * "Si"). O acidente é lido depois, pelo decompositor, e os dois juntos escolhem um termo composto.
  */
@@ -396,6 +513,16 @@ export function termosDoGabarito(texto: string): string[] | null {
 
     const sep = SEPARADOR.exec(resto);
     if (sep) { resto = resto.slice(sep[0].length); continue; }
+
+    /**
+     * **A frase inteira primeiro.** Onde existe um clipe gravado de uma vez, ele ganha de montar por
+     * palavras — é a correção do *"tesa meno"* que ele ouviu.
+     *
+     * E repare que isto casa **no meio** do gabarito, não só no todo: o `ouvido-tecla` revela tanto
+     * `Dó3` quanto `Dó3 · 1`, e no segundo a nota é frase e o grau é termo solto.
+     */
+    const inteira = ESCRITAS_INTEIRAS.find(([escrito]) => resto.startsWith(escrito));
+    if (inteira) { saida.push(inteira[1]); resto = resto.slice(inteira[0].length); continue; }
 
     // 1. uma nota — ANTES das frases, porque `Dó` começa igual a nada mas `B♭7M` começaria a casar
     //    como acorde sem a fundamental. A nota traz consigo acidentes, sufixo de acorde e oitava.
