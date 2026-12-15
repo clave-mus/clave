@@ -11,28 +11,34 @@
  * Precisa do `piper` (sintetizador neural, roda local, sem rede nem serviço) e de um modelo de voz:
  *
  * ```
- * python3 -m venv /tmp/voz && /tmp/voz/bin/pip install piper-tts
- * curl -sL -o /tmp/voz/cadu.onnx      https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx
- * curl -sL -o /tmp/voz/cadu.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json
- * PIPER=/tmp/voz/bin/piper MODELO=/tmp/voz/cadu.onnx IDIOMA=pt node scripts/gerar-fala.mjs
+ * D=~/.cache/clave-voz && mkdir -p $D && cd $D
+ * python3 -m venv voz && ./voz/bin/pip install piper-tts
+ * B=https://huggingface.co/rhasspy/piper-voices/resolve/main
+ * curl -sL -o cadu.onnx      $B/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx
+ * curl -sL -o cadu.onnx.json $B/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json
+ * curl -sL -o lessac.onnx      $B/en/en_US/lessac/high/en_US-lessac-high.onnx
+ * curl -sL -o lessac.onnx.json $B/en/en_US/lessac/high/en_US-lessac-high.onnx.json
+ * cd - && PIPER=$D/voz/bin/piper MODELO=$D/cadu.onnx   IDIOMA=pt npx vite-node scripts/gerar-fala.mjs
+ *          PIPER=$D/voz/bin/piper MODELO=$D/lessac.onnx IDIOMA=en npx vite-node scripts/gerar-fala.mjs
  * ```
  *
- * ## A voz é a cadu, e foi escolhida ouvindo
+ * ⚠️ **Não instale em `/tmp`.** Uma geração de 240 termos leva uns três minutos por idioma, e o
+ * `/tmp` desta máquina é limpo por baixo: o piper sumiu no meio de duas execuções, com metade dos
+ * arquivos escritos. `~/.cache` sobrevive.
  *
- * O Paulo escolheu entre as quatro vozes pt-BR que existem (cadu, faber, jeff, edresson) num teste
- * cego — as quatro dizendo os mesmos oito gabaritos, com os nomes escondidos e o volume nivelado,
- * para a comparação não ser ganha por quem estava mais alto. Trocar de voz é refazer este passo:
- * gerar e ouvir, não ler a ficha técnica.
+ * E rode com `vite-node`, não com `node`: o vocabulário mora num módulo que importa `../i18n`, que é
+ * um diretório — o ESM do node não resolve isso, e o vite resolve como o app resolve.
  *
- * ⚠️ **O inglês ainda não tem voz escolhida.** O vocabulário já traz o texto en, e o script aceita
- * qualquer modelo — mas qual voz inglesa fala no ouvido de quem usa o app é decisão dele, tomada do
- * mesmo jeito. Até lá, `public/fala/en/` fica vazio e o ciclo em inglês repete o som, que é o recuo
- * honesto que o módulo já implementa.
+ * ## As vozes foram escolhidas ouvindo
+ *
+ * **cadu** em português e **lessac** em inglês, as duas por teste cego: quatro candidatas dizendo os
+ * mesmos gabaritos, com os nomes escondidos e o volume nivelado, para a comparação não ser ganha por
+ * quem estava mais alto. Trocar de voz é refazer este passo — gerar e ouvir, não ler ficha técnica.
  *
  * ## Por que normalizar e cortar o silêncio
  *
- * Os termos são tocados **emendados** — "lá", "bemol", "dois" viram uma frase. Dois cuidados fazem a
- * emenda não soar como colagem:
+ * Parte dos termos ainda é tocada **emendada** — graus e melodias são combinatórios e não cabem em
+ * frases gravadas (ver `fala.ts`). Dois cuidados fazem a emenda não soar como colagem:
  *
  * - **cortar o silêncio das pontas**, senão cada termo traz 150 ms de nada e a frase fica arrastada;
  * - **nivelar o volume** (-18 LUFS), senão uma palavra salta no meio da outra.
@@ -77,8 +83,8 @@ for (const [id, texto] of termos) {
    * assíncrono **ignora a opção `input`** — ela só existe na forma `Sync`. Na primeira tentativa o
    * piper ficou esperando uma entrada que nunca chegava, e o script travou sem escrever nada.
    *
-   * Um termo por chamada paga o carregamento do modelo a cada vez. São ~100 termos e isto roda à
-   * mão, uma vez por voz: não vale otimizar.
+   * Um termo por chamada paga o carregamento do modelo a cada vez. São 240 termos e isto roda à
+   * mão, uma vez por voz — uns três minutos: não vale otimizar.
    */
   /**
    * **Duas tentativas, e isso é observado, não defensivo.** Gerando o inglês, o piper morreu uma vez

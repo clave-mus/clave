@@ -92,21 +92,53 @@ describe('o vocabulário', () => {
     expect(orfas, `pronúncia sem acorde: ${orfas.join(', ')}`).toEqual([]);
   });
 
-  it('cabe no orçamento: menos de 200 arquivos por idioma', () => {
-    // Não é limite técnico, é o que mantém a promessa de "menos de 1 MB por idioma" (~7 KB cada).
-    expect(TERMOS.length).toBeLessThan(200);
+  /**
+   * **O orçamento mudou de razão, não só de número.**
+   *
+   * O limite era 200, justificado por "menos de 1 MB por idioma". Essa justificativa caiu em 11/12,
+   * quando ele ouviu no celular e pediu **frase inteira** onde o conjunto é fechado: as frases
+   * custam arquivos e compram prosódia, e o teto virou o do conjunto fechado, não o do peso.
+   *
+   * 300 é onde o conjunto fechado acaba: doze intervalos compostos e as notas com oitava das
+   * oitavas 1 a 5. Passar disso significa que alguém começou a gravar **combinatória** como frase —
+   * e aí não é um arquivo a mais, são milhares. É o que este número guarda.
+   */
+  it('cabe no conjunto fechado: menos de 300 arquivos por idioma', () => {
+    expect(TERMOS.length).toBeLessThan(300);
+  });
+
+  /**
+   * ⚠️ **A frase ganha, mas a composição tem de continuar existindo.** Uma nota fora da faixa
+   * gravada (oitava 6, dobrado sustenido) não pode ficar muda — ela se monta por palavras, como
+   * antes. Sem esse recuo, acrescentar uma região ao app criaria silêncio.
+   */
+  it('a frase inteira ganha, e a composição é o recuo', () => {
+    expect(termosDoGabarito('3ª maior')).toEqual(['frase-iv-4']);
+    expect(termosDoGabarito('Lá♯2')).toEqual(['frase-nota-la-s-2']);
+    // fora da faixa gravada: monta
+    expect(termosDoGabarito('Lá♯8')).toEqual(['nota-la-s', 'num-8']);
+    expect(termosDoGabarito('Dó♯♯3')).toEqual(['nota-do-ss', 'num-3']);
+    // e a frase casa NO MEIO do gabarito, não só no todo
+    expect(termosDoGabarito('Dó3  ·  1')).toEqual(['frase-nota-do-3', 'num-1']);
+  });
+
+  /** As palavras da frase são as mesmas da composição — gravadas de uma vez, não reescritas. */
+  it('o texto da frase é a junção exata dos termos que ela substitui', () => {
+    expect(VOCABULARIO['frase-iv-4'].pt).toBe(`${VOCABULARIO['ord-3'].pt} ${VOCABULARIO['qual-maior'].pt}`);
+    expect(VOCABULARIO['frase-iv-4'].en).toBe(`${VOCABULARIO['qual-maior'].en} ${VOCABULARIO['ord-3'].en}`);
+    expect(VOCABULARIO['frase-nota-la-s-2'].pt).toBe(`${VOCABULARIO['nota-la-s'].pt} ${VOCABULARIO['num-2'].pt}`);
   });
 });
 
 describe('decompor um gabarito', () => {
   it.each([
-    ['3ª maior', ['ord-3', 'qual-maior']],
-    ['5ª justa', ['ord-5', 'qual-justa']],
+    ['3ª maior', ['frase-iv-4']],
+    ['5ª justa', ['frase-iv-7']],
     ['oitava justa', ['oitava', 'qual-justa']],
     ['uníssono justo', ['unissono', 'qual-justo']],
     ['Menor harmônica', ['escala-menor-harmonica']],
     ['Meio-diminuto', ['acorde-m7b5']],
-    ['Lá♯2', ['nota-la-s', 'num-2']],
+    ['Lá♯2', ['frase-nota-la-s-2']],
     ['Mi♭', ['nota-mi-b']],
     ['4 3 2', ['num-4', 'num-3', 'num-2']],
   ])('%s', (texto, esperado) => {
