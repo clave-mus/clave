@@ -54,6 +54,15 @@ depois do anterior é nó cuja posição é chute.
 **Pronto quando:** existe a lista ordenada completa do Caminho de ouvido, cada nó apontando para um
 `itemId` + `presetId` que existem no catálogo, e cada passo com a sua frase nos dois idiomas.
 
+> ### ✅ Feita em 15/12/2026, com o Paulo
+>
+> Seis rodadas de grill fecharam a estrutura, e quatro decisões dela saíram de **medição**, não de
+> intuição — as sondas estão descritas na decisão 111. A ordem foi aprovada por ele em 15/12.
+>
+> **Três linhas no eixo** (função na tonalidade · o acorde como objeto · a escala como cor), **três
+> seções fora dele** (intervalo · audiar · sem veredito) e **um Caminho próprio** para o ritmo. Dois
+> nós tirados, cada um com o motivo medido, em `FORA_DO_CAMINHO`.
+
 ---
 
 ## CA-1 👤 · Os atalhos que faltam, e a migração do `backing`
