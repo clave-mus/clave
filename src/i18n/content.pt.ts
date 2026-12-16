@@ -154,11 +154,10 @@ const ptContent = {
           tudo: 'As treze qualidades juntas — nó terminal, não se entra por ele.',
         },
         'baixo-de-ouvido': {
-          'do-acorde': 'O acorde soa com uma nota dele no baixo, com som de baixo: diga que grau é. É reconhecer inversão de ouvido.',
-          'do-acorde-tetrades': 'Com sétima: entra mais uma nota do acorde que pode estar embaixo.',
-          'da-escala': 'Agora o baixo é uma nota da escala que não está no acorde — é a cifra com barra, tipo C/D.',
-          'de-fora': 'E agora de fora da escala: pedal cromático, baixo de passagem.',
-          'todas': 'Qualquer uma das doze — nó terminal, não se entra por ele.',
+          triades: 'Um acorde soa com uma nota dele no baixo, com som de baixo: diga que grau do acorde ela é. É reconhecer inversão de ouvido.',
+          tetrades: 'Com sétima: entra mais um grau que pode estar embaixo.',
+          'de-fora': 'Agora o baixo é uma nota que não está no acorde.',
+          todas: 'Dentro e fora misturadas — nó terminal, não se entra por ele.',
         },
         'tonica-de-ouvido': {
           triades: 'Deixa de reconhecer e passa a produzir: o acorde soa, você canta a fundamental. Quem julga é você.',
