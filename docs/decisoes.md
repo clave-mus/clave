@@ -1876,9 +1876,17 @@ Quatro coisas aprovadas pelo Paulo, feitas juntas.
 ouvido são *Maior e menor · Só tríades · Só tétrades · Com suspensos · Todas as qualidades*.
 
 **Não são níveis**, e isso é o ponto: nomear "1, 2, 3" afirmaria uma progressão linear que nem sempre
-existe, e a decisão 9 proíbe. Os nomes descrevem **o que muda**, não quem é mais avançado — e há teste
-recusando nome que contenha número, "nível", "básico", "avançado", "fácil" ou "difícil", nos dois
-idiomas.
+existe, e a decisão 9 proíbe. Os nomes descrevem **o que muda**, não quem é mais avançado.
+
+> ⚠️ **Esta decisão afirmou por cinco semanas um teste que não existia.** Ela dizia haver guarda
+> recusando nome com número, "nível", "básico", "avançado", "fácil" ou "difícil", nos dois idiomas —
+> e não havia nada no código. O guarda entrou em **16/12/2026**, em
+> `src/catalog/vocabulario.test.ts`, cobrindo os 125 nomes de atalho e os rótulos do Caminho.
+>
+> **E ele entrou com um recorte diferente do que esta decisão enunciava**, porque a regra do número
+> não sobrevive à medição: aplicada a nome de atalho, ela acusa `"12-bar blues"`, onde 12 é a
+> quantidade de compassos. O guarda recusa **vocabulário de nível** em nome de atalho, e **número na
+> frente** só em nome de linha e de seção, onde ele afirma posição numa escada.
 
 **As doze tônicas sempre visíveis.** Antes elas só apareciam depois de sair de "Livre", e à primeira
 vista o controle parecia ter três opções — foi o que o Paulo viu. Agora são treze botões numa linha, e

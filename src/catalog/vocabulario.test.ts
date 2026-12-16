@@ -1,14 +1,26 @@
-// **O vocabulário do Caminho** — a regra da decisão 100 virada em teste, que era o que faltava.
+// **O app não classifica quem lê** — a regra da decisão 100 virada em teste.
 //
-// A decisão 100 afirma existir um teste recusando nome de atalho com número, "nível", "básico",
-// "avançado", "fácil" ou "difícil". **Ele não existia** — só o documento impedia. A `CA-4` passou a
-// exigi-lo, e é este arquivo.
+// A decisão 100 afirma, desde 09/11, existir um teste recusando nome de atalho com número, "nível",
+// "básico", "avançado", "fácil" ou "difícil". **Ele não existia** — só o documento impedia. Entrou em
+// 16/12 pela `CA-4`, primeiro para os rótulos do Caminho, e aqui também para **os 125 nomes de
+// atalho do catálogo**, nos dois idiomas.
 //
-// O recorte é **nome e rótulo, não prosa**: a frase de um passo pode e deve dizer "três notas" ou
-// "12 compassos de blues", porque ali o número é conteúdo. O que não pode é um nome de linha, de
-// seção ou um botão do trilho classificar quem está lendo.
+// ## Por que a regra do número vale para seção e NÃO vale para nome de atalho
+//
+// Medido ao escrever este teste: aplicada aos nomes de atalho, a regra "começa por número" acusa **um
+// caso, e é falso positivo** — `backing/blues` em inglês é `"12-bar blues"`, onde 12 é a quantidade de
+// compassos. Conteúdo, não degrau.
+//
+// Então o recorte é por **o que o número afirma**, não pela presença dele:
+//
+//   - em **nome de linha e de seção**, um número na frente afirma posição numa escada, e é recusado;
+//   - em **nome de atalho**, o número costuma ser o conteúdo ("três notas", "12 compassos"), e só o
+//     vocabulário de nível é recusado.
+//
+// A frase de um passo é prosa e fica fora das duas regras, pelo mesmo motivo, com mais folga ainda.
 import { describe, expect, it } from 'vitest';
 import { CAMINHOS } from './caminho';
+import { ITEMS } from './index';
 import ptUI from '../i18n/pt';
 import enUI from '../i18n/en';
 import ptContent from '../i18n/content.pt';
@@ -43,6 +55,31 @@ function nomes(locale: (typeof LOCALES)[number]): [string, string][] {
 
 const rotulosDoTrilho = (locale: (typeof LOCALES)[number]) =>
   Object.entries(UI[locale].caminho as unknown as Record<string, string>);
+
+/** O texto de um nome de atalho, no idioma — a chave é montada e pode não existir. */
+function nomeDoAtalho(chave: string, locale: (typeof LOCALES)[number]): string {
+  let n: unknown = UI[locale];
+  for (const parte of chave.split('.')) n = (n as Record<string, unknown> | undefined)?.[parte];
+  return typeof n === 'string' ? n : '';
+}
+
+describe('nenhum nome de atalho classifica quem lê', () => {
+  const atalhos = ITEMS.flatMap(i => (i.presets ?? []).map(p => [`${i.id}/${p.id}`, p.nome as string] as const));
+
+  it('há atalhos para conferir (senão este bloco não afirma nada)', () => {
+    expect(atalhos.length).toBeGreaterThanOrEqual(100);
+  });
+
+  it.each(LOCALES)('%s: nenhum dos nomes usa palavra de nível', locale => {
+    for (const [onde, chave] of atalhos) {
+      const texto = nomeDoAtalho(chave, locale);
+      expect(texto, `${onde}: a chave ${chave} não tem texto em ${locale}`).toBeTruthy();
+      for (const p of PROIBIDAS) {
+        expect(texto.toLowerCase(), `${onde}: "${texto}" contém "${p}"`).not.toContain(p);
+      }
+    }
+  });
+});
 
 describe('o Caminho não classifica quem lê', () => {
   it.each(LOCALES)('%s: nenhum nome de linha ou seção usa palavra de nível', locale => {
