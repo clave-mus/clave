@@ -30,6 +30,8 @@ dist-ssr
 
 # Claude Code: preferências locais de cada pessoa
 .claude/settings.local.json
+# Worktrees de agente: cópias completas do repositório, nunca versionadas aqui.
+.claude/worktrees/
 
 # Cloudflare
 .wrangler

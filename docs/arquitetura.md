@@ -92,7 +92,7 @@ gerador de arte inteiro.
 |---|---|---|---|
 | 1 | Rotinas **não existem** (`pages/Rotinas.tsx` é um título atrás de um flag) | O objeto central do produto, com editor, executor, dois modos, ciclagem e herança | **O maior buraco do projeto** |
 | 2 | Identidade "Noturno": preto absoluto, mascote gato, haltere, medalhas, tipografia condensada em caixa alta, vocabulário de academia | Moderna e simples, formas abstratas, **tema claro e escuro** | 463 linhas de gerador + 50 SVGs + CSS |
-| 3 | Home monta a sessão sozinha, por sorteio, pesando objetivos e o que se treinou pouco | A pessoa escolhe; o app no máximo **sugere** rotinas a partir de um nivelamento | Tela inteira |
+| 3 | Home monta a sessão sozinha, por sorteio, pesando objetivos e o que se treinou pouco | A pessoa escolhe; o app no máximo **sugere uma ordem** — é o Caminho, e ele não olha ninguém (decisões 111 e 112) | Tela inteira |
 | 4 | `arsenal`: lista plana de exercícios favoritados, **sem presets** | Rotinas com presets absorvem o conceito | Modelo de dados |
 | 5 | Progresso é aba, com pílula de streak no cabeçalho | Não é aba; mora no Perfil; sem streak | Navegação + telas |
 | 6 | Cinco abas (Hoje · Treinar · Rotinas · Progresso · Perfil) | Proposta: três (Praticar · Catálogo · Perfil) | Navegação |

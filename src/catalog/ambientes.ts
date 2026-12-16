@@ -9,6 +9,7 @@
 import { FRETS } from './helpers';
 import { ENTRE, OBJETOS_DE_BOLSO, PENSAR, REPETICOES } from './maos-livres';
 import { PRESETS } from '../theory/rhythm-gen';
+import { PRESETS as BACKING_PRESETS } from '../tools/backing-progressao';
 import { LEGADO, RASCUNHO } from './publicacao';
 import type { MessageKey } from '../i18n';
 import type { CatalogItem } from './types';
@@ -70,6 +71,20 @@ export const AMBIENTES: CatalogItem[] = [
       objetos: ['intervalos'], pensar: PENSAR.padrao, anuncio: 'ambos',
       repeticoes: REPETICOES.padrao, entre: ENTRE.padrao,
     },
+    /**
+     * **Os atalhos daqui só mexem no que toca** (CA-1). Como os cinco discordam apenas em `objetos`,
+     * `chavesDisputadas` deixa o resto em paz: o tempo para pensar, as repetições e o modo de anúncio
+     * são escolhas **da pessoa**, e clicar num atalho não as devolve ao padrão.
+     *
+     * Nomeados pelo conteúdo, nunca por nível (decisão 100).
+     */
+    presets: [
+      { id: 'intervalos', nome: 'presets.bolsoIntervalos', settings: { objetos: ['intervalos'] } },
+      { id: 'acordes', nome: 'presets.bolsoAcordes', settings: { objetos: ['acordes'] } },
+      { id: 'graus', nome: 'presets.bolsoGraus', settings: { objetos: ['graus'] } },
+      { id: 'escalas', nome: 'presets.bolsoEscalas', settings: { objetos: ['escalas', 'modos'] } },
+      { id: 'tudo', nome: 'presets.bolsoTudo', settings: { objetos: [...OBJETOS_DE_BOLSO] } },
+    ],
     screen: () => import('../tools/MaosLivres'),
   },
   {
@@ -157,6 +172,17 @@ export const AMBIENTES: CatalogItem[] = [
       { id: 'tetrade', label: ctx.t('melodyHarmony.tetrad'), type: 'toggle' },
     ],
     defaults: { campo: 'maior', cromatico: false, soarMelodia: true, tetrade: false },
+    /**
+     * Atalhos por **campo e material** (CA-1). `soarMelodia` fica fora de propósito: é preferência de
+     * escuta, não variante do exercício, e nenhum atalho deve devolvê-la ao padrão.
+     */
+    presets: [
+      { id: 'maior-triades', nome: 'presets.relacoesMaiorTriades', settings: { campo: 'maior', tetrade: false, cromatico: false } },
+      { id: 'maior-tetrades', nome: 'presets.relacoesMaiorTetrades', settings: { campo: 'maior', tetrade: true, cromatico: false } },
+      { id: 'menor', nome: 'presets.relacoesMenor', settings: { campo: 'menor', tetrade: true, cromatico: false } },
+      { id: 'harmonica', nome: 'presets.relacoesHarmonica', settings: { campo: 'menor-harmonica', tetrade: true, cromatico: false } },
+      { id: 'cromatico', nome: 'presets.relacoesCromatico', settings: { campo: 'maior', tetrade: true, cromatico: true } },
+    ],
     screen: () => import('../tools/RelacoesMelodiaHarmonia'),
   },
   {
@@ -191,7 +217,23 @@ export const AMBIENTES: CatalogItem[] = [
     publicacao: LEGADO, requires: { instrumento: true }, validation: ['self_report'], mobile: false,
     objetos: ['harmonia', 'escalas'], tarefas: ['tocar', 'cantar'],
     primaryModule: 'ouvido', skillTags: ['theory.harmonic_field'], contentTags: ['harmony.diatonic_field', 'chord.triads', 'chord.sevenths'],
-    settings: noSettings, defaults: {},
+    /**
+     * **O atalho é o que a rotina e o Caminho conseguem pedir** — mesmo desenho do `ritmo`, e pelo
+     * mesmo motivo (CA-1).
+     *
+     * Até aqui os presets do backing viviam **só** em `tools/backing-progressao.ts`, alcançados por
+     * `presetId` ou pelo parâmetro `?p=` da URL — fora do mecanismo do catálogo. Uma etapa de rotina
+     * não conseguia pedir "blues", e a vista do Caminho não tinha nó nenhum para apontar.
+     *
+     * Só o **recorte nomeado** é declarado, não as dezenas de chaves de progressão, levada e andamento:
+     * o ajuste fino segue sendo da tela, e `?p=` continua funcionando como sempre.
+     */
+    settings: ctx => [{
+      id: 'preset', label: ctx.t('backing.presets'), type: 'single',
+      options: BACKING_PRESETS.map(p => ({ id: p.id, label: ctx.t(p.name) })),
+    }],
+    defaults: { preset: BACKING_PRESETS[0].id },
+    presets: BACKING_PRESETS.map(p => ({ id: p.id, nome: p.name, settings: { preset: p.id } })),
     screen: () => import('../tools/Backing'),
   },
   {

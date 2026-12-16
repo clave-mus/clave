@@ -34,21 +34,21 @@
 | | |
 |---|---|
 | **Itens** | **36** — 24 séries, 9 tarefas, 3 ambientes |
-| **Atalhos (presets)** | **109**, em 18 dos 36 itens |
-| **Configurações declaradas** | **217** no total |
+| **Atalhos (presets)** | **125**, em 21 dos 36 itens |
+| **Configurações declaradas** | **218** no total |
 | **Publicação** | 3 publicados · 19 legados · 14 rascunhos |
 
 Por área (as cinco decididas em 19–20/11, `src/data/modules.ts`):
 
 | Área | Itens | Atalhos |
 |---|---|---|
-| **Ouvido** | 16 | 88 |
+| **Ouvido** | 16 | 104 |
 | **Leitura** | 7 | 13 |
 | **Mapear o instrumento** | 6 | 8 |
 | **Técnica** | 5 | 0 |
 | **Teoria** | 2 | 0 |
 
-**O catálogo é, hoje, um catálogo de ouvido.** 16 dos 36 itens e 88 dos 109 atalhos estão numa área
+**O catálogo é, hoje, um catálogo de ouvido.** 16 dos 36 itens e 104 dos 125 atalhos estão numa área
 só — e é a área que o beta diz ser a aposta, então o desequilíbrio é escolha, não descuido. Mas é
 desequilíbrio, e fica registrado aqui para quem for desenhar navegação em cima disto.
 
@@ -82,7 +82,7 @@ entrada do item**: quem abre sem nada salvo cai nele, settings e tonalidade junt
 
 ---
 
-## Ouvido · 16 itens, 88 atalhos
+## Ouvido · 16 itens, 104 atalhos
 
 ### Séries
 
@@ -208,6 +208,10 @@ Semicolcheias · Ligaduras · Quiálteras · Notas pontuadas · Notas esparsas �
 configurações · autoavaliação · ônibus, instrumento
 > Ouça como cada nota soa em cima de cada acorde de um campo harmônico.
 
+**Atalhos (5):** Campo maior, tríades · Campo maior, tétrades · Campo menor · Campo da menor harmônica
+· Com notas de fora da escala. *`soarMelodia` fica fora deles de propósito: é preferência de escuta,
+não variante do exercício.*
+
 **`explorar-padroes-escala` — Explorar padrões pela escala** · tarefa · **rascunho** · tela própria,
 sem configuração no catálogo · autoavaliação · ônibus, instrumento
 > Escreva um desenho de poucas notas e ouça cada posição da escala, no seu ritmo, com o contexto
@@ -218,6 +222,9 @@ sem configuração no catálogo · autoavaliação · ônibus, instrumento
 > A pergunta toca, você pensa, a resposta vem. Sem olhar e sem responder.
 
 Declara `semTela`, a única exceção à dedução de olhos e mãos — é um ciclo de áudio puro.
+**Atalhos (5):** Só intervalos · Só qualidades de acorde · Só graus sobre o acorde · Escalas e modos ·
+Tudo misturado. *Os cinco discordam só em `objetos`, então clicar num deles não mexe no tempo para
+pensar, nas repetições nem no modo de anúncio.*
 
 **`backing` — Acompanhamentos** · ambiente · legado · tela própria · autoavaliação · **exige
 instrumento**
@@ -226,6 +233,9 @@ instrumento**
 
 `backing` + drone viraram um ambiente só em 19/11, com o que soa escolhido por partes. **Não é backing
 track** (decisão 103).
+**Atalhos (6):** Pop · ii–V–I · Blues · Samba · Andaluza · Com modulação. *Migrados em 16/12 de
+`tools/backing-progressao.ts` para `CatalogItem.presets` (CA-1): antes eles viviam fora do mecanismo do
+catálogo, e nem rotina nem Caminho conseguiam pedir "blues". O `?p=` da URL continua valendo.*
 
 ---
 
@@ -384,6 +394,11 @@ os atalhos ficam um nível abaixo dela.
 `acorde-no-instrumento` (8), `intervalo-na-pauta` (4), `intervalo-no-instrumento` (4),
 `pauta-armadura` (3), `teoria-intervalos` (1). Nestes, quem abre cai nos `defaults` crus — e nos dois
 primeiros isso são onze e oito configurações sem nenhuma entrada nomeada.
+
+> **Em 16/12 três itens de Ouvido deixaram esta lista** (CA-1): `maos-livres`,
+> `relacoes-melodia-harmonia` e `backing` passaram a declarar atalhos, o que lhes deu nó no Caminho.
+> Dos itens de Ouvido, só o **`explorar-padroes-escala`** segue sem nenhum — e ali falta antes decidir
+> *o que* ele expõe como configuração, que é decisão de produto e não de tarefa.
 
 **3. Duas áreas inteiras estão sem atalhos:** Técnica e Teoria. Nas duas, a razão é a mesma e é
 estrutural, não esquecimento: os itens de Técnica têm tela própria (atalho é mecanismo de série, do

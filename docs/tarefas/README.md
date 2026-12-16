@@ -66,6 +66,7 @@ ver o risco registrado em [equipe.md](../equipe.md).
 | [F6-exercicios.md](F6-exercicios.md) | Exercícios novos e curadoria | F1 | Inclui tarefas 👤 de curadoria |
 | [F7-F9-resto.md](F7-F9-resto.md) | Variação, onboarding, plataforma | F3 | |
 | [RV-revisao-04-11.md](RV-revisao-04-11.md) | **O lote da revisão de 04/11** | — | **É por onde se começa hoje.** Ordem de execução dentro do arquivo; uma tarefa por commit |
+| [CA-caminho.md](CA-caminho.md) | **O Caminho** (decisão 111) | `CA-0` 👤 | Ordem sugerida sobre o catálogo, só de leitura. `CA-2` é função pura, sem interface — bom primeiro PR |
 
 ## Convenções
 

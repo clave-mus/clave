@@ -6,6 +6,7 @@ import ptContent from '../i18n/content.pt';
 import type { ModuleId } from '../catalog/taxonomy';
 import { INSTRUMENTS, MODULE_LIST, type ModuleBase } from './modules';
 import { PORTAS } from '../catalog/portas';
+import { CAMINHOS } from '../catalog/caminho';
 
 /** Módulo de habilidade já com nome e resumo no idioma. */
 export interface Module extends ModuleBase {
@@ -25,6 +26,35 @@ function build(locale: Locale) {
     // As nove entradas por objetivo, já no idioma. `apoio` é a linha da decisão 79, e ela importa:
     // é onde o texto descreve o conteúdo em vez de rotular quem usa.
     PORTAS: PORTAS.map(p => ({ ...p, name: tx.portas[p.id].nome, apoio: tx.portas[p.id].apoio })),
+    /**
+     * Os Caminhos já no idioma (decisão 111). A estrutura (ordem, nós) vem de `catalog/caminho.ts`;
+     * daqui vem só o texto — inclusive **a frase de cada passo**, que é o que impede o Caminho de ser
+     * uma ordem sem razão declarada.
+     */
+    CAMINHOS: CAMINHOS.map(c => {
+      const tc = tx.caminhos[c.id as keyof typeof tx.caminhos];
+      return {
+        ...c,
+        name: tc.nome,
+        apoio: tc.apoio,
+        linhas: c.linhas.map(l => {
+          const tl = tc.linhas[l.id as keyof typeof tc.linhas] as { nome: string; apoio: string; secoes: Record<string, string> };
+          return {
+            ...l,
+            name: tl.nome,
+            apoio: tl.apoio,
+            secoes: l.secoes.map(s => ({
+              ...s,
+              name: tl.secoes[s.id],
+              nos: s.nos.map(n => ({
+                ...n,
+                frase: (tc.passos as Record<string, Record<string, string>>)[n.itemId]?.[n.presetId] ?? '',
+              })),
+            })),
+          };
+        }),
+      };
+    }),
   };
 }
 export type Content = ReturnType<typeof build>;

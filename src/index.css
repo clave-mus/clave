@@ -1346,3 +1346,75 @@ select.sel {
 /* A paleta do "montar": cada botão é uma célula desenhada, e o `RhythmScore` precisa de largura
    para existir — mesma armadilha da revelação. */
 .ans.rhythm .rhythm-score { width: 100%; min-width: 92px; }
+
+/* ==========================================================================
+   O CAMINHO  (decisão 111, tarefas CA-3 e CA-4)
+   --------------------------------------------------------------------------
+   Um mapa, não um curso. Três coisas que o estilo precisa NÃO fazer, porque
+   fazê-las contradiria a decisão:
+
+   - nada de numerar os nós como nível ("1", "2", "3"): a lista é ordenada e a
+     ordem já se lê; número vira degrau e degrau vira rótulo sobre a pessoa;
+   - nada de marcar nó como concluído, nem desenhar o que falta;
+   - nó que não cabe no contexto **escurece no lugar** e nunca some, porque
+     sumir quebraria a ordem.
+
+   E a regra da direção CAMPO vale aqui como em todo lugar: o campo granulado
+   não entra em cartão nem em nada que se toque. O `Field` de cada nó é marca
+   de identidade do passo, não decoração de fundo.
+   ========================================================================== */
+
+.caminho-linha { margin: 22px 0 26px; }
+.caminho-linha > header { border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 14px; }
+.caminho-linha > header h3 { font-size: 19px; letter-spacing: -0.015em; }
+.caminho-linha > header p { font-size: 14px; color: var(--ink-soft); margin-top: 4px; max-width: 70ch; }
+
+/* Fora do eixo não é "menos importante": é vizinho. Por isso muda a borda, não a cor do texto. */
+.caminho-linha.fora > header { border-bottom-style: dashed; }
+
+.caminho-secao { margin-bottom: 18px; }
+.caminho-secao h4 {
+  font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-faint); font-weight: 650; margin-bottom: 8px;
+}
+.caminho-secao ol { list-style: none; display: grid; gap: 2px; }
+
+.caminho-no {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 11px 12px; border-radius: var(--r-sm);
+  background: var(--surface); border: 1px solid var(--rule);
+  color: var(--ink); text-decoration: none;
+}
+.caminho-no:hover { border-color: var(--rule-strong); }
+.caminho-no:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.caminho-no .no-texto { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.caminho-no .no-texto b { font-weight: 600; font-size: 15.5px; letter-spacing: -0.005em; }
+.caminho-no .de { font-size: 12.5px; color: var(--ink-faint); }
+.caminho-no .frase { font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; }
+
+/* A marca é a ÚLTIMA VEZ, e só aparece onde houve prática. Discreta de propósito. */
+.caminho-no .ultima {
+  flex: none; font-size: 11.5px; color: var(--ink-faint);
+  font-variant-numeric: tabular-nums; padding-top: 2px; white-space: nowrap;
+}
+
+/* Escurece no lugar; o motivo fica logo abaixo, legível. */
+.caminho-secao li.nao-cabe .caminho-no { opacity: 0.45; }
+.caminho-secao li.nao-cabe .caminho-no:hover,
+.caminho-secao li.nao-cabe .caminho-no:focus-visible { opacity: 1; }
+.caminho-secao li .motivo {
+  display: block; font-size: 12.5px; color: var(--ink-faint);
+  padding: 2px 12px 6px 58px;
+}
+
+/* --- o trilho, dentro do exercício --- */
+.trilho { display: grid; gap: 10px; margin-top: 14px; padding: 14px 16px; }
+.trilho-onde { font-size: 13px; color: var(--ink-soft); }
+.trilho-botoes { justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.trilho-fim { font-size: 13px; }
+
+@media (max-width: 620px) {
+  .caminho-no { gap: 10px; padding: 10px; }
+  .caminho-secao li .motivo { padding-left: 10px; }
+  .caminho-no .ultima { align-self: flex-start; }
+}

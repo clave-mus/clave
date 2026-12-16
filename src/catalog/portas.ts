@@ -16,9 +16,12 @@
 // há atrás da porta. Os nove textos estão em `src/i18n/content.*.ts`, nos dois idiomas.
 
 /**
- * A nona entrada (`comecar`) **não é uma porta por objetivo**: é a saída para quem não sabe escolher,
- * e leva ao nivelamento (decisão 22). Fica aqui porque aparece na mesma lista, e é por isso que ela
- * é a única sem itens.
+ * A nona entrada (`comecar`) **não é uma porta por objetivo**: é a saída para quem não sabe escolher.
+ * Fica aqui porque aparece na mesma lista, e é por isso que ela é a única sem itens.
+ *
+ * Ela levava ao **nivelamento** da decisão 22 — um diagnóstico por objetivo que nunca foi construído, e
+ * que **morreu na decisão 112** (16/12/2026). Hoje leva ao **Caminho**, que responde a mesma pergunta
+ * ("por onde eu começo") sem medir ninguém. O campo se chamava `diagnostico` e passou a mentir.
  */
 export const PORTA_IDS = [
   'notas-no-instrumento', 'ouvido', 'harmonia', 'teoria', 'leitura', 'ritmo', 'tecnica', 'improviso', 'comecar',
@@ -31,8 +34,8 @@ export interface Porta {
   itens: string[];
   /** A porta carro-chefe (decisão 20). Uma só. */
   destaque?: boolean;
-  /** Leva ao nivelamento em vez de ao catálogo. */
-  diagnostico?: boolean;
+  /** Leva ao Caminho em vez de listar itens (decisões 111 e 112). */
+  levaAoCaminho?: boolean;
   /**
    * Abaixo do mínimo de 4 itens da decisão 20, **por ora** — a revisão de 04/11 (`P7`) tirou os
    * itens de teoria, e isso esvaziou esta porta. O Paulo decidiu deixar assim enquanto não decide o
@@ -86,7 +89,7 @@ export const PORTAS: readonly Porta[] = [
     // improvisar, e o rótulo da porta é "Improvisar e solar" de propósito (decisão 80).
     itens: ['ouvido-celulas', 'explorar-padroes-escala', 'reconhecer-padroes-escala', 'ouvido-escala', 'pauta-escala', 'escala-no-instrumento', 'backing', 'nota-no-instrumento'],
   },
-  { id: 'comecar', itens: [], diagnostico: true },
+  { id: 'comecar', itens: [], levaAoCaminho: true },
 ];
 
 export const portaPorId = (id: string) => PORTAS.find(p => p.id === id);

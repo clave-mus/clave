@@ -302,6 +302,12 @@ constrangedor e errado.
 
 ### 22 · Nivelamento sugere, não decide
 
+> **Superada em parte pela [112](#112--o-nivelamento-morre-e-trilha-de-aprendizado-passa-a-entrar)
+> (16/12/2026): o diagnóstico morreu.** O que vale desta decisão é o princípio — resultado por
+> objetivo e nunca um nível único, pulável sem penalidade, e nunca rotular a pessoa. A porta "Não sei
+> por onde começar" leva ao Caminho.
+
+
 Um diagnóstico curto por objetivo, com itens em duas ou três configurações de dificuldade, usando
 exercícios que já existem. O resultado **sugere** rotinas e configuração inicial. É **pulável sem
 penalidade**: quem pula não é marcado como iniciante e nada é bloqueado.
@@ -2218,6 +2224,151 @@ padrão e de qualquer coisa de leitura que fosse revelar tocando.
 refeitas — com material interativo e um roteiro mais linear —, mas **não antes de o app servir ao
 Paulo**, que é a ordem que ele pediu.
 
+### 111 · O Caminho: uma ordem sugerida sobre o catálogo, só de leitura
+
+Desenhado com o Paulo em 15/12/2026, numa sessão de grill de seis rodadas. A proposta dele era
+*"progressões gerais estilo Duolingo"*; o que sobreviveu à sessão é menor, não tranca nada, e **não é
+uma trilha de aprendizado**.
+
+**O que é.** Uma ordem sugerida sobre os itens e atalhos que já existem. Um mapa, não um curso.
+A tela diz que é *"uma ordem que a gente sugere"* e que dá para entrar por qualquer ponto — ela
+**não afirma pedagogia e não leva assinatura de ninguém**. Decisão dele, contra a minha recomendação
+de citar fonte nos trechos copiados de um método conhecido: *"a tela não chama de pedagogia. quero
+que a gente elabore juntos. não precisa de assinatura."*
+
+**O nome é "Caminho"**, e os dois nomes naturais estavam ocupados: *progressão* já é harmônica e de
+andamento (camada do catálogo, decisão 93), e *trilha* é a palavra de curso. Cuidado também com
+*percurso*: `percorrer` é o enumerador de padrões de escala.
+
+**Para quem.** Iniciante **naquele assunto** — o baixista que toca bem e nunca estudou harmonia —, e
+**não** iniciante em música. A distinção foi feita e escolhida: a segunda leitura está fora de escopo
+em dois documentos, e, mais duro que a proibição, **o catálogo não tem com que atendê-la**. Medido na
+sessão: o nó mais gentil que existe já pressupõe que a pessoa sabe o que é grau, e não há item que
+ensine nome de nota.
+
+**De que ele é feito.**
+
+- **Todo nó é uma instância, e a instância é um atalho declarado no item** (`CatalogItem.presets`) —
+  nunca settings escritos dentro do Caminho. Onde falta nó, a tarefa é escrever o atalho no item, que
+  serve ao app inteiro. O contrário criaria um segundo lugar onde configuração de exercício mora, com
+  os testes de `presets.test.ts` valendo só para um dos dois.
+- **Ambientes e tarefas entram** (decisão dele, contra a minha recomendação de deixá-los para depois),
+  declarando atalhos no mecanismo do catálogo. Isso **conserta o segundo sistema de presets do
+  `backing`**, que hoje mora em `tools/backing-progressao.ts` e é alcançado por `?p=` na URL.
+- **Os nomes dos atalhos novos são curadoria do Paulo** (decisão 100), feitos junto com a ordem.
+- **Rascunho entra, sem portão extra.** Palavras dele: *"sobrepasse os rascunhos. eu não tenho
+  revisado as coisas direito."* O Caminho não promete nada sobre qualidade, e o portão do app
+  (`PORTAO_LIGADO`) já cuida disso quando ligar. Fica registrado o que isso significa: metade de
+  Ouvido é rascunho, e a porta do novato passa a ser construída sobre o que ainda não foi revisado.
+- **A estrutura é hierárquica** — seções com nós dentro, como no esboço dele — e o trilho anda na
+  **ordem achatada**, em profundidade.
+
+**Como se anda.**
+
+- **Só de leitura. Caminho é do time; rotina é sua.** No instante em que alguém reordena um caminho,
+  o que existe é uma lista ordenada e pessoal de instâncias — que é a definição de rotina, objeto que
+  já tem editor, executor, armazenamento e compartilhamento por link. Caminho editável seria uma
+  segunda rotina com outro nome.
+- **Próximo e anterior dentro do exercício**, nomeados **pelo que muda** ("agora com tônica
+  variável"), nunca por dificuldade. A decisão 100 recusou esse vocabulário nos atalhos, e o motivo
+  vale igual aqui: *"só tríades"* diz o que muda e deixa a pessoa julgar; *"mais básico"* a
+  classifica ao clicar. E nunca a palavra **"Próxima"**, que já significa *próxima pergunta*.
+- **A troca de seção é um passo explícito, nomeado.** Pular de "Tríades" para "Tétrades" em silêncio
+  apagaria a estrutura que as seções existem para marcar.
+- **O último nó não tem próximo, e nada é dito.** Toda ponta é um convite a comemorar, e celebração
+  de conclusão é badge sem a imagem. Além disso seria mentira: com a marca sendo data e não
+  contagem, o app não sabe se alguém concluiu coisa alguma.
+- **Sair do trilho** (mexer no painel até nenhum atalho valer) faz o nó deixar de valer: a sessão não
+  conta para nó nenhum e o trilho segue andando a partir do último nó em vigor. Contar para o nó de
+  onde a pessoa saiu faria a marca mentir; esconder o trilho puniria quem configura, que é o
+  comportamento central do produto.
+- **Nó que não cabe no contexto escurece no lugar**, com o motivo que `porQueNaoCabe` já devolve.
+  Esconder quebraria a ordem — some o sétimo, e o sexto passa a ser seguido pelo oitavo sem
+  explicação. O Caminho **lê o contexto que a Praticar lembra**, sem ganhar um segundo seletor.
+
+**O que fica marcado: a última data em que o nó foi feito.** Não tempo acumulado, não contagem de
+perguntas, não "feito". A primeira proposta era não guardar nada; ele contrapôs um contador de
+iterações, depois trocou por tempo estudado, e por fim escolheu a data — *"gosto de registrar a
+última data em que foi feito ao invés de tempo feito"*. É a forma mais barata e a mais honesta: ela
+responde "por onde eu retomo" sem afirmar domínio.
+
+- **Derivada, não guardada.** `Activity` grava `seconds` **e** `snapshot.settings`, então a data sai
+  de rodar `atalhoEmVigor` contra o que já está no histórico — **retroativo, sem campo novo, sem
+  migração**. Com uma ressalva que fica escrita na tela: o histórico guarda 500 práticas.
+- **Nó sem registro não mostra nada.** Zero nunca é desenhado — quarenta nós marcados com "0" ao lado
+  de três marcados não é um mapa, é uma lista de pendências, e é o mesmo defeito que matou o streak.
+- **A marca aparece no Caminho e nos chips de atalho dentro do exercício**, e em mais lugar nenhum.
+  A lista de itens do Catálogo não ganha marca: progresso não é porta de entrada (decisão 11).
+
+**Onde ele mora: terceira vista do Catálogo**, ao lado de "por objetivo" e "por área" — o seletor já
+existe e já lembra a escolha. **Sem aba nova**: a decisão 20 fica de pé, e um caminho só não sustenta
+uma quarta promessa de aba. E a porta **"Começar"**, que existe desde sempre e hoje só devolve a
+pessoa ao onboarding de duas perguntas, passa a levar até ele.
+
+**Um caminho primeiro, não cinco.** O de **ouvido**, onde estão **88 dos 109 atalhos** do catálogo —
+e que foi o exemplo dele na primeira mensagem. Um por área nasceria com duas áreas vazias (Técnica e
+Teoria têm zero atalhos); um por porta faria o mesmo nó aparecer em vários caminhos com ordens que se
+contradizem. Se o desenho não funcionar, joga-se fora um caminho, não cinco.
+
+**A ordem em si é elaborada pelo Paulo em conversa, de baixo para cima** — a partir dos 88 atalhos
+que já existem, para não inventar seção que o catálogo não consegue preencher. É o defeito que
+produziu as duas áreas vazias.
+
+### O que a 111 reconcilia
+
+Três documentos ficam desatualizados, e o que vale é esta decisão (ver [camadas.md](camadas.md)):
+
+- **[beta.md](beta.md) tem *"Trilhas de aprendizado"* na coluna "Não entra".** Continua valendo para o
+  que a frase quer dizer: o Caminho **não tranca, não ensina, não classifica ninguém e é só de
+  leitura** sobre exercícios que já existem. Falta uma linha lá dizendo qual é a diferença.
+- **A decisão 100 argumentou que nomear ordem "afirmaria uma progressão linear que nem sempre
+  existe".** Os atalhos continuam sem nome de nível — a afirmação de ordem **mudou de lugar**, foi
+  para o Caminho, e lá ela é declarada como sugestão de quem a fez, não como fato pedagógico.
+  *(Correção registrada: a decisão 100 diz que há teste recusando nome com número, "nível", "básico",
+  "avançado", "fácil" ou "difícil". **Esse teste não existe no código.** Só o documento impede.)*
+- **A decisão 22 reservou a porta "Começar" para um nivelamento que nunca foi construído** — hoje ela
+  leva ao onboarding e devolve a pessoa onde ela estava perdida. Agora leva ao Caminho. ✅ **Resolvido
+  na decisão 112 (16/12): o nivelamento morre**, e `A5` morre com ele.
+
+---
+
+### 112 · O nivelamento morre, e "trilha de aprendizado" passa a entrar
+
+Duas decisões do Paulo em 16/12/2026, as duas abertas pela 111.
+
+**O nivelamento morre.** `A11` resolvido: *"nivelamento morre"*. O diagnóstico curto por objetivo que a
+decisão 22 reservou **nunca foi construído**, e a porta "Não sei por onde começar" passou a levar ao
+Caminho. Não há mais um segundo lugar para onde ela possa levar.
+
+**O que morre junto, e é a parte que ninguém tinha notado:** `A5` — *"calibração do diagnóstico: qual
+configuração corresponde a qual ponto de partida"* — existia só para o diagnóstico. Sai de "Em aberto"
+sem ser respondida, porque a pergunta deixou de existir.
+
+**O que NÃO morre:** o onboarding de duas perguntas (instrumento e objetivos) fica. Ele nunca foi o
+nivelamento; o nivelamento era o passo 3, os "desafios diagnósticos".
+
+**Motivo:** o Caminho faz o que o diagnóstico prometia — responder "por onde eu começo" — e faz **sem
+medir ninguém**, que era o custo embutido do diagnóstico. A decisão 22 dizia que o nivelamento
+*sugere, não decide*; o Caminho sugere sem sequer precisar olhar a pessoa.
+
+**Substitui:** a decisão 22, na parte do diagnóstico. O que ela tem de princípio — *resultado por
+objetivo, nunca um nível único; pulável sem penalidade; nunca rotular a pessoa* — não dependia dele e
+continua valendo em todo o resto do app.
+
+---
+
+**"Trilhas de aprendizado" entra.** Estava na coluna *Não entra* do escopo do beta, e o Paulo decidiu
+em 16/12: *"agora trilhas de aprendizado entra sim"*. O que entra é **o Caminho**, com as propriedades
+que a 111 fixou: ordem sugerida, só de leitura, sem nó trancado, sem nó concluído, sem rótulo sobre
+quem usa.
+
+**O que continua fora, e a distinção importa:** *"iniciantes absolutos e trilhas de curso completas"*,
+que seguem fora em [visao.md](visao.md) e [guardados.md](guardados.md). São outra coisa — curso do zero
+que ensina conteúdo —, e o público continua sendo o **iniciante naquele assunto**, que foi a escolha
+dele na primeira rodada do grill da 111.
+
+---
+
 ---
 
 ## Em aberto
@@ -2226,7 +2377,6 @@ Decisões que ainda não foram tomadas, com quem precisa decidir.
 
 | # | Questão | Quem decide | Bloqueia |
 |---|---|---|---|
-| A5 | **Calibração do diagnóstico** — qual configuração corresponde a qual ponto de partida | time, corrigido no beta | `D4` |
 | A6 | **Limiar da variação automática** — quantos acertos, em quantas sessões | time, calibrado no beta | nada: é uma constante num arquivo |
 | A7 | **Microfone nos exercícios** — entra se o time se empolgar; não está no caminho crítico | time | nada |
 | A8 | **Biblioteca pública de rotinas** — desenhada no beta, construída depois | Paulo | nada |

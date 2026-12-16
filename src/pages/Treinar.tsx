@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useContent } from '../data/localized';
 import { itemById } from '../catalog';
 import { ITENS_ABSORVIDOS } from '../components/nav';
@@ -12,7 +12,9 @@ import { useRevisao, useStore } from '../state/store';
 import { visivel } from '../catalog/publicacao';
 import { Chip, Field, PageHead, Tag } from '../components/ui';
 import SalvarNaRotina from '../components/SalvarNaRotina';
+import Caminho from '../components/Caminho';
 import { lerAbertura } from '../routines/edicao';
+import { lerNoDoCaminho } from '../catalog/caminho';
 import NotFound from './NotFound';
 import { itemText, useT } from '../i18n';
 
@@ -23,13 +25,17 @@ function loadOpen(): string[] {
 }
 
 const POR_KEY = 'clave:treinar-por';
-type Por = 'objetivo' | 'area';
+/** A terceira vista entrou com o Caminho (decisão 111) — sem aba nova: a decisão 20 fica de pé. */
+type Por = 'objetivo' | 'area' | 'caminho';
 /**
  * Por objetivo × por área também fica lembrado (B3): sem isso, voltar de um exercício ou de uma
  * aula — que remonta esta tela — sempre caía em "por objetivo", mesmo vindo de dentro de "por área".
  */
 function loadPor(): Por {
-  try { const v = localStorage.getItem(POR_KEY); return v === 'area' ? 'area' : 'objetivo'; } catch { return 'objetivo'; }
+  try {
+    const v = localStorage.getItem(POR_KEY);
+    return v === 'area' || v === 'caminho' ? v : 'objetivo';
+  } catch { return 'objetivo'; }
 }
 
 export default function Treinar() {
@@ -63,11 +69,16 @@ export default function Treinar() {
         <div className="row" role="group" aria-label={t('train.byGoal')}>
           <Chip on={por === 'objetivo'} onClick={() => setPor('objetivo')}>{t('train.byGoal')}</Chip>
           <Chip on={por === 'area'} onClick={() => setPor('area')}>{t('train.byModule')}</Chip>
+          <Chip on={por === 'caminho'} onClick={() => setPor('caminho')}>{t('caminho.byPath')}</Chip>
         </div>
         <label className="switch"><input type="checkbox" id="mobile-only" checked={mobileOnly} onChange={e => setMobileOnly(e.target.checked)} />{t('train.mobileOnly')}</label>
       </div>
 
-      {por === 'objetivo' && <PorObjetivo mobileOnly={mobileOnly} revisao={revisao} stats={stats} aberto={open} alternar={toggle} />}
+      {por === 'objetivo' && <PorObjetivo mobileOnly={mobileOnly} revisao={revisao} stats={stats} aberto={open} alternar={toggle} irParaOCaminho={() => setPor('caminho')} />}
+
+      {/* A vista do Caminho (decisão 111). Não tem o interruptor "cabe no celular" aplicado como
+          filtro: nó que não cabe escurece no lugar, porque sumir quebraria a ordem. */}
+      {por === 'caminho' && <Caminho />}
 
       {/* **Os ambientes de prática, fora das áreas** (decisão dele em 20/11). Aparecem nas duas
           vistas, porque eles não pertencem a objetivo nem a área: são o que você deixa tocando. */}
@@ -190,23 +201,28 @@ function GradeDeItens({ exercicios, ferramentas, color, stats }: {
  * O mesmo item aparece atrás de várias portas, de propósito — "qual acorde é esse?" é leitura, harmonia e
  * teoria ao mesmo tempo, e obrigá-lo a escolher uma esconderia dois terços do que ele serve.
  */
-function PorObjetivo({ mobileOnly, revisao, stats, aberto, alternar }: {
+function PorObjetivo({ mobileOnly, revisao, stats, aberto, alternar, irParaOCaminho }: {
   mobileOnly: boolean; revisao: boolean; stats: Record<string, { attempts: number } | undefined>;
-  aberto: string[]; alternar: (id: string) => void;
+  aberto: string[]; alternar: (id: string) => void; irParaOCaminho: () => void;
 }) {
   const t = useT();
   const { PORTAS: portas, moduleById } = useContent();
-  const navigate = useNavigate();
   return (
     <>
       {portas.map(porta => {
-        if (porta.diagnostico) {
-          // A nona entrada não é uma porta por objetivo: leva ao nivelamento (decisão 22), e por isso
-          // é um cartão e não uma seção que abre.
+        if (porta.levaAoCaminho) {
+          /**
+           * A nona entrada não é uma porta por objetivo — é a saída para quem não sabe escolher, e
+           * por isso é um cartão e não uma seção que abre.
+           *
+           * **Desde a decisão 111 ela leva ao Caminho**, e não mais ao onboarding de duas perguntas,
+           * que devolvia a pessoa exatamente onde ela estava perdida. O nivelamento da decisão 22
+           * nunca foi construído e **morreu na decisão 112**: não há mais segundo destino possível.
+           */
           return (
             <section key={porta.id} className="sec mod">
               <h2 className="mod-h">
-                <button type="button" className="mod-head" onClick={() => navigate('/comecar')}>
+                <button type="button" className="mod-head" onClick={irParaOCaminho}>
                   <span><span className="name">{porta.name}</span><span className="sub">{porta.apoio}</span></span>
                   <span className="chev" aria-hidden="true">→</span>
                 </button>
@@ -276,6 +292,8 @@ export function ItemPage() {
 
   // Aberto a partir de uma etapa de rotina: a configuração DA ETAPA, vinda no state da navegação.
   const daEtapa = lerAbertura(location.state);
+  // Aberto a partir da vista do Caminho: qual nó (decisão 111). O Player aplica aquele atalho.
+  const doCaminho = lerNoDoCaminho(location.state);
   const area = moduleById[item.primaryModule];
 
   return (
@@ -287,7 +305,8 @@ export function ItemPage() {
       </div>
 
       {isSeries(item) ? (
-        <Player key={id + JSON.stringify(daEtapa)} def={item} initialSettings={daEtapa?.settings ?? null} initialParams={daEtapa?.params ?? null} />
+        <Player key={id + JSON.stringify(daEtapa) + JSON.stringify(doCaminho)} def={item}
+          initialSettings={daEtapa?.settings ?? null} initialParams={daEtapa?.params ?? null} noDoCaminho={doCaminho} />
       ) : (
         <>
           <header className="page-head" style={{ marginBottom: 0 }}>
