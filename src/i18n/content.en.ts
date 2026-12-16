@@ -56,6 +56,7 @@ const enContent: Shape<typeof ptContent> = {
           nome: 'The chord as an object', apoio: 'There is no key here: the chord is its own context. That is why this line sits beside the first one rather than continuing it.',
           secoes: {
             qualidade: 'The quality',
+            'nota-no-baixo': 'The note in the bass',
             'fundamental-cantada': 'The root, sung',
             'nota-em-funcoes': 'One note, many functions',
           },
@@ -151,6 +152,13 @@ const enContent: Shape<typeof ptContent> = {
           voicings: 'The same seventh chords, spread in a piano voicing instead of stacked.',
           'dominantes-alterados': 'The altered dominants.',
           tudo: 'All thirteen qualities together — a terminal node, not a way in.',
+        },
+        'baixo-de-ouvido': {
+          'do-acorde': 'The chord sounds with one of its own notes in the bass, played on a bass: say which degree. This is recognising inversions by ear.',
+          'do-acorde-tetrades': 'With sevenths: one more chord tone that can sit underneath.',
+          'da-escala': 'Now the bass is a scale note that is not in the chord — the slash chord, like C/D.',
+          'de-fora': 'And now from outside the scale: chromatic pedal, passing bass.',
+          'todas': 'Any of the twelve — a terminal node, not a way in.',
         },
         'tonica-de-ouvido': {
           triades: 'You stop recognising and start producing: the chord sounds, you sing the root. You are the judge.',

@@ -62,7 +62,16 @@ export function schedule(content: SoundContent, p: Presentation): { notes: [numb
   // timbre por grupo, quem toca precisa saber de que grupo cada nota veio.
   const notes: [number, number, number][] = [];
   let t = 0;
+  /**
+   * Onde o grupo anterior COMEÇOU, para `comAnterior` poder voltar a esse instante — e o fim mais
+   * tarde entre os dois, para o relógio andar pelo grupo mais longo em vez de pelo último.
+   */
+  let inicioAnterior = 0;
+  let fimMaisTarde = 0;
   content.groups.forEach((group, g) => {
+    const junto = content.comAnterior?.includes(g) ?? false;
+    if (junto) t = inicioAnterior;
+    inicioAnterior = t;
     /**
      * Um grupo VAZIO é um respiro: nada toca, e o relógio anda um `gap`.
      *
@@ -70,7 +79,7 @@ export function schedule(content: SoundContent, p: Presentation): { notes: [numb
      * entre o contexto e o acorde"* —, e serve a qualquer item que precise separar duas partes do
      * estímulo sem inventar parâmetro de tempo novo.
      */
-    if (!group.length) { t += p.gap; return; }
+    if (!group.length) { t += p.gap; if (t > fimMaisTarde) fimMaisTarde = t; return; }
     /**
      * `arpejaveis` restringe o arpejo a certos grupos (Paulo, 12/11: *"ao selecionar arpejar antes,
      * acho que isso deve se aplicar apenas ao acorde solicitado, não ao contexto"*). Sem a lista,
@@ -80,10 +89,11 @@ export function schedule(content: SoundContent, p: Presentation): { notes: [numb
     if (group.length > 1 && arpeja) {
       group.forEach((m, i) => notes.push([m + p.transpor, t + i * p.gap, g]));
       t += group.length * p.gap;
-      if (p.chord === 'arpeggio') return;
+      if (p.chord === 'arpeggio') { if (t > fimMaisTarde) fimMaisTarde = t; else t = fimMaisTarde; return; }
     }
     group.forEach((m, i) => notes.push([m + p.transpor, t + i * p.arp, g]));
     t += p.gap;
+    if (t > fimMaisTarde) fimMaisTarde = t; else t = fimMaisTarde;
   });
   return { notes, length: t };
 }

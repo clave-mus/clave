@@ -56,6 +56,7 @@ const ptContent = {
           nome: 'O acorde como objeto', apoio: 'Aqui não há tonalidade: o acorde é o próprio contexto dele. Por isso esta linha é vizinha da primeira, e não continuação dela.',
           secoes: {
             qualidade: 'A qualidade',
+            'nota-no-baixo': 'A nota no baixo',
             'fundamental-cantada': 'A fundamental, cantada',
             'nota-em-funcoes': 'A nota em várias funções',
           },
@@ -151,6 +152,13 @@ const ptContent = {
           voicings: 'As mesmas tétrades, espalhadas num voicing de piano em vez de empilhadas.',
           'dominantes-alterados': 'Os dominantes alterados.',
           tudo: 'As treze qualidades juntas — nó terminal, não se entra por ele.',
+        },
+        'baixo-de-ouvido': {
+          'do-acorde': 'O acorde soa com uma nota dele no baixo, com som de baixo: diga que grau é. É reconhecer inversão de ouvido.',
+          'do-acorde-tetrades': 'Com sétima: entra mais uma nota do acorde que pode estar embaixo.',
+          'da-escala': 'Agora o baixo é uma nota da escala que não está no acorde — é a cifra com barra, tipo C/D.',
+          'de-fora': 'E agora de fora da escala: pedal cromático, baixo de passagem.',
+          'todas': 'Qualquer uma das doze — nó terminal, não se entra por ele.',
         },
         'tonica-de-ouvido': {
           triades: 'Deixa de reconhecer e passa a produzir: o acorde soa, você canta a fundamental. Quem julga é você.',

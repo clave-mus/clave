@@ -36,6 +36,7 @@ const STABLE_IDS = [
   // fazia esse caminho. Nasce rascunho.
   'tocar-o-que-esta-escrito',
   'melodia-de-ouvido', 'ouvido-escala', 'ouvido-celulas', 'reconhecer-padroes-escala', 'ritmo-ouvido',
+      'baixo-de-ouvido',
 ];
 
 const assuntos: [string, Assunto][] = [

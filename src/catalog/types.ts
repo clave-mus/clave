@@ -388,6 +388,22 @@ export interface SoundContent {
    * o acorde da pergunta (Paulo, 12/11/2026).
    */
   arpejaveis?: number[];
+  /**
+   * **Grupos que começam JUNTO com o anterior**, em vez de depois dele.
+   *
+   * Nasceu em 16/12, do pedido dele de ouvir *"o som de contrabaixo fazendo o baixo, não
+   * necessariamente só o piano"*: o baixo e o acorde têm de **soar ao mesmo tempo com timbres
+   * diferentes**, e `vozPorGrupo` dá timbre por grupo enquanto grupos tocam em sequência. Sem isto,
+   * dois timbres simultâneos eram impossíveis — o baixo saía antes ou depois do acorde.
+   *
+   * A alternativa era timbre por nota dentro do grupo. Esta é mais geral e mexe num lugar só: serve
+   * também a drone sob um acorde, a uma segunda voz, e a qualquer coisa que precise de duas naturezas
+   * de som no mesmo instante.
+   *
+   * **O relógio anda pelo grupo mais longo**, não pelo último: um baixo sustentado sob um arpejo não
+   * encurta o arpejo, e um arpejo longo não corta o baixo.
+   */
+  comAnterior?: number[];
 }
 
 /** Um pedaço do som que a pessoa pode repetir sozinho. */

@@ -119,6 +119,17 @@ export const CAMINHOS: readonly Caminho[] = [
             no('ouvido-acorde', 'dominantes-alterados'),
             no('ouvido-acorde', 'tudo'),
           ] },
+          /**
+           * **A nota no baixo** (16/12): você reconhece o acorde, agora localize o baixo dele. Os cinco
+           * nós são os três estágios que o Paulo descreveu, mais a abertura em tríades e o fim cromático.
+           */
+          { id: 'nota-no-baixo', nos: [
+            no('baixo-de-ouvido', 'do-acorde'),
+            no('baixo-de-ouvido', 'do-acorde-tetrades'),
+            no('baixo-de-ouvido', 'da-escala'),
+            no('baixo-de-ouvido', 'de-fora'),
+            no('baixo-de-ouvido', 'todas'),
+          ] },
           { id: 'fundamental-cantada', nos: [
             no('tonica-de-ouvido', 'triades'),
             no('tonica-de-ouvido', 'tetrades'),
