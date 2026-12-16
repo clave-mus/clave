@@ -94,7 +94,7 @@ declaração mora, não redesenho do ambiente.
 > decidir *o que* ele expõe é escopo, não nome. É o único item de Ouvido sem nó.
 >
 > ⚠️ **Os nomes foram escolhidos sem o Paulo**, na noite de 15–16/12, sob autorização explícita dele —
-> e estão registrados em [decisoes-provisorias.md](../decisoes-provisorias.md) como `P10` a `P13`,
+> e estão registrados em [decisoes-provisorias.md](../decisoes-provisorias.md) como `P12` a `P15`,
 > à espera de aval. Renomear é barato; trocar o `id` não é.
 
 ---

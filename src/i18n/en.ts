@@ -228,7 +228,7 @@ const en: Shape<typeof pt> = {
     noTrilho: 'This step is part of {caminho}.',
     foraDoTrilho: 'You changed the settings, so you are no longer on this step. The path carries on from where you left it.',
     anterior: 'Back: {passo}',
-    proximo: 'Next: {passo}',
+    proximo: 'Continue: {passo}',
     trocaDeSecao: 'Go to {secao}',
     semProximo: 'Last step of this path.',
   },

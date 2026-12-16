@@ -7,6 +7,10 @@
 > e com prazo**, não uma revogação — e o preço dela é este arquivo: **toda escolha que normalmente
 > exigiria a conversa está aqui**, com o que foi decidido, por quê, e **o que custa reverter**.
 >
+> ⚠️ **A numeração deste arquivo é por noite, e já colidiu uma vez:** as entradas de 15–16/12 nasceram
+> como `P10`–`P14` sobre as de 03/11, que já usavam `P10` e `P11`. Renumeradas para `P12`–`P16`. Quem
+> acrescentar entrada aqui: confira o último número do arquivo inteiro, não o da sua seção.
+>
 > **Como usar:** cada entrada se resolve de um de três jeitos — *aprovada* (vira decisão numerada em
 > [decisoes.md](decisoes.md) e sai daqui), *revertida* (o código volta, e o motivo fica em
 > [guardados.md](guardados.md)), ou *alterada*. Nada aqui é definitivo até você passar o olho.
@@ -263,7 +267,7 @@ antes dos tópicos novos, e descrição desatualizada é a mesma coisa que descr
 > é o que está abaixo. Nenhuma entrada aqui publica exercício: tudo que mexi segue `rascunho` ou
 > `legado`, como estava.
 
-## P10 · Os cinco atalhos do Mãos livres, e os cinco das Relações
+## P12 · Os cinco atalhos do Mãos livres, e os cinco das Relações
 
 **O que eu decidi:** nomes e recortes dos atalhos de dois itens que não tinham nenhum.
 
@@ -286,7 +290,7 @@ nada aponta para ele. **Mudar o `id` é caro**: rotina salva, tentativa gravada 
 para ele, e `FORA_DO_CAMINHO`/`caminho.ts` precisariam acompanhar. Mudar o *recorte* (quais
 configurações cada atalho leva) é barato: é uma linha em `ambientes.ts`.
 
-## P11 · Os presets do backing migraram para o catálogo
+## P13 · Os presets do backing migraram para o catálogo
 
 **O que eu decidi:** `backing` passou a declarar uma configuração `preset` (seis opções) e os seis
 atalhos correspondentes, exatamente no desenho que o `ritmo` já usava.
@@ -307,7 +311,7 @@ em vez de reescritos.
 `?p=` nunca deixou de funcionar — **há caminho de código conferido para os três** (`presetId` da tela,
 `settings.preset` da etapa, `?p=` do link).
 
-## P12 · A linha "Sem veredito" no Caminho de ouvido
+## P14 · A linha "Sem veredito" no Caminho de ouvido
 
 **O que eu decidi:** os 16 atalhos novos entraram numa linha nova, `sem-veredito`, marcada
 `foraDoEixo`, com três seções — *Sem olhar e sem responder* (`maos-livres`), *A nota contra o campo
@@ -324,7 +328,7 @@ visão não deixa juntar atividade, autoavaliação e evidência validada.
 **O que custa reverter:** barato — é um bloco em `caminho.ts` e um bloco de texto nos dois
 `content.*.ts`. O teste de cobertura volta a acusar os 16 como "sem lugar", que é o aviso correto.
 
-## P13 · O `explorar-padroes-escala` ficou de fora, de propósito
+## P15 · O `explorar-padroes-escala` ficou de fora, de propósito
 
 **O que eu NÃO fiz, e por quê:** a `CA-1` listava quatro itens; eu entreguei três. O
 `explorar-padroes-escala` tem **zero configuração declarada**, então dar-lhe atalhos exige antes decidir
@@ -334,7 +338,7 @@ exatamente o tipo de "enquanto eu estava aqui, aproveitei para" que o `CLAUDE.md
 **Fica como está:** é o único item de Ouvido sem nó no Caminho, e está registrado assim no
 [catalogo-hoje.md](catalogo-hoje.md).
 
-## P14 · Dois consertos de infraestrutura, que não são produto
+## P16 · Dois consertos de infraestrutura, que não são produto
 
 Registro por transparência, não por precisarem de aval — são "como testar", que o `CLAUDE.md` põe
 explicitamente fora da regra nº 1.
