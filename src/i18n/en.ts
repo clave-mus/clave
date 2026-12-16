@@ -216,6 +216,7 @@ const en: Shape<typeof pt> = {
     hereItIsName: 'It was {note}. Check against where you played.',
     count: '{n} so far',
   },
+
   review: {
     banner: 'Review mode: you are seeing drafts that nobody else sees.',
     exit: 'Exit',
@@ -276,6 +277,16 @@ const en: Shape<typeof pt> = {
     carouselHint: 'Drag sideways, or tap a side card to switch. The one in the middle has gone longest without practice.',
   },
   presets: {
+    bolsoIntervalos: 'Intervals only',
+    bolsoAcordes: 'Chord qualities only',
+    bolsoGraus: 'Degrees over the chord only',
+    bolsoEscalas: 'Scales and modes',
+    bolsoTudo: 'Everything mixed',
+    relacoesMaiorTriades: 'Major field, triads',
+    relacoesMaiorTetrades: 'Major field, seventh chords',
+    relacoesMenor: 'Minor field',
+    relacoesHarmonica: 'Harmonic minor field',
+    relacoesCromatico: 'With notes from outside the scale',
     acordeComNona: 'Sevenths and the ninth',
     acordeAlterados: 'Altered dominants',
     acordeComSexta: 'Triads and sixth chords',
@@ -764,6 +775,7 @@ const en: Shape<typeof pt> = {
     presetBassStaff: 'Bass clef: whole staff',
   },
   backing: {
+    presets: 'Where to start',
     surprise: 'Surprise: draw and hide',
     draw: 'Draw',
     drawNow: 'Draw now',

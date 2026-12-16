@@ -216,6 +216,7 @@ const pt = {
     hereItIsName: 'Era {note}. Confira se era onde você tocou.',
     count: '{n} até agora',
   },
+
   review: {
     banner: 'Modo de revisão: você está vendo rascunhos, que ninguém mais vê.',
     exit: 'Sair',
@@ -276,6 +277,16 @@ const pt = {
     carouselHint: 'Arraste para o lado, ou toque numa lateral para trocar. A rotina do meio é a que está há mais tempo sem prática.',
   },
   presets: {
+    bolsoIntervalos: 'Só intervalos',
+    bolsoAcordes: 'Só qualidades de acorde',
+    bolsoGraus: 'Só graus sobre o acorde',
+    bolsoEscalas: 'Escalas e modos',
+    bolsoTudo: 'Tudo misturado',
+    relacoesMaiorTriades: 'Campo maior, tríades',
+    relacoesMaiorTetrades: 'Campo maior, tétrades',
+    relacoesMenor: 'Campo menor',
+    relacoesHarmonica: 'Campo da menor harmônica',
+    relacoesCromatico: 'Com notas de fora da escala',
     acordeComNona: 'Tétrades e a nona',
     acordeAlterados: 'Dominantes alterados',
     acordeComSexta: 'Tríades e acordes com sexta',
@@ -764,6 +775,7 @@ const pt = {
     presetBassStaff: 'Clave de fá: pauta toda',
   },
   backing: {
+    presets: 'Por onde começar',
     surprise: 'Surpresa: sorteia e esconde',
     draw: 'Sortear',
     drawNow: 'Sortear agora',

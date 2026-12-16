@@ -27,7 +27,12 @@ const STYLE_NAMES: Record<Style, MessageKey> = {
   swing: 'backing.styleSwing', shuffle: 'backing.styleShuffle', valsa: 'backing.styleWaltz', nenhum: 'backing.styleNone',
 };
 
-export default function Backing({ presetId }: { presetId?: string }) {
+/**
+ * `settings.preset` vem da **etapa de rotina ou do nó do Caminho** (CA-1), e `presetId` continua
+ * vindo da tela; `?p=` segue valendo como sempre, porque link salvo é endereço que saiu do controle
+ * do app. Os três apontam para a mesma lista.
+ */
+export default function Backing({ presetId, settings: daEtapa }: { presetId?: string; settings?: Record<string, unknown> }) {
   const [params] = useSearchParams();
   const naming = useNaming();
   const conv = useLocale();
@@ -37,7 +42,8 @@ export default function Backing({ presetId }: { presetId?: string }) {
    * De onde vem o estado inicial, nesta ordem: **o preset pedido** (rota ou `?p=`, que é intenção
    * explícita), o que ficou **guardado** da última vez, e só então o primeiro preset.
    */
-  const pedido = PRESETS.find(p => p.id === (presetId ?? params.get('p')));
+  const pedidoId = presetId ?? (typeof daEtapa?.preset === 'string' ? daEtapa.preset : null) ?? params.get('p');
+  const pedido = PRESETS.find(p => p.id === pedidoId);
   const guardado = useStore(s => s.settings[GUARDADO]);
   const salvo = pedido ? null : lerGuardado(guardado?.progressao);
   const initial = pedido ?? PRESETS[0];
