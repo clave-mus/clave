@@ -32,7 +32,7 @@ As perguntas a fazer:
 | Compartilhar rotina **por link** | Comunidade, perfis, comentários, feed |
 | Catálogo **largo** (decisão 48), construído sobre oito motores | Paridade entre áreas |
 | Três abas: Praticar · Catálogo · Perfil | Progresso como aba |
-| Portas por objetivo | Trilhas de aprendizado |
+| Portas por objetivo **e o Caminho** (decisões 111 e 112) | Curso do zero para iniciante absoluto |
 | Variação automática por sugestão | Diagnóstico de padrões de erro, recomendação automática |
 | Afinador, microfone (voz e ritmo relativo) e MIDI — **opcionais e experimentais** | Ritmo alinhado ao clique; polifonia por microfone |
 | Notas curtas de teoria dentro dos exercícios | Aulas longas novas, vídeos |
@@ -94,7 +94,7 @@ Oito portas (decisão 20): Dominar as notas no instrumento · Melhorar o ouvido 
 entender harmonia · Aprender teoria musical · Aprender a ler partitura · Melhorar ritmo e groove ·
 Melhorar técnica e precisão · O que prepara o improviso.
 
-Mais a saída **"Não sei por onde começar"**, que leva ao diagnóstico.
+Mais a saída **"Não sei por onde começar"**, que leva ao **Caminho** (decisão 112 — o diagnóstico morreu).
 
 ### Portas secundárias
 
@@ -185,19 +185,19 @@ que sai do controle do app.
 
 ---
 
-## Onboarding e nivelamento
+## Onboarding
 
 1. Instrumento e afinação.
 2. Até três objetivos, da mesma lista de oito da porta por objetivo.
-3. **Desafios diagnósticos:** para cada objetivo, 4 a 6 itens em duas ou três configurações de
-   dificuldade, **usando exercícios que já existem**.
-4. Resultado **por objetivo e habilidade, nunca um nível único**. O app **sugere** rotinas e a
-   configuração inicial delas.
 
-**Pulável sem penalidade:** quem pula não é marcado como iniciante e nada é bloqueado; a estimativa
-só começa com menos evidência.
+E só. **O nivelamento morreu na decisão 112** (16/12/2026): o passo 3 era um diagnóstico por objetivo,
+nunca construído, e quem responde "por onde eu começo" passou a ser **o Caminho** — que faz isso **sem
+medir ninguém**, que era o custo embutido do diagnóstico.
 
-**Nunca** rotula a pessoa. Nada de "você é intermediário" nem de persona na tela.
+**Pulável sem penalidade:** quem pula não é marcado como iniciante e nada é bloqueado.
+
+**Nunca** rotula a pessoa. Nada de "você é intermediário" nem de persona na tela. Isto não dependia do
+diagnóstico e continua valendo em todo o app.
 
 ---
 

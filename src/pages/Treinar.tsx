@@ -210,14 +210,14 @@ function PorObjetivo({ mobileOnly, revisao, stats, aberto, alternar, irParaOCami
   return (
     <>
       {portas.map(porta => {
-        if (porta.diagnostico) {
+        if (porta.levaAoCaminho) {
           /**
            * A nona entrada não é uma porta por objetivo — é a saída para quem não sabe escolher, e
            * por isso é um cartão e não uma seção que abre.
            *
            * **Desde a decisão 111 ela leva ao Caminho**, e não mais ao onboarding de duas perguntas,
            * que devolvia a pessoa exatamente onde ela estava perdida. O nivelamento da decisão 22
-           * nunca foi construído; se ele morre ou convive com o Caminho é a questão `A11`.
+           * nunca foi construído e **morreu na decisão 112**: não há mais segundo destino possível.
            */
           return (
             <section key={porta.id} className="sec mod">

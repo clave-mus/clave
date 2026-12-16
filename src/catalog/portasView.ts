@@ -20,4 +20,4 @@ export const itensDaPorta = (p: Porta, revisao: boolean, portao?: boolean): stri
  * enche depois. Some só a porta que ficaria **vazia**, porque porta sem nada atrás é promessa falsa.
  */
 export const portasVisiveis = (revisao: boolean, portao?: boolean): Porta[] =>
-  PORTAS.filter(p => p.diagnostico || itensDaPorta(p, revisao, portao).length > 0);
+  PORTAS.filter(p => p.levaAoCaminho || itensDaPorta(p, revisao, portao).length > 0);

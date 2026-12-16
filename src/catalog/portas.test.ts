@@ -11,7 +11,7 @@ import enContent from '../i18n/content.en';
 
 const TODOS = [...EXERCISES, ...AMBIENTES];
 const ids = TODOS.map(i => i.id);
-const porObjetivo = PORTAS.filter(p => !p.diagnostico);
+const porObjetivo = PORTAS.filter(p => !p.levaAoCaminho);
 
 describe('as portas apontam para itens que existem', () => {
   it('todo id de item está no catálogo', () => {
@@ -52,10 +52,10 @@ describe('a regra da decisão 20: pelo menos 4 itens por porta', () => {
     expect(porObjetivo.filter(p => p.abaixoDoMinimoPorOra).map(p => p.id)).toEqual(['teoria']);
   });
 
-  it('a entrada do nivelamento é a única sem itens, e é a única marcada como diagnóstico', () => {
+  it('a saída "não sei por onde começar" é a única sem itens, e a única que leva ao Caminho', () => {
     const semItens = PORTAS.filter(p => p.itens.length === 0).map(p => p.id);
     expect(semItens).toEqual(['comecar']);
-    expect(PORTAS.filter(p => p.diagnostico).map(p => p.id)).toEqual(['comecar']);
+    expect(PORTAS.filter(p => p.levaAoCaminho).map(p => p.id)).toEqual(['comecar']);
   });
 
   it('há exatamente uma porta em destaque (o carro-chefe)', () => {
@@ -78,10 +78,10 @@ describe('o portão de publicação vale nas portas', () => {
   // depois. Vazia, sim — porta sem nada atrás é promessa falsa.
   it('nenhuma porta fica vazia para quem usa, e nenhuma é escondida por ser pequena', () => {
     for (const p of portasVisiveis(false)) {
-      if (!p.diagnostico) expect(itensDaPorta(p, false).length, p.id).toBeGreaterThan(0);
+      if (!p.levaAoCaminho) expect(itensDaPorta(p, false).length, p.id).toBeGreaterThan(0);
     }
     for (const p of portasVisiveis(false, true)) {
-      if (!p.diagnostico) expect(itensDaPorta(p, false, true).length, p.id).toBeGreaterThan(0);
+      if (!p.levaAoCaminho) expect(itensDaPorta(p, false, true).length, p.id).toBeGreaterThan(0);
     }
     expect(portasVisiveis(false).map(p => p.id)).toEqual([...PORTA_IDS]);
   });

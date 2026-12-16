@@ -41,7 +41,7 @@ export default function Onboarding() {
         <div style={{ display: 'grid', gap: 12 }}>
           <p className="muted">{t('onboarding.pickMany')}</p>
           {/* A entrada do nivelamento não é um objetivo que se marque: fica fora desta lista. */}
-          <div className="row">{PORTAS.filter(p => !p.diagnostico).map(p => (
+          <div className="row">{PORTAS.filter(p => !p.levaAoCaminho).map(p => (
             <Chip key={p.id} title={p.apoio} on={profile.goals.includes(p.id)}
               onClick={() => updateProfile({ goals: profile.goals.includes(p.id) ? profile.goals.filter(x => x !== p.id) : [...profile.goals, p.id] })}>{p.name}</Chip>
           ))}</div>

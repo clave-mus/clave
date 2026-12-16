@@ -39,7 +39,7 @@ export default function Perfil() {
 
         <section>
           <SecTitle>{t('profile.goals')}</SecTitle>
-          <div className="row">{PORTAS.filter(p => !p.diagnostico).map(p => (
+          <div className="row">{PORTAS.filter(p => !p.levaAoCaminho).map(p => (
             <Chip key={p.id} title={p.apoio} on={profile.goals.includes(p.id)} onClick={() => toggleGoal(p.id)}>{p.name}</Chip>
           ))}</div>
         </section>

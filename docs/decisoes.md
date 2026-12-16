@@ -302,6 +302,12 @@ constrangedor e errado.
 
 ### 22 · Nivelamento sugere, não decide
 
+> **Superada em parte pela [112](#112--o-nivelamento-morre-e-trilha-de-aprendizado-passa-a-entrar)
+> (16/12/2026): o diagnóstico morreu.** O que vale desta decisão é o princípio — resultado por
+> objetivo e nunca um nível único, pulável sem penalidade, e nunca rotular a pessoa. A porta "Não sei
+> por onde começar" leva ao Caminho.
+
+
 Um diagnóstico curto por objetivo, com itens em duas ou três configurações de dificuldade, usando
 exercícios que já existem. O resultado **sugere** rotinas e configuração inicial. É **pulável sem
 penalidade**: quem pula não é marcado como iniciante e nada é bloqueado.
@@ -2321,8 +2327,45 @@ Três documentos ficam desatualizados, e o que vale é esta decisão (ver [camad
   *(Correção registrada: a decisão 100 diz que há teste recusando nome com número, "nível", "básico",
   "avançado", "fácil" ou "difícil". **Esse teste não existe no código.** Só o documento impede.)*
 - **A decisão 22 reservou a porta "Começar" para um nivelamento que nunca foi construído** — hoje ela
-  leva ao onboarding e devolve a pessoa onde ela estava perdida. Agora leva ao Caminho. Se o
-  nivelamento morre ou se os dois convivem é escolha do Paulo, e está em aberto como `A11`.
+  leva ao onboarding e devolve a pessoa onde ela estava perdida. Agora leva ao Caminho. ✅ **Resolvido
+  na decisão 112 (16/12): o nivelamento morre**, e `A5` morre com ele.
+
+---
+
+### 112 · O nivelamento morre, e "trilha de aprendizado" passa a entrar
+
+Duas decisões do Paulo em 16/12/2026, as duas abertas pela 111.
+
+**O nivelamento morre.** `A11` resolvido: *"nivelamento morre"*. O diagnóstico curto por objetivo que a
+decisão 22 reservou **nunca foi construído**, e a porta "Não sei por onde começar" passou a levar ao
+Caminho. Não há mais um segundo lugar para onde ela possa levar.
+
+**O que morre junto, e é a parte que ninguém tinha notado:** `A5` — *"calibração do diagnóstico: qual
+configuração corresponde a qual ponto de partida"* — existia só para o diagnóstico. Sai de "Em aberto"
+sem ser respondida, porque a pergunta deixou de existir.
+
+**O que NÃO morre:** o onboarding de duas perguntas (instrumento e objetivos) fica. Ele nunca foi o
+nivelamento; o nivelamento era o passo 3, os "desafios diagnósticos".
+
+**Motivo:** o Caminho faz o que o diagnóstico prometia — responder "por onde eu começo" — e faz **sem
+medir ninguém**, que era o custo embutido do diagnóstico. A decisão 22 dizia que o nivelamento
+*sugere, não decide*; o Caminho sugere sem sequer precisar olhar a pessoa.
+
+**Substitui:** a decisão 22, na parte do diagnóstico. O que ela tem de princípio — *resultado por
+objetivo, nunca um nível único; pulável sem penalidade; nunca rotular a pessoa* — não dependia dele e
+continua valendo em todo o resto do app.
+
+---
+
+**"Trilhas de aprendizado" entra.** Estava na coluna *Não entra* do escopo do beta, e o Paulo decidiu
+em 16/12: *"agora trilhas de aprendizado entra sim"*. O que entra é **o Caminho**, com as propriedades
+que a 111 fixou: ordem sugerida, só de leitura, sem nó trancado, sem nó concluído, sem rótulo sobre
+quem usa.
+
+**O que continua fora, e a distinção importa:** *"iniciantes absolutos e trilhas de curso completas"*,
+que seguem fora em [visao.md](visao.md) e [guardados.md](guardados.md). São outra coisa — curso do zero
+que ensina conteúdo —, e o público continua sendo o **iniciante naquele assunto**, que foi a escolha
+dele na primeira rodada do grill da 111.
 
 ---
 
@@ -2334,13 +2377,11 @@ Decisões que ainda não foram tomadas, com quem precisa decidir.
 
 | # | Questão | Quem decide | Bloqueia |
 |---|---|---|---|
-| A5 | **Calibração do diagnóstico** — qual configuração corresponde a qual ponto de partida | time, corrigido no beta | `D4` |
 | A6 | **Limiar da variação automática** — quantos acertos, em quantas sessões | time, calibrado no beta | nada: é uma constante num arquivo |
 | A7 | **Microfone nos exercícios** — entra se o time se empolgar; não está no caminho crítico | time | nada |
 | A8 | **Biblioteca pública de rotinas** — desenhada no beta, construída depois | Paulo | nada |
 | C7 | **Convenção de canhoto no desenho do braço.** `C1` a `C6` foram resolvidos em 03/11 (decisões 60, 69, 73 a 76). Este **não é falta de decisão: é falta de pessoa** — ninguém no time é canhoto, e espelhar errado produz um braço que parece certo para destros e é inútil para quem usa. Implementar como opção de perfil e **não afirmar convenção** até alguém canhoto conferir | um canhoto de verdade | o desenho de braço espelhado |
 | A10 | **Tipografia definitiva** — Instrument Sans é a escolha atual; vale conferir no uso real | Paulo | nada |
-| A11 | **O nivelamento morre ou convive com o Caminho?** A porta "Começar" era o lugar reservado para o diagnóstico da decisão 22, e nunca teve um. A decisão 111 a faz levar ao Caminho. Um diagnóstico curto que *sugere por onde entrar no Caminho* ainda faz sentido — ou o mapa já basta | Paulo | nada: a porta funciona com o Caminho |
 
 ## Pendências fora do código
 
