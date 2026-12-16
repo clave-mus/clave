@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { EXERCISES } from './catalog';
 import { isSeries, type Ctx, type SeriesItem, type SettingValue } from './types';
 import { resolveParams } from './params';
-import { regiao } from './helpers';
 import { translate, type MessageKey, type Vars } from '../i18n';
 
 const def = EXERCISES.filter(isSeries).find(e => e.id === 'baixo-de-ouvido') as SeriesItem;
@@ -14,6 +13,8 @@ const ctx: Ctx = {
   naming: 'pt', conv: 'pt', t: (k: MessageKey, v?: Vars) => translate('pt', k, v),
   params: resolveParams('baixo', { key: { tonic: 0, mode: 'maior' } } as never),
 };
+/** Os doze rótulos, na ordem dos semitons — é por eles que a alternativa vira classe de altura. */
+const GRAUS = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
 const perguntas = (s: Record<string, SettingValue>, n = 120) =>
   Array.from({ length: n }, () => def.make({ ...def.defaults, ...s } as never, ctx));
 /** O baixo é o grupo com voz de baixo; o acorde é o outro. */
@@ -32,27 +33,26 @@ describe('o som', () => {
   });
 
   /**
-   * **O defeito que só apareceu ouvindo.** A primeira versão subia só o acorde para abrir espaço, e
-   * saía acorde quatro oitavas acima do baixo — duas coisas desconexas, não um acorde com um baixo.
+   * **Cada um no seu registro, e isso é o redesenho.** O baixo num baixo de quatro cordas (Mi1–Sol2) e
+   * o acorde numa região média de teclado. Antes o baixo saía entre Dó3 e Dó4 porque obedecia à faixa
+   * de prática, e o Paulo ouviu: *"a ideia não era ser nas oitavas que o baixo faz? mais graves?"*.
    */
-  it('o acorde fica a no máximo duas oitavas do baixo', () => {
+  it('o baixo soa em registro de baixo, e o acorde bem acima dele', () => {
     for (const q of perguntas({})) {
       const { baixo, acorde } = partes(q);
-      expect(Math.min(...acorde) - baixo, `vão grande demais`).toBeLessThanOrEqual(24);
+      expect(baixo, 'baixo fora da extensão de um baixo de quatro cordas').toBeGreaterThanOrEqual(28);
+      expect(baixo).toBeLessThanOrEqual(43);
+      expect(Math.min(...acorde), 'acorde baixo demais').toBeGreaterThanOrEqual(55);
     }
   });
 
   /**
-   * **O piso é duro; o teto cede.** É o que `caberNaFaixa` já faz, e aqui a razão é física: um acorde
-   * com um baixo embaixo ocupa umas duas oitavas, e quando a região é mais estreita que isso alguma
-   * coisa tem de ceder. Ceder pelo teto é o certo — uma nota grave demais some no alto-falante do
-   * celular, e a nota grave aqui **é a pergunta**.
+   * **Este item não respeita região, e declara isso.** Registro de baixo é propriedade do instrumento,
+   * não da faixa de prática — e `respeita: []` é o que torna a exceção honesta em vez de silenciosa.
+   * A lista de `contexto-musical.test.ts` carrega o motivo por extenso.
    */
-  it('nada soa abaixo do piso da região', () => {
-    const { lo } = regiao(ctx);
-    for (const q of perguntas({})) {
-      expect(Math.min(...q.sound!.groups.flat())).toBeGreaterThanOrEqual(lo);
-    }
+  it('o item declara que não respeita região nem tonalidade', () => {
+    expect(def.respeita ?? []).toEqual([]);
   });
 
   // Junto: um instante só, e dois timbres nele. É o que `comAnterior` destravou.
@@ -81,63 +81,65 @@ describe('o som', () => {
   });
 });
 
-describe('os três estágios', () => {
-  const grausDe = (material: string) => new Set(perguntas({ material }, 200).map(q => String((q.expected as { id: string }).id)));
-
-  it('estágio 1: o baixo é sempre uma nota do acorde', () => {
-    // Tríades diatônicas de dó maior: as classes possíveis são as da escala.
-    const graus = grausDe('do-acorde');
-    expect([...graus].every(g => !g.startsWith('♭')), `saiu cromático: ${[...graus]}`).toBe(true);
-  });
-
-  it('estágio 3: o baixo é sempre de fora da escala', () => {
-    const graus = grausDe('de-fora');
-    expect([...graus].every(g => g.startsWith('♭')), `saiu diatônico: ${[...graus]}`).toBe(true);
-  });
-
+describe('os dois estágios', () => {
   /**
-   * **Comparar conjuntos de resposta não distingue os estágios**, e isso foi um teste mal desenhado
-   * meu: ao longo de 200 sorteios, as notas dos acordes cobrem a escala inteira, e as notas da escala
-   * fora dos acordes também. A distinção é **por pergunta**, e é esta.
+   * **Só dois, e a simplificação é dele:** *"podemos parar de falar em notas 'naturais' e 'de fora'.
+   * apenas notas do acorde ou de fora"*. Isso dissolveu a questão de qual modo serve a qual qualidade
+   * — medindo em graus a partir da fundamental do acorde, a nona é "2" e ninguém afirma modo nenhum.
+   *
+   * A conta é por **classe de altura**, nunca pelo rótulo: num acorde menor a terça é `♭3`, então
+   * "sem bemol" não distingue estágio nenhum. Foi exatamente assim que a primeira versão do teste
+   * errou.
    */
-  it('estágio 1 o baixo está no acorde que soou; estágio 2 está na escala e FORA dele', () => {
-    const classes = (q: ReturnType<SeriesItem['make']>) => {
-      const { baixo, acorde } = partes(q);
-      return { baixo: ((baixo % 12) + 12) % 12, acorde: new Set(acorde.map(m => ((m % 12) + 12) % 12)) };
-    };
-    for (const q of perguntas({ material: 'do-acorde' }, 120)) {
+  const classes = (q: ReturnType<SeriesItem['make']>) => {
+    const { baixo, acorde } = partes(q);
+    return { baixo: ((baixo % 12) + 12) % 12, acorde: new Set(acorde.map(m => ((m % 12) + 12) % 12)) };
+  };
+
+  it('do acorde: o baixo está sempre no acorde que soou', () => {
+    for (const q of perguntas({ material: 'do-acorde' }, 200)) {
       const { baixo, acorde } = classes(q);
       expect(acorde.has(baixo), `o baixo ${baixo} não está no acorde`).toBe(true);
     }
-    for (const q of perguntas({ material: 'da-escala' }, 120)) {
+  });
+
+  it('de fora: o baixo nunca está no acorde que soou', () => {
+    for (const q of perguntas({ material: 'de-fora' }, 200)) {
       const { baixo, acorde } = classes(q);
       expect(acorde.has(baixo), `o baixo ${baixo} está no acorde, e não deveria`).toBe(false);
     }
   });
 
-  /**
-   * **Só o campo diatônico.** `materialDoCampo` devolve os graus do campo E os empréstimos; sem
-   * filtrar, o estágio mais gentil sorteava sobre `♭II` e `ii°`. Medido ouvindo.
-   */
-  it('nenhum acorde emprestado, em nenhum estágio', () => {
-    for (const material of ['do-acorde', 'da-escala', 'de-fora', 'todas']) {
-      for (const q of perguntas({ material }, 60)) {
-        const roman = q.reveal.split('·')[1]?.trim() ?? '';
-        expect(roman.startsWith('♭'), `${material}: saiu ${roman}`).toBe(false);
-      }
-    }
+  /** Com fundamental sorteada, "a terça" não é sempre o mesmo Mi — senão dava para responder por
+   *  altura absoluta, sem ouvir função nenhuma. */
+  it('a fundamental passeia pelas doze, e fixa trava em dó', () => {
+    const raizes = (f: string) => new Set(perguntas({ fundamental: f }, 200).map(q => {
+      const { acorde } = partes(q);
+      return ((Math.min(...acorde) % 12) + 12) % 12;
+    }));
+    expect(raizes('sorteada').size).toBeGreaterThanOrEqual(10);
+    expect([...raizes('fixa')]).toEqual([0]);
   });
 });
 
 describe('as alternativas', () => {
-  /** Distrator tem de ser resposta que o gerador poderia ter dado — senão entrega por eliminação. */
+  /**
+   * **O distrator tem de ser resposta que o gerador poderia ter dado.** Num nó de notas do acorde,
+   * oferecer um grau de fora entregaria a resposta por eliminação — e vice-versa. A conta é por classe
+   * de altura contra o acorde que soou, não pelo rótulo.
+   */
   it('toda alternativa pertence ao mesmo estágio da resposta certa', () => {
-    for (const material of ['do-acorde', 'de-fora']) {
-      const cromatica = material === 'de-fora';
-      for (const q of perguntas({ material }, 60)) {
+    for (const material of ['do-acorde', 'de-fora'] as const) {
+      const noAcorde = material === 'do-acorde';
+      for (const q of perguntas({ material }, 80)) {
         if (q.surface.kind !== 'choices') continue;
+        const { acorde } = partes(q);
+        const pcs = new Set(acorde.map(m => ((m % 12) + 12) % 12));
+        const fundamental = ((Math.min(...acorde) % 12) + 12) % 12;
         for (const o of q.surface.options) {
-          expect(o.id.startsWith('♭'), `${material}: alternativa ${o.id}`).toBe(cromatica);
+          const semi = GRAUS.indexOf(o.id);
+          expect(semi, `rótulo desconhecido: ${o.id}`).toBeGreaterThanOrEqual(0);
+          expect(pcs.has((fundamental + semi) % 12), `${material}: alternativa ${o.id}`).toBe(noAcorde);
         }
       }
     }

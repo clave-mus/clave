@@ -154,11 +154,10 @@ const enContent: Shape<typeof ptContent> = {
           tudo: 'All thirteen qualities together — a terminal node, not a way in.',
         },
         'baixo-de-ouvido': {
-          'do-acorde': 'The chord sounds with one of its own notes in the bass, played on a bass: say which degree. This is recognising inversions by ear.',
-          'do-acorde-tetrades': 'With sevenths: one more chord tone that can sit underneath.',
-          'da-escala': 'Now the bass is a scale note that is not in the chord — the slash chord, like C/D.',
-          'de-fora': 'And now from outside the scale: chromatic pedal, passing bass.',
-          'todas': 'Any of the twelve — a terminal node, not a way in.',
+          triades: 'A chord sounds with one of its own notes in the bass, played on a bass: say which degree of the chord it is. This is recognising inversions by ear.',
+          tetrades: 'With sevenths: one more degree that can sit underneath.',
+          'de-fora': 'Now the bass is a note that is not in the chord.',
+          todas: 'Inside and outside mixed — a terminal node, not a way in.',
         },
         'tonica-de-ouvido': {
           triades: 'You stop recognising and start producing: the chord sounds, you sing the root. You are the judge.',

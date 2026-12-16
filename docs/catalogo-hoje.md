@@ -15,7 +15,7 @@
 > revisão** do Paulo. Lá o recorte é "o que falta conferir"; aqui é "o que tem".
 >
 > E não é o **Caminho** (decisões 111 e 112), que é uma **ordem sugerida** sobre parte deste estoque —
-> 109 dos 130 atalhos, todos de Ouvido. A ordem e a razão de cada passo ficam em
+> 108 dos 129 atalhos, todos de Ouvido. A ordem e a razão de cada passo ficam em
 > `src/catalog/caminho.ts` e em `src/i18n/content.*.ts`; aqui o inventário não ordena nada.
 
 > ### Como ele não envelhece
@@ -38,7 +38,7 @@
 | | |
 |---|---|
 | **Itens** | **37** — 25 séries, 9 tarefas, 3 ambientes |
-| **Atalhos (presets)** | **130**, em 22 dos 37 itens |
+| **Atalhos (presets)** | **129**, em 22 dos 37 itens |
 | **Configurações declaradas** | **222** no total |
 | **Publicação** | 3 publicados · 19 legados · 15 rascunhos |
 
@@ -46,13 +46,13 @@ Por área (as cinco decididas em 19–20/11, `src/data/modules.ts`):
 
 | Área | Itens | Atalhos |
 |---|---|---|
-| **Ouvido** | 17 | 109 |
+| **Ouvido** | 17 | 108 |
 | **Leitura** | 7 | 13 |
 | **Mapear o instrumento** | 6 | 8 |
 | **Técnica** | 5 | 0 |
 | **Teoria** | 2 | 0 |
 
-**O catálogo é, hoje, um catálogo de ouvido.** 17 dos 37 itens e 109 dos 130 atalhos estão numa área
+**O catálogo é, hoje, um catálogo de ouvido.** 17 dos 37 itens e 108 dos 129 atalhos estão numa área
 só — e é a área que o beta diz ser a aposta, então o desequilíbrio é escolha, não descuido. Mas é
 desequilíbrio, e fica registrado aqui para quem for desenhar navegação em cima disto.
 
@@ -86,7 +86,7 @@ entrada do item**: quem abre sem nada salvo cai nele, settings e tonalidade junt
 
 ---
 
-## Ouvido · 17 itens, 109 atalhos
+## Ouvido · 17 itens, 108 atalhos
 
 ### Séries
 
@@ -120,17 +120,20 @@ qualidades · Maior e menor · Só tríades · Só tétrades · Com suspensos ·
 tonalidade livre · Tétrades em voicings de piano.
 
 **`baixo-de-ouvido` — Que nota está no baixo?** · série · **rascunho** · 4 configurações ·
-determinístico · respeita tonalidade e região · ônibus, instrumento
-> Um acorde soa com uma nota no baixo, com som de baixo. Diga que grau da tonalidade essa nota é —
-> começando pelas notas do próprio acorde.
+determinístico · **não respeita nada**, e declara isso · ônibus, instrumento
+> Um acorde soa com uma nota no baixo, com som de baixo. Diga que grau do acorde essa nota é.
 
-Ideia dele em 16/12, e **item próprio por decisão dele contra a decisão 15**: o `ouvido-campo` já faz o
-som, mas ali o eixo `resposta` governa a precisão com que se nomeia o *acorde*, e aqui o que se responde
-é outra coisa. **Único item do app com dois timbres simultâneos** — o acorde no piano e o baixo na voz de
-baixo, o que exigiu `SoundContent.comAnterior`.
-**Atalhos (5):** Notas do acorde, tríades · Notas do acorde, tétrades · Da escala, fora do acorde · De
-fora da escala · Qualquer nota do cromatismo. *São os três estágios que ele desenhou, e cinco nós da
-linha "o acorde como objeto" do Caminho.*
+Ideia dele em 16/12, **redesenhada com ele no mesmo dia**: a primeira versão media o grau contra a
+tonalidade, com o acorde vindo do campo; ele corrigiu para o grau do **acorde**, e aí o campo saiu
+inteiro. Depois cortou mais — *"apenas notas do acorde ou de fora"* —, e isso **dissolveu a questão de
+qual modo serve a qual qualidade**: medindo em graus a partir da fundamental, a nona é "2" e nenhum modo
+é afirmado.
+
+**Único item do app com dois timbres simultâneos** — o acorde no piano e o baixo na voz de baixo, o que
+exigiu `SoundContent.comAnterior`. E **o único que não respeita nem tonalidade nem região**: registro de
+baixo (Mi1–Sol2) é propriedade do instrumento, não da faixa de prática.
+**Atalhos (4):** Notas do acorde, tríades · Notas do acorde, tétrades · Notas de fora do acorde · Dentro
+e fora, misturadas. *Quatro nós da linha "o acorde como objeto" do Caminho.*
 
 **`ouvido-campo` — Graus do campo harmônico** · série · **rascunho** · **20 configurações** (o item
 mais configurável do catálogo) · determinístico · respeita tonalidade e região · ônibus, instrumento
@@ -407,7 +410,7 @@ Fatos, não propostas. Cada um destes é decisão de produto de quem quiser mexe
 `ouvido-campo` tinha treze atalhos era preciso abrir `ouvido-campo`, porque a navegação do Catálogo
 listava **itens** e os atalhos ficavam um nível abaixo dela.
 
-Hoje a terceira vista do Catálogo mostra **109 dos 130 atalhos** como nós ordenados, com a razão de
+Hoje a terceira vista do Catálogo mostra **108 dos 129 atalhos** como nós ordenados, com a razão de
 cada passo — ver `src/catalog/caminho.ts`. **Os 21 restantes continuam invisíveis de fora**, porque
 nenhum Caminho cobre as outras quatro áreas ainda: Leitura (13), Mapear o instrumento (8), e nada em
 Técnica e Teoria, que não têm atalho nenhum.

@@ -115,6 +115,12 @@ const REGIAO_NAO_SE_APLICA = [
   // `tonica-de-ouvido` respeita `key` e não `range`: as alturas saem de um voicing de piano, cuja
   // região é a das duas mãos (ver `theory/voicings.ts`), não a faixa de prática.
   'tonica-de-ouvido',
+  // `baixo-de-ouvido` **não respeita nada** e declara isso. A nota grave dele é um BAIXO, e baixo de
+  // quatro cordas vive entre Mi1 e Sol2 — duas oitavas abaixo de qualquer faixa de prática centrada
+  // no meio. Preso à região, ele saía entre Dó3 e Dó4, que é piano, e o Paulo ouviu: *"a ideia não
+  // era ser o do baixo, e nas oitavas que o baixo faz? mais graves?"*. A região diz onde o material
+  // da pergunta soa; aqui o registro do baixo é propriedade do instrumento, não da prática.
+  'baixo-de-ouvido',
 ];
 
 /**
