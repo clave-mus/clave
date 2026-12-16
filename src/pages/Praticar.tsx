@@ -14,6 +14,8 @@ import { EXERCISES, itemById } from '../catalog';
 import { useRevisao, useStore } from '../state/store';
 import { visivel } from '../catalog/publicacao';
 import { CONTEXTOS, cabeNoContexto, porQueNaoCabe, type Contexto } from '../catalog/context';
+// O contexto lembrado mora num módulo só: a vista do Caminho também o lê (decisão 111).
+import { guardarCantar, guardarContexto, lerCantar, lerContexto } from '../state/contextoLembrado';
 import { useGlobalParams } from '../catalog/params';
 import { resumoDaEtapa } from '../catalog/resumo';
 import type { Ctx } from '../catalog/types';
@@ -26,17 +28,6 @@ import { ROTINAS_DO_TIME, rotinasDoTime } from '../routines/doTime';
 import { Btn, Chip, SecTitle } from '../components/ui';
 import { itemText, useLocale, useNaming, useT } from '../i18n';
 
-/** O contexto e o "posso cantar" ficam lembrados neste navegador — é conveniência de tela, não perfil. */
-const CTX_KEY = 'clave:contexto';
-const SING_KEY = 'clave:posso-cantar';
-const guardar = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: só não lembra */ } };
-const lerContexto = (): Contexto => {
-  try {
-    const v = localStorage.getItem(CTX_KEY);
-    return CONTEXTOS.includes(v as Contexto) ? (v as Contexto) : 'onibus';
-  } catch { return 'onibus'; }
-};
-const lerCantar = () => { try { return localStorage.getItem(SING_KEY) === 'true'; } catch { return false; } };
 
 /** A chave de i18n de cada contexto. Explícito, para o texto não depender do id. */
 const nomeDoContexto: Record<Contexto, string> = {
@@ -48,8 +39,8 @@ export default function Praticar() {
   const profile = useStore(s => s.profile);
   const [contexto, setContexto] = useState<Contexto>(lerContexto);
   const [podeCantar, setPodeCantar] = useState(lerCantar);
-  const trocarContexto = (c: Contexto) => { setContexto(c); guardar(CTX_KEY, c); };
-  const trocarCantar = (v: boolean) => { setPodeCantar(v); guardar(SING_KEY, String(v)); };
+  const trocarContexto = (c: Contexto) => { setContexto(c); guardarContexto(c); };
+  const trocarCantar = (v: boolean) => { setPodeCantar(v); guardarCantar(v); };
   const t = useT();
   const { moduleById, MODULES } = useContent();
   const history = useStore(s => s.history);

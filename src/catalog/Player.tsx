@@ -24,6 +24,8 @@ import { atalhoEmVigor, chavesDisputadas, settingsDoAtalho } from './atalhos';
 import { optionResponse, validate } from './validate';
 import type { Ctx, ParteDoSom, SeriesItem, Question, Response, Revelacao, SettingValue, Surface } from './types';
 import SalvarNaRotina from '../components/SalvarNaRotina';
+import Trilho from '../components/Trilho';
+import { noDoAtalho, type NoAchatado } from './caminho';
 import { paramsRegistraveis } from './registro';
 import PracticePanel from '../components/PracticePanel';
 import { itemText, useLocale, useNaming, useT } from '../i18n';
@@ -41,9 +43,16 @@ interface Props {
   initialParams?: ParametrosDePratica | null;
   /** Sessão de prática a que as tentativas pertencem (a sessão guiada passa a dela). */
   sessionId?: string;
+  /**
+   * **O nó do Caminho por onde a pessoa entrou** (decisão 111), quando ela veio da vista do Caminho.
+   *
+   * Serve a duas coisas: aplicar aquele atalho ao abrir, e dar ao trilho um ponto de partida mesmo
+   * que a pessoa já tivesse outra configuração salva neste item.
+   */
+  noDoCaminho?: { caminhoId: string; presetId: string } | null;
 }
 
-export default function Player({ def, target, onDone, initialSettings, initialParams, sessionId }: Props) {
+export default function Player({ def, target, onDone, initialSettings, initialParams, sessionId, noDoCaminho }: Props) {
   const naming = useNaming();
   const soundOn = useStore(s => s.sound);
   const t = useT();
@@ -101,6 +110,44 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
     guardarSettings(settingsDoAtalho(def, p, settings, base));
     if (p.params && chavesDisputadas(def).params) mudar(p.params);
   }, [def, ctx, settings, guardarSettings, mudar]);
+  /**
+   * **Chegando pela vista do Caminho, o nó manda** — uma vez, ao abrir.
+   *
+   * Aplica o atalho daquele nó em vez de respeitar o que estava salvo no item: a pessoa tocou num
+   * passo específico, e abrir noutra configuração seria ignorar o toque. Reusa `aplicarPreset`, então
+   * vale a regra de 16/11: muda o que os atalhos disputam, preserva timbre, região e o resto.
+   */
+  const noAplicado = useRef<string | null>(null);
+  useEffect(() => {
+    if (!noDoCaminho) return;
+    const chave = `${def.id}/${noDoCaminho.presetId}`;
+    if (noAplicado.current === chave) return;
+    const p = def.presets?.find(x => x.id === noDoCaminho.presetId);
+    if (!p) return;
+    noAplicado.current = chave;
+    aplicarPreset(p);
+  }, [noDoCaminho, def, aplicarPreset]);
+
+  /**
+   * **Em que nó do Caminho a pessoa está — deduzido, não recebido.**
+   *
+   * A conta é "que atalho está em vigor agora?", a mesma que acende o chip no painel, seguida de "este
+   * atalho é nó de algum Caminho?". Deduzir em vez de confiar no que veio na navegação faz o trilho
+   * funcionar por qualquer porta: link salvo, chip do painel, ou volta do histórico.
+   *
+   * E é o que implementa "sair do trilho": mexeu nas configurações, nenhum atalho vale, `noAtual` fica
+   * nulo — o trilho então mostra o **último** nó que valeu, avisando que você saiu dele. A sessão não
+   * conta para nó nenhum nesse estado, porque a marca é derivada da mesma função.
+   */
+  const noAtual = useMemo(() => {
+    const base = { ...def.defaults, ...(def.defaultsDo?.(ctx) ?? {}) };
+    const ativo = def.presets?.find(p => atalhoEmVigor(def, p, settings, base, ctx.params));
+    return ativo ? noDoAtalho(def.id, ativo.id) : null;
+  }, [def, ctx, settings]);
+  const ultimoNo = useRef<NoAchatado | null>(null);
+  if (noAtual) ultimoNo.current = noAtual;
+  const noDoTrilho = noAtual ?? ultimoNo.current;
+
   /**
    * Só o que muda a PERGUNTA. Mexer em "arpejar" ou na duração não sorteia um acorde novo — antes
    * sorteava, e a pessoa perdia o que estava tentando identificar.
@@ -461,6 +508,7 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
             <Btn small tone="ghost" onClick={() => setShowSettings(v => !v)}>{t(showSettings ? 'player.close' : 'player.customize')}</Btn>
           {!emRotina && <SalvarNaRotina itemId={def.id} settings={settings} params={pratica} />}
           </div>
+          {!emRotina && noDoTrilho && <Trilho no={noDoTrilho} noTrilho={!!noAtual} />}
         </div>
         {showSettings && <SettingsPanel def={def} ctx={ctx} values={settings} onChange={guardarSettings} onPreset={aplicarPreset}
           /**
@@ -537,6 +585,9 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
           <Btn small tone="ghost" onClick={() => setShowSettings(v => !v)}>{t(showSettings ? 'player.close' : 'player.customize')}</Btn>
         </div>
       </div>
+      {/* O trilho vem antes de "salvar numa rotina": andar no Caminho é o gesto mais provável de quem
+          chegou por ele, e salvar é o de quem quer sair dele. Dentro de uma rotina, nenhum dos dois. */}
+      {!emRotina && noDoTrilho && <Trilho no={noDoTrilho} noTrilho={!!noAtual} />}
       {/* Fora da `row` do rodapé: ao lado do texto do exercício, o painel espremia os dois em largura média. */}
       {!emRotina && <SalvarNaRotina itemId={def.id} settings={settings} params={pratica} />}
 

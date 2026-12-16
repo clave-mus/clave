@@ -216,6 +216,22 @@ const pt = {
     hereItIsName: 'Era {note}. Confira se era onde você tocou.',
     count: '{n} até agora',
   },
+  caminho: {
+    titulo: 'Caminho',
+    byPath: 'Por caminho',
+    ultima: 'última vez: {quando}',
+    ultimaAjuda: 'A última vez que você praticou exatamente este passo.',
+    hoje: 'hoje',
+    ontem: 'ontem',
+    dias: 'há {n} dias',
+    janela: 'As marcas de "última vez" vêm do que ficou registrado no histórico, que guarda as 500 práticas mais recentes.',
+    noTrilho: 'Este passo faz parte de {caminho}.',
+    foraDoTrilho: 'Você mudou as configurações, então não está mais neste passo. O trilho continua de onde você saiu.',
+    anterior: 'Voltar: {passo}',
+    proximo: 'Seguir: {passo}',
+    trocaDeSecao: 'Ir para {secao}',
+    semProximo: 'Último passo deste caminho.',
+  },
 
   review: {
     banner: 'Modo de revisão: você está vendo rascunhos, que ninguém mais vê.',

@@ -216,6 +216,22 @@ const en: Shape<typeof pt> = {
     hereItIsName: 'It was {note}. Check against where you played.',
     count: '{n} so far',
   },
+  caminho: {
+    titulo: 'Path',
+    byPath: 'By path',
+    ultima: 'last time: {quando}',
+    ultimaAjuda: 'The last time you practised exactly this step.',
+    hoje: 'today',
+    ontem: 'yesterday',
+    dias: '{n} days ago',
+    janela: 'The "last time" marks come from what the history still holds, which is the 500 most recent practices.',
+    noTrilho: 'This step is part of {caminho}.',
+    foraDoTrilho: 'You changed the settings, so you are no longer on this step. The path carries on from where you left it.',
+    anterior: 'Back: {passo}',
+    proximo: 'Next: {passo}',
+    trocaDeSecao: 'Go to {secao}',
+    semProximo: 'Last step of this path.',
+  },
 
   review: {
     banner: 'Review mode: you are seeing drafts that nobody else sees.',
