@@ -5,7 +5,10 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist'] },
+  // `.claude/worktrees/` são cópias completas do repositório, criadas por agentes. Sem ignorá-las, o
+  // eslint reporta cada aviso duas vezes, com dois caminhos, e numa branch que pode não ser esta —
+  // mesmo motivo do `exclude` do vitest em `vite.config.ts`.
+  { ignores: ['dist', '.claude/worktrees'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],
