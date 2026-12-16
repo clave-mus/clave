@@ -4,7 +4,7 @@ O mapa de **como o produto é montado**, do item à rotina. Sem história e sem 
 atual, com link para a decisão que explica cada escolha.
 
 > **Para que serve este documento.** As decisões estão em
-> [decisoes.md](decisoes.md), em ordem cronológica — hoje são 96, e entender como a cascata de
+> [decisoes.md](decisoes.md), em ordem cronológica — hoje são 112, e entender como a cascata de
 > parâmetros conversa com o rodízio exigiria ler seis delas espalhadas. Aqui está o resultado, não o
 > caminho. Quando os dois divergirem, **a decisão vence** e este arquivo está desatualizado.
 
@@ -32,6 +32,11 @@ ela **rodizia**. Não existem dois tipos de etapa no modelo, de propósito.
 
 **Rotina** é a lista ordenada de etapas, mais o modo de execução, os parâmetros herdados e a rotação.
 É o objeto central do produto.
+
+**E o Caminho não é um quinto nível** (decisões 111 e 112). Ele é uma **leitura ordenada de
+instâncias** — cada nó é um item mais um atalho declarado nele —, e é **só de leitura**. No instante em
+que alguém reordena um caminho, o que existe é uma lista ordenada e pessoal de instâncias, que é a
+definição de rotina: **Caminho é do time, rotina é sua.**
 
 ---
 
@@ -157,6 +162,8 @@ Contá-los como motores infla a estimativa de trabalho: continuam sendo oito mot
 | O que os itens leem da cascata | `src/catalog/contexto-musical.ts` |
 | Publicação | `src/catalog/publicacao.ts` |
 | Grupos por propósito | `src/catalog/grupos.ts` |
+| O Caminho: ordem e trilho | `src/catalog/caminho.ts` · o texto em `src/i18n/content.*.ts` |
+| A marca de "última vez" nos nós | `src/catalog/caminho-marca.ts` (derivada do histórico) |
 | Editor de rotinas | `src/pages/Editor.tsx` (`/rotina/:id`) |
 | Modelo de rotinas | `src/routines/types.ts` |
 | Rodízio | `src/routines/ciclagem.ts` |

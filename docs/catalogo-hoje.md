@@ -13,6 +13,10 @@
 >
 > E não é o [revisao-pendente.md](revisao-pendente.md), que lista os rascunhos **com as perguntas de
 > revisão** do Paulo. Lá o recorte é "o que falta conferir"; aqui é "o que tem".
+>
+> E não é o **Caminho** (decisões 111 e 112), que é uma **ordem sugerida** sobre parte deste estoque —
+> 104 dos 125 atalhos, todos de Ouvido. A ordem e a razão de cada passo ficam em
+> `src/catalog/caminho.ts` e em `src/i18n/content.*.ts`; aqui o inventário não ordena nada.
 
 > ### Como ele não envelhece
 >
@@ -385,10 +389,15 @@ São **os dois únicos itens sem áudio** do catálogo, e por isso os dois únic
 
 Fatos, não propostas. Cada um destes é decisão de produto de quem quiser mexer.
 
-**1. Os 109 atalhos só existem dentro do painel do exercício.** Não há como vê-los, compará-los ou
-percorrê-los a partir do catálogo: para descobrir que `ouvido-campo` tem treze, é preciso abrir
-`ouvido-campo`. A navegação do Catálogo (por objetivo ou por área, `pages/Treinar.tsx`) lista **itens**;
-os atalhos ficam um nível abaixo dela.
+**1. ~~Os atalhos só existem dentro do painel do exercício.~~** ✅ **Resolvido em 16/12** pelo
+**Caminho** (decisões 111 e 112). Era o achado mais importante desta lista: para descobrir que
+`ouvido-campo` tinha treze atalhos era preciso abrir `ouvido-campo`, porque a navegação do Catálogo
+listava **itens** e os atalhos ficavam um nível abaixo dela.
+
+Hoje a terceira vista do Catálogo mostra **104 dos 125 atalhos** como nós ordenados, com a razão de
+cada passo — ver `src/catalog/caminho.ts`. **Os 21 restantes continuam invisíveis de fora**, porque
+nenhum Caminho cobre as outras quatro áreas ainda: Leitura (13), Mapear o instrumento (8), e nada em
+Técnica e Teoria, que não têm atalho nenhum.
 
 **2. Seis séries não têm atalho nenhum:** `nota-no-instrumento` (11 configurações),
 `acorde-no-instrumento` (8), `intervalo-na-pauta` (4), `intervalo-no-instrumento` (4),
