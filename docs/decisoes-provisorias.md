@@ -249,3 +249,101 @@ novo (`teoria-intervalos`) tem migração nenhuma a desfazer — ele nasceu agor
 
 **E os textos dos quatro itens de teoria foram reescritos:** as descrições diziam só o que o item fazia
 antes dos tópicos novos, e descrição desatualizada é a mesma coisa que descrição errada.
+
+---
+
+# Noite de 15–16/12/2026 — o lote CA
+
+> **A autorização:** *"vou sair agora, ficar ausente por várias horas, e quero que você prossiga pelo
+> caminho que achar mais lógico sem parar para pedir minha permissão pra continuar. embale todas
+> tarefas pendentes de uma vez, não precisa pedir minha opinião pra nada."*
+>
+> As tarefas `CA-3`, `CA-4` e `CA-5` **não precisaram de decisão nenhuma** — estavam inteiramente
+> especificadas pela decisão 111, que você fechou numa sessão de seis rodadas. Só a `CA-1` precisou, e
+> é o que está abaixo. Nenhuma entrada aqui publica exercício: tudo que mexi segue `rascunho` ou
+> `legado`, como estava.
+
+## P10 · Os cinco atalhos do Mãos livres, e os cinco das Relações
+
+**O que eu decidi:** nomes e recortes dos atalhos de dois itens que não tinham nenhum.
+
+| Item | Atalhos |
+|---|---|
+| `maos-livres` | Só intervalos · Só qualidades de acorde · Só graus sobre o acorde · Escalas e modos · Tudo misturado |
+| `relacoes-melodia-harmonia` | Campo maior, tríades · Campo maior, tétrades · Campo menor · Campo da menor harmônica · Com notas de fora da escala |
+
+**Por que precisava de decisão:** a decisão 100 diz textualmente que *"o nome de cada preset é curadoria
+do dono do produto"*, e a `CA-1` está marcada 👤 por isso. Sem atalho, porém, esses itens **não têm nó**
+e ficam fora do Caminho — então a alternativa era entregar a `CA-1` pela metade.
+
+**O que eu me obriguei a seguir:** nomear **pelo conteúdo**, nunca por nível; e deixar de fora o que é
+preferência da pessoa, não variante do exercício. No `maos-livres` os cinco discordam **só** em
+`objetos`, então clicar num deles não mexe no tempo para pensar, nas repetições nem no anúncio. Nas
+Relações, `soarMelodia` ficou fora pelo mesmo motivo.
+
+**O que custa reverter:** **renomear é barato** — o nome vive em `presets.*` nos dois idiomas e mais
+nada aponta para ele. **Mudar o `id` é caro**: rotina salva, tentativa gravada e nó do Caminho apontam
+para ele, e `FORA_DO_CAMINHO`/`caminho.ts` precisariam acompanhar. Mudar o *recorte* (quais
+configurações cada atalho leva) é barato: é uma linha em `ambientes.ts`.
+
+## P11 · Os presets do backing migraram para o catálogo
+
+**O que eu decidi:** `backing` passou a declarar uma configuração `preset` (seis opções) e os seis
+atalhos correspondentes, exatamente no desenho que o `ritmo` já usava.
+
+**Por que precisava de decisão:** os seis presets dele viviam **só** em `tools/backing-progressao.ts`,
+alcançados por `presetId` ou por `?p=` na URL, fora do mecanismo do catálogo — então nem etapa de rotina
+nem nó de Caminho conseguiam pedir "blues". A `CA-1` pedia a migração; o que não estava decidido era
+*quanto* migrar.
+
+**Migrei só o recorte nomeado**, não as dezenas de chaves de progressão, levada e andamento: o ajuste
+fino segue sendo da tela. É o que o `ritmo` faz, e o comentário dele explica o porquê — uma rotina de
+quatro etapas variando o recorte é impossível se a configuração mora toda dentro da tela.
+
+**Os nomes não são meus:** são os que já existiam (`backing.presetPop`, `presetIiVI`, …), reaproveitados
+em vez de reescritos.
+
+**O que custa reverter:** barato. Tirar `settings`/`presets` do item devolve o estado anterior, e o
+`?p=` nunca deixou de funcionar — **há caminho de código conferido para os três** (`presetId` da tela,
+`settings.preset` da etapa, `?p=` do link).
+
+## P12 · A linha "Sem veredito" no Caminho de ouvido
+
+**O que eu decidi:** os 16 atalhos novos entraram numa linha nova, `sem-veredito`, marcada
+`foraDoEixo`, com três seções — *Sem olhar e sem responder* (`maos-livres`), *A nota contra o campo
+inteiro* (`relacoes-melodia-harmonia`) e *O que fica tocando* (`backing`).
+
+**Por que precisava de decisão:** acrescentar linha e nomeá-la é estrutura que a pessoa vê.
+
+**O critério não é meu, é o que você já decidiu:** a linha "audiar" saiu do eixo porque produz
+**autoavaliação** em vez de evidência validada. Estes três vão um passo adiante — não há nem resposta
+(`validation: 'none'` no `maos-livres` e no metrônomo; `self_report` nos outros). Misturá-los com os nós
+conferidos faria o Caminho alternar entre medir e não medir sem avisar, que é a mesma razão pela qual a
+visão não deixa juntar atividade, autoavaliação e evidência validada.
+
+**O que custa reverter:** barato — é um bloco em `caminho.ts` e um bloco de texto nos dois
+`content.*.ts`. O teste de cobertura volta a acusar os 16 como "sem lugar", que é o aviso correto.
+
+## P13 · O `explorar-padroes-escala` ficou de fora, de propósito
+
+**O que eu NÃO fiz, e por quê:** a `CA-1` listava quatro itens; eu entreguei três. O
+`explorar-padroes-escala` tem **zero configuração declarada**, então dar-lhe atalhos exige antes decidir
+*o que ele expõe* — e isso é escopo, não nome. Inventar os parâmetros de uma ferramenta de exploração é
+exatamente o tipo de "enquanto eu estava aqui, aproveitei para" que o `CLAUDE.md` proíbe.
+
+**Fica como está:** é o único item de Ouvido sem nó no Caminho, e está registrado assim no
+[catalogo-hoje.md](catalogo-hoje.md).
+
+## P14 · Dois consertos de infraestrutura, que não são produto
+
+Registro por transparência, não por precisarem de aval — são "como testar", que o `CLAUDE.md` põe
+explicitamente fora da regra nº 1.
+
+- **`npm test` e `npm run lint` rodavam tudo duas vezes.** Havia um worktree de agente em
+  `.claude/worktrees/` (branch `RV-16-12-varredura`, de outra sessão), e as duas ferramentas o varriam
+  junto: **230 arquivos e 4.468 testes onde há 116 e 2.259**. Excluí `.claude/**` no `vite.config.ts` e
+  `.claude/worktrees` no `eslint.config.js`, e pus a pasta no `.gitignore`. **Não toquei no worktree
+  dele.**
+- **O dev server respeita `PORT`.** Duas sessões não conseguiam subir o app ao mesmo tempo porque a
+  configuração cravava `--port 5173 --strictPort`. Acrescentei uma configuração `clave-auto` ao
+  `launch.json`, sem mexer nas que existiam.
