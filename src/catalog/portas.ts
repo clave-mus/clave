@@ -54,14 +54,16 @@ export const PORTAS: readonly Porta[] = [
   {
     id: 'ouvido',
     // Tudo o que tem etiqueta `ear.*`, mais o ambiente de cantar/tocar com referência.
-    itens: ['ouvido-intervalo', 'ouvido-intervalo-harmonico', 'ouvido-acorde', 'tonica-de-ouvido', 'nota-comum', 'ouvido-campo', 'melodia-de-ouvido', 'ouvido-escala', 'ouvido-celulas', 'ouvido-tecla', 'ritmo-ouvido', 'maos-livres', 'relacoes-melodia-harmonia', 'backing'],
+    itens: ['ouvido-intervalo', 'ouvido-intervalo-harmonico', 'ouvido-acorde', 'tonica-de-ouvido', 'nota-comum', 'ouvido-campo', 'baixo-de-ouvido', 'melodia-de-ouvido', 'ouvido-escala', 'ouvido-celulas', 'ouvido-tecla', 'ritmo-ouvido', 'maos-livres', 'relacoes-melodia-harmonia', 'backing'],
   },
   {
     id: 'harmonia',
     // "Campo harmônico, cifras e condução": os acordes em todas as superfícies, e a harmonia tocando.
     // Deixou de estar abaixo do mínimo em 07/11, quando "Relações entre melodia e harmonia" entrou:
     // são quatro, e a exceção da decisão 20 não é mais necessária aqui.
-    itens: ['backing', 'ouvido-acorde', 'ouvido-campo', 'acorde-no-instrumento', 'relacoes-melodia-harmonia'],
+    // 👤 `baixo-de-ouvido` entrou nas duas portas em 16/12. **Proposta minha, não curadoria dele:**
+    // é função harmônica (o baixo define a inversão) e é de ouvido. Está em `decisoes-provisorias.md`.
+    itens: ['backing', 'ouvido-acorde', 'ouvido-campo', 'baixo-de-ouvido', 'acorde-no-instrumento', 'relacoes-melodia-harmonia'],
   },
   {
     id: 'teoria', abaixoDoMinimoPorOra: true,

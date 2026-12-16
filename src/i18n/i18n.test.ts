@@ -97,6 +97,8 @@ describe('nenhum texto sobra sem uso', () => {
     'scales', 'scalesInline', 'chords', 'intervals', 'notes', 'degrees', 'modes', 'voices', 'instruments',
     'region_', 'ctx', 'obj_', 'sub_', 'nextSub_', 'figura', 'cell',
     'why', 'field_', 'short_', 'mode_', 'rhythmGroup_',
+    // `settings.bassMaterial_<estágio>`, montada pelo `baixo-de-ouvido` a partir de `MATERIAIS`.
+    'bassMaterial_',
   ];
 
   it('toda chave de `pt` aparece em algum arquivo de código', () => {

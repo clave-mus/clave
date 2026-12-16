@@ -351,3 +351,24 @@ explicitamente fora da regra nº 1.
 - **O dev server respeita `PORT`.** Duas sessões não conseguiam subir o app ao mesmo tempo porque a
   configuração cravava `--port 5173 --strictPort`. Acrescentei uma configuração `clave-auto` ao
   `launch.json`, sem mexer nas que existiam.
+
+## P17 · Duas escolhas pequenas no "Que nota está no baixo?"
+
+**O item inteiro é decisão sua** — você pediu, escolheu item próprio contra a decisão 15, e definiu os
+três estágios e a resposta. Duas coisas dentro dele não foram perguntadas e eu decidi:
+
+**O grau é o da TONALIDADE, não o do acorde.** Você disse *"a resposta seria o grau no baixo"*, e isso
+tem duas leituras: `1`/`♭3` (grau da tonalidade) ou "é a terça do acorde" (grau do acorde). Fui pela
+primeira, por dois motivos: é o que o motor do campo já guarda, e é a única em que o seu estágio 2
+("notas da escala mas não do acorde") é dizível — "fora do acorde" precisa de uma escala para estar
+dentro. **Reverter é uma linha** no `expected`, mais os rótulos.
+
+**O item entrou nas portas `ouvido` e `harmonia`.** O conteúdo das portas é curadoria sua; eu propus
+estas duas porque é função harmônica (o baixo define a inversão) e é de ouvido. Um teste exige que todo
+item esteja atrás de pelo menos uma porta, então deixar vazio não era opção.
+
+**E uma que eu NÃO tomei:** o item **não tem eixo de timbre**, e os outros dez de ouvido têm. O motivo
+está no código: `timbre-nos-itens.test.ts` trata "voz de braço no som" como item de braço e exige que o
+sorteio não faça a voz passear. Aqui o baixo é **papel de registro**, não superfície — seria um terceiro
+caso, e afrouxar a guarda arriscaria esconder regressão nos itens de braço de verdade. O acorde soa no
+piano e o baixo na voz de baixo. **Se você quiser timbre variável no acorde, é modelar esse caso.**

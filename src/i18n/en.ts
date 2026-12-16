@@ -293,6 +293,11 @@ const en: Shape<typeof pt> = {
     carouselHint: 'Drag sideways, or tap a side card to switch. The one in the middle has gone longest without practice.',
   },
   presets: {
+    baixoDoAcorde: 'Notes of the chord, triads',
+    baixoDoAcordeTetrades: 'Notes of the chord, seventh chords',
+    baixoDaEscala: 'From the scale, outside the chord',
+    baixoDeFora: 'From outside the scale',
+    baixoTodas: 'Any note of the chromatic scale',
     bolsoIntervalos: 'Intervals only',
     bolsoAcordes: 'Chord qualities only',
     bolsoGraus: 'Degrees over the chord only',
@@ -1027,6 +1032,10 @@ const en: Shape<typeof pt> = {
     rhythmScore: 'Rhythm score: {bars} bars in {meter}',
   },
   exercises: {
+    'baixo-de-ouvido': {
+      title: 'Which note is in the bass?',
+      desc: 'A chord sounds with a note underneath it, played on a bass. Say which degree of the key that note is — starting from the notes of the chord itself.',
+    },
     'teoria-intervalos': { title: 'Intervals in words', desc: 'Name the interval between two notes, and its inversion — no staff, no sound.' },
     'nota-na-pauta': { title: 'Note on the staff', desc: 'Read the written note, write the one asked for, or audiate before checking. Treble and bass clef, in the range you pick.' },
     'nota-no-instrumento': { title: 'Note on the instrument', desc: 'Name the marked note, or find the one asked for — on your instrument or the piano.' },
@@ -1068,6 +1077,14 @@ const en: Shape<typeof pt> = {
     'deslocamento-ritmico': { title: 'Pattern shift', desc: 'A one-beat pattern played in each of its modes: from the first subdivision, then the second, and so on.' },
   },
   settings: {
+    bassMaterial: 'The bass note',
+    'bassMaterial_do-acorde': 'Notes of the chord',
+    'bassMaterial_da-escala': 'From the scale, outside the chord',
+    'bassMaterial_de-fora': 'From outside the scale',
+    bassMaterial_todas: 'Any note',
+    bassAttack: 'How the bass comes in',
+    bassAttack_junto: 'Together with the chord',
+    bassAttack_antes: 'Anticipating the chord',
     rhythmBuild: 'Build the answer',
     rhythmWhatSounds: 'What sounds',
     rhythmWholeBar: 'A whole bar',
@@ -1288,6 +1305,7 @@ const en: Shape<typeof pt> = {
     rhythmGroup_tercinas: 'Triplets',
   },
   quiz: {
+    whichBassNote: 'Which note is in the bass?',
     rhythmBuild: 'Build the rhythm you heard, one beat at a time.',
     rhythmImagine: 'Listen, picture how it is written, then check.',
     tapNoteOnString: 'Play {note} on string {corda}',
@@ -1359,6 +1377,7 @@ const en: Shape<typeof pt> = {
     audiateNamed: 'Audiate the note {note}',
     audiateDegreeChord: 'Audiate the arpeggio of degree {degree}',
     earFieldChord: 'Which degree of the field was that?',
+    partBass: 'Bass',
     partChord: 'Chord',
     partNote: 'Note {n}',
     cells: 'Which degrees did you hear over the chord?',

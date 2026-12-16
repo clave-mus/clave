@@ -293,6 +293,11 @@ const pt = {
     carouselHint: 'Arraste para o lado, ou toque numa lateral para trocar. A rotina do meio é a que está há mais tempo sem prática.',
   },
   presets: {
+    baixoDoAcorde: 'Notas do acorde, tríades',
+    baixoDoAcordeTetrades: 'Notas do acorde, tétrades',
+    baixoDaEscala: 'Da escala, fora do acorde',
+    baixoDeFora: 'De fora da escala',
+    baixoTodas: 'Qualquer nota do cromatismo',
     bolsoIntervalos: 'Só intervalos',
     bolsoAcordes: 'Só qualidades de acorde',
     bolsoGraus: 'Só graus sobre o acorde',
@@ -1029,6 +1034,10 @@ const pt = {
   },
   // ---------------- conteúdo: exercícios, ferramentas e teoria ----------------
   exercises: {
+    'baixo-de-ouvido': {
+      title: 'Que nota está no baixo?',
+      desc: 'Um acorde soa com uma nota no baixo, com som de baixo. Diga que grau da tonalidade essa nota é — começando pelas notas do próprio acorde.',
+    },
     'teoria-intervalos': { title: 'Intervalos em texto', desc: 'Nomeie o intervalo entre duas notas, e a inversão dele — sem pauta e sem som.' },
     'nota-na-pauta': { title: 'Nota na pauta', desc: 'Leia a nota escrita, escreva a que for pedida, ou audie antes de conferir. Clave de sol e de fá, na região que você escolher.' },
     'nota-no-instrumento': { title: 'Nota no instrumento', desc: 'Diga que nota está marcada, ou ache a que for pedida — no seu instrumento ou no piano.' },
@@ -1070,6 +1079,14 @@ const pt = {
     'deslocamento-ritmico': { title: 'Deslocamento de padrão', desc: 'Um padrão de um tempo, tocado em cada um dos seus modos: da primeira subdivisão, depois da segunda, e assim por diante.' },
   },
   settings: {
+    bassMaterial: 'A nota do baixo',
+    'bassMaterial_do-acorde': 'Notas do acorde',
+    'bassMaterial_da-escala': 'Da escala, fora do acorde',
+    'bassMaterial_de-fora': 'De fora da escala',
+    bassMaterial_todas: 'Qualquer nota',
+    bassAttack: 'Como o baixo entra',
+    bassAttack_junto: 'Junto com o acorde',
+    bassAttack_antes: 'Antecipando o acorde',
     rhythmBuild: 'Montar a resposta',
     rhythmWhatSounds: 'O que soa',
     rhythmWholeBar: 'Um compasso inteiro',
@@ -1290,6 +1307,7 @@ const pt = {
     rhythmGroup_tercinas: 'Tercinas',
   },
   quiz: {
+    whichBassNote: 'Que nota está no baixo?',
     rhythmBuild: 'Monte o ritmo que você ouviu, um tempo de cada vez.',
     rhythmImagine: 'Ouça, imagine como se escreve, e confira.',
     tapNoteOnString: 'Toque {note} na {corda}ª corda',
@@ -1361,6 +1379,7 @@ const pt = {
     audiateNamed: 'Audie a nota {note}',
     audiateDegreeChord: 'Audie o arpejo do grau {degree}',
     earFieldChord: 'Que grau do campo soou?',
+    partBass: 'Baixo',
     partChord: 'Acorde',
     partNote: 'Nota {n}',
     cells: 'Que graus você ouviu sobre o acorde?',
