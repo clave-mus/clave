@@ -174,9 +174,15 @@ export const baixoDeOuvido: CatalogItem = {
         // Junto: o grupo do baixo volta ao instante do acorde. É o que `comAnterior` destravou.
         comAnterior: antecipa ? [] : [1],
         vozPorGrupo: antecipa ? ['baixo', undefined] : [undefined, 'baixo'],
+        /**
+         * ⚠️ **O pedaço precisa declarar a própria voz.** O Player monta um `SoundContent` novo para
+         * tocar um pedaço, e ali `vozPorGrupo` sai de `parte.voz` — não do `vozPorGrupo` da pergunta
+         * (`Player.tsx`, no `onPlayParte`). Sem isto o botão "Baixo" tocava com a voz da pergunta, que
+         * é piano: foi o que o Paulo ouviu em 16/12.
+         */
         partes: [
           { id: 'acorde', label: ctx.t('quiz.partChord'), groups: [acordeMidi] },
-          { id: 'baixo', label: ctx.t('quiz.partBass'), groups: [[baixoMidi]] },
+          { id: 'baixo', label: ctx.t('quiz.partBass'), groups: [[baixoMidi]], voz: 'baixo' },
         ],
       },
       reveal: `${certa}  ·  ${acorde.roman}`,

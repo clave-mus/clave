@@ -61,6 +61,18 @@ describe('o som', () => {
     for (const q of perguntas({ ataque: 'antes' }, 10)) expect(q.sound!.comAnterior).toEqual([]);
   });
 
+  /**
+   * **O pedaço declara a própria voz.** O Player monta um `SoundContent` novo ao tocar um pedaço, e
+   * lê `parte.voz` — não o `vozPorGrupo` da pergunta. Sem isto o botão "Baixo" tocava piano, e foi o
+   * que o Paulo ouviu: *"o timbre do baixo está o do piano"*.
+   */
+  it('o pedaço do baixo declara voz de baixo — senão o botão dele toca piano', () => {
+    for (const q of perguntas({}, 20)) {
+      const parte = q.sound!.partes!.find(p => p.id === 'baixo')!;
+      expect(parte.voz, 'o pedaço do baixo sem voz própria toca com a voz da pergunta').toBe('baixo');
+    }
+  });
+
   it('o baixo sempre tem voz de baixo, e o acorde nunca', () => {
     for (const q of perguntas({}, 20)) {
       const vozes = q.sound!.vozPorGrupo ?? [];
