@@ -914,6 +914,7 @@ const pt = {
     notInMeter: 'Não existe nesta fórmula de compasso',
     generateError: 'Não deu para gerar o exercício.',
     errorCellsNotInMeter: 'As células escolhidas não cabem em {meter} — elas ocupam um tempo, e aqui o pulso é outro. Troque a fórmula de compasso ou escolha outras células.',
+    errorNoPalette: 'Com estas figuras não há células para montar o compasso. Acrescente uma figura, ou responda imaginando ou por alternativas.',
     errorOneAnswerOnly: 'Com estas figuras só existe um compasso possível, então não há alternativas para escolher. Acrescente uma figura, ou responda imaginando.',
     errorNoFigures: 'Nenhuma figura sobrou com essas escolhas. Ative pelo menos uma.',
     errorCantFill: 'Com essas figuras não dá para completar um compasso de {meter}. Ative a semínima, ou escolha outro preset.',

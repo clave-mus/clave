@@ -337,6 +337,20 @@ export const ritmoOuvido: CatalogItem = {
         }
         if (vistos.size < 2) return ctx.t('rhythm.errorOneAnswerOnly');
       }
+      /**
+       * **Montar precisa de paleta.** A paleta sai das células, e **o modo esparso não tem célula** —
+       * `poolDaConfig` colhe `cells` de quarenta compassos gerados, e num ritmo esparso elas vêm
+       * vazias. Medido em 16/12: *Notas esparsas* + montar oferecia **zero** opções, uma pergunta
+       * impossível de responder; e *Mínimas* + montar oferecia uma, que não é escolha.
+       *
+       * Os dois são a mesma recusa da decisão 13, e o texto é o mesmo: acrescente figura, ou responda
+       * de outro jeito.
+       */
+      if (s.resposta === 'montar') {
+        const cfg = settingsDoRitmo(s);
+        const paleta = poolDaConfig(cfg).filter(id => desenhoDaCelula(id, cfg.meter));
+        if (paleta.length < 2) return ctx.t('rhythm.errorNoPalette');
+      }
       return null;
     } catch (e) {
       if (!(e instanceof GenerationError)) throw e;
