@@ -72,7 +72,14 @@ export function grauEscrito(num: number, semis: number): string {
   return `${acc}${num}`;
 }
 
-/** O registro do baixo: Mi1 (28) a Sol2 (43) é a extensão de um baixo de quatro cordas. */
+/**
+ * O registro do baixo: Mi1 (28) a Sol2 (43) é a extensão de um baixo de quatro cordas soltas.
+ *
+ * ⚠️ **As três do topo saem sintetizadas.** Desde a decisão 115 a voz de baixo é gravada de 28 a 40, e
+ * acima disso volta a corda pulsada — então Fá2, Fá♯2 e Sol2 soam diferente das outras **dentro deste
+ * exercício**. O volume está casado (medido, 0,00 dB na emenda); o que muda é o timbre. Baixar o teto
+ * para 40 é uma linha, e é decisão do Paulo: ver `docs/tarefas/SOM-DO-BAIXO.md`.
+ */
 const BAIXO = { lo: 28, hi: 43 };
 /** O acorde soa bem acima dele, numa região média de teclado. */
 const ACORDE = { lo: 55, hi: 76 };
