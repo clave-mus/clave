@@ -17,7 +17,7 @@ conversa. A reforma de "Notas sobre o acorde" saiu desta lista e tem documento p
 
 ## Defeitos, com a causa onde eu já a tenho
 
-### A oitava "sorteada" não sorteia — ela persegue a nota
+### ✅ A oitava "sorteada" não sorteia — ela persegue a nota
 
 `ouvido-tecla`, e os dois ramos fazem coisas de natureza diferente:
 
@@ -33,21 +33,26 @@ por `opcoesDe` e o gerador ignora o recorte.
 **Pronto quando:** em 2000 sorteios, com a região padrão de baixo, **toda referência cai nas oitavas
 que a superfície alcança** — e o ramo sorteado passa pela mesma `naFaixa` do ramo fixo.
 
-### O áudio do ritmo se sobrepõe a si mesmo
+### ⏳ O áudio do ritmo se sobrepõe a si mesmo (bloqueado)
 
 Relato dele: *"às vezes o áudio se sobrepõe, tocando a resposta por cima dela mesma, em um tempo
 deslocado"*. **Pronto quando:** tocar a resposta duas vezes seguidas não produz dois agendamentos
 vivos — medido no agendamento, não no ouvido.
 
-### O piano em foco não cabe no celular deitado
+### ✅ O piano em foco não cabe no celular deitado
 
 O `min-height: 170px` do teclado em foco foi calibrado para o **braço** (casa de 27 px no pior caso)
 e o teclado herdou. **Pronto quando:** a 812×375 o palco inteiro cabe sem rolagem, com a tecla branca
 em pelo menos 32 px de largura — medido no navegador.
 
-### O enunciado repetido na "Nota em várias funções"
+### ✅ O enunciado repetido na "Nota em várias funções"
 
-**Ainda não reproduzido.** Não escreva causa antes de ver na tela.
+Reproduzido medindo, e a causa era maior que o item: **o anti-eco é inerte em toda autoavaliação**,
+porque ali o gabarito é sempre `facil` e a assinatura fica constante. Dez itens. Ver o commit
+`fix(sorteio)` — 27,2% de repetição em seguida no atalho `so-fundamental`, hoje 0%.
+
+Parte do relato, porém, é **aritmética e não defeito**: com os atalhos dele o espaço tem de 4 a 12
+perguntas. Com quatro, repetir é inevitável; o que se consertou foi repetir *em seguida*.
 
 ## Não faça
 
@@ -57,3 +62,25 @@ em pelo menos 32 px de largura — medido no navegador.
   vocabulário fechado, e termo novo lá é arquivo de áudio a gerar.
 - **Não mexa no contrato da autoavaliação** para além do ritmo sem dizer: ele vale para o catálogo
   inteiro.
+
+
+---
+
+## Onde isto parou, em 17/12
+
+Feito, no ramo `RV-17-12-correcoes`:
+
+| | |
+|---|---|
+| a oitava sorteada | no baixo, a oitava 2 nunca saía; agora sai em metade das rodadas |
+| o piano em foco | 229 → 173 px; a fileira de respostas voltou para dentro da tela |
+| os três estados do teclado | tocada com contorno, certa preenchida, referência tracejada e inerte |
+| a grade de família × grau | 3 colunas × 7 linhas, botão de 107 × 44 px, sem rolagem horizontal |
+| o eco na autoavaliação | 27,2% → 0% de repetição em seguida, em dez itens |
+| a escolha fina de qualidade | "só maiores e menores" agora existe, pelo controle do `ouvido-acorde` |
+
+**Falta, e está bloqueado:** o "que ritmo é esse?" — a outra frente estava dentro do
+`src/theory/rhythm-gen.ts` em 17/12. É o bloco (b) da ordem que ele aprovou.
+
+**Falta, e é tarefa própria:** os intervalos compostos (9ª, 10ª, 11ª), que mexem no teto de doze
+semitons do app inteiro — bloco (d).
