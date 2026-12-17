@@ -454,6 +454,17 @@ export function playGroups(groups: number[][], opts: { gap?: number; dur?: numbe
   return groups.length * gap;
 }
 
+/**
+ * ⚠️ **Toda fonte daqui precisa ser REGISTRADA**, senão `pararTudo` não a alcança.
+ *
+ * Era o defeito que o Paulo ouviu em 16/12/2026: *"às vezes o áudio se sobrepõe, tocando a resposta
+ * por cima dela mesma, em um tempo deslocado"*. `tone` registrava e `drum` não, e num exercício que é
+ * **só percussão** (o `ritmo-ouvido`) tocar de novo empilhava os dois padrões, deslocados pelo tempo
+ * que a pessoa esperou entre um clique e outro. O `pararTudo` do Player rodava e não parava nada.
+ *
+ * Parar uma fonte agendada para o futuro é seguro: pela especificação, `stop` antes do `start` faz a
+ * fonte nunca soar — que é exatamente o que se quer de um compasso que ainda não começou.
+ */
 export function drum(kind: Drum, t: number, vel = 1) {
   const c = audio();
   const g = c.createGain();
@@ -464,6 +475,7 @@ export function drum(kind: Drum, t: number, vel = 1) {
     o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
     env(g, t, 0.9 * vel, 0.003, 0.32);
     o.connect(g); o.start(t); o.stop(t + 0.4);
+    registrar(g, [o], t + 0.4);
     return;
   }
   if (kind === 'clique' || kind === 'clique-forte') {
@@ -472,12 +484,16 @@ export function drum(kind: Drum, t: number, vel = 1) {
     o.frequency.value = kind === 'clique-forte' ? 1760 : 1180;
     env(g, t, 0.22 * vel, 0.001, 0.035);
     o.connect(g); o.start(t); o.stop(t + 0.06);
+    registrar(g, [o], t + 0.06);
     return;
   }
   const src = c.createBufferSource();
   src.buffer = noise;
   const f = c.createBiquadFilter();
   src.connect(f).connect(g);
+  // O corpo da caixa é um oscilador à parte, com ganho próprio: ele também precisa ser registrado,
+  // senão `pararTudo` silencia o ruído e deixa o tom tocando sozinho.
+  const extras: Paravel[] = [];
   if (kind === 'caixa') {
     f.type = 'highpass'; f.frequency.value = 1400;
     env(g, t, 0.45 * vel, 0.002, 0.16);
@@ -485,6 +501,7 @@ export function drum(kind: Drum, t: number, vel = 1) {
     o.type = 'triangle'; o.frequency.value = 190;
     env(og, t, 0.3 * vel, 0.002, 0.08);
     o.connect(og).connect(master); o.start(t); o.stop(t + 0.12);
+    registrar(og, [o], t + 0.12);
   } else if (kind === 'chimbal') {
     f.type = 'highpass'; f.frequency.value = 7500;
     env(g, t, 0.18 * vel, 0.001, 0.045);
@@ -493,6 +510,7 @@ export function drum(kind: Drum, t: number, vel = 1) {
     env(g, t, 0.35 * vel, 0.001, 0.05);
   }
   src.start(t); src.stop(t + 0.3);
+  registrar(g, [src, ...extras], t + 0.3);
 }
 
 /**
