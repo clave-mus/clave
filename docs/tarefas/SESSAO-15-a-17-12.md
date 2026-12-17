@@ -54,7 +54,7 @@ decisão, é falta de pessoa** — ninguém no time é canhoto.
 
 ## Achados medidos que ninguém pediu, e o que eles ensinaram
 
-Oito defeitos vieram de **medir**, não de ler. Vale o padrão:
+Nove defeitos vieram de **medir**, não de ler. Vale o padrão:
 
 1. **`pararTudo` não alcançava percussão.** `tone` registrava as fontes em `soando` e `drum` não — num
    exercício só de percussão, tocar de novo empilhava os padrões. *Ele ouviu; eu localizei.*
@@ -71,6 +71,13 @@ Oito defeitos vieram de **medir**, não de ler. Vale o padrão:
    perdia em `settings`, e `ALVO_DA_ROTACAO` manda dois eixos para um e **seis** para o outro.
 7. **O grau do acorde saía com grafia errada**: `♭6` no aumentado, `6` no diminuto.
 8. **O botão "Baixo" tocava piano** — tocar um *pedaço* é outro caminho de código, e ele lê `parte.voz`.
+9. **54 das 63 células de ritmo não tinham nome traduzido**, e o rótulo cru aparecia na tela: no modo
+   *montar*, a casa preenchida da sequência mostrava `rhythm.cellNames.q` por extenso, e o botão da
+   paleta dizia o mesmo no `aria-label`. A tabela cobria as nove células da configuração *Células*; a
+   paleta do montar sai do **gerador**, cujos ids são outros. `translate` devolve a chave quando não
+   acha o texto, e `as MessageKey` cala o compilador — a guarda de tradução confere chave contra
+   chave, nunca **id contra chave**. Passou meses despercebido porque o botão **desenha** o ritmo: o
+   texto só aparece depois de escolher, e só naquele modo.
 
 **E três erros meus de medição**, que valem tanto quanto:
 
@@ -90,6 +97,10 @@ Oito defeitos vieram de **medir**, não de ler. Vale o padrão:
 - **A rotação não tem interface.** Procurei `ROTACIONAVEIS` em todo `.tsx`: nada, nem rótulo de eixo.
   As zero rotinas do time que a usam não são escolha — **não dá para escolher**. O Paulo disse que vai
   **refazer todas as rotinas em breve**, e decidiu deixar assim até lá.
+- **Rótulo montado por id não tem guarda de tipo.** O achado 9 é uma instância; o padrão
+  `ctx.t(\`grupo.${id}\` as MessageKey)` está também em figuras, recursos, timbres e materiais.
+  `rotulo-cru.test.ts` varre o que a pessoa **vê** — rótulo de opção e de configuração, em todo item,
+  atalho e modo, nos dois idiomas — porque conferir tabela contra tabela nunca pegaria isto.
 - **O inventário tem teste contra envelhecer** (`catalogo-hoje.test.ts`, 13 conferências). Toda mexida
   no catálogo precisa atualizá-lo na mesma tarefa — ele já acusou desatualização três vezes nesta
   sessão, que é exatamente o que ele existe para fazer.
