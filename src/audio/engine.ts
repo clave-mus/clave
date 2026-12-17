@@ -314,13 +314,22 @@ function cordaPulsada(m: number, t: number, dur: number, vel: number, corda: typ
  * para soar no nível do sintetizado (que toca a ~0,3·vel de amplitude). O ataque é o da gravação;
  * o release em `t + dur` é o abafador — sem ele, toda nota duraria os 5 s da cauda da amostra.
  */
-function pianoAmostrado(t: number, dur: number, vel: number, a: { buffer: AudioBuffer; pico: number; taxa: number }) {
+/**
+ * **Toca uma amostra decodificada** pela mesma cadeia de tudo (o `master`, com o compressor), e a
+ * registra para o `pararTudo` alcançar.
+ *
+ * `ganho` é o fator do buffer, **antes** do `vel`: o piano passa `0,3 / pico`, normalizando pelo pico
+ * de cada amostra ao nível do sintetizado; quem já traz o arquivo normalizado passa 1. Era uma conta
+ * fixa aqui dentro, e virou parâmetro em 17/12 para a comparação cega de timbres de baixo poder usar
+ * este mesmo caminho — comparar timbres por cadeias de áudio diferentes não compara timbre nenhum.
+ */
+export function tocarAmostra(t: number, dur: number, vel: number, a: { buffer: AudioBuffer; ganho: number; taxa: number }) {
   const c = audio();
   const fonte = c.createBufferSource();
   fonte.buffer = a.buffer;
   fonte.playbackRate.value = a.taxa;
   const out = c.createGain();
-  const ganho = (0.3 * vel) / a.pico;
+  const ganho = a.ganho * vel;
   out.gain.setValueAtTime(ganho, t);
   out.gain.setTargetAtTime(0.0001, t + dur, 0.12);
   fonte.connect(out).connect(master);
@@ -339,7 +348,7 @@ export function tone(m: number, t: number, dur = 1, voice: Voice = 'piano', vel 
     // A primeira chamada dispara o carregamento; até a amostra desta nota decodificar, o
     // sintetizado logo abaixo cobre — o exercício nunca começa em silêncio (§7).
     const amostra = amostraDePiano(m, audio());
-    if (amostra) return pianoAmostrado(t, dur, vel, amostra);
+    if (amostra) return tocarAmostra(t, dur, vel, { ...amostra, ganho: 0.3 / amostra.pico });
   }
   const c = audio();
   const out = c.createGain();
