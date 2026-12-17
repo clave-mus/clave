@@ -294,7 +294,8 @@ são rascunhos: nome de coisa que a pessoa vê é decisão do Paulo.
 | **FM-4** · conduções de voz | `theory/conducoes.ts` | as cinco medidas e os âmbitos corais (largos de propósito). **O corte de quatro vozes está marcado como revisável** (decisão 66) |
 | **FM-5** · rearmonizações | `theory/rearmonizacoes.ts` | as sete transformações (decisão 78), e **a questão em aberto** de onde a nota da melodia cai dentro do compasso |
 
-| `ritmo-ouvido` | saiu de `legado` em 11/12 com a troca de motor: 63 células no lugar de 12, quatro métricas, e os modos de célula isolada e repetida. Falta o olho dele nos nomes das nove células e na pergunta de um tempo · **da revisão de 16/12:** o atalho *Mínimas* produz **um único compasso possível** em 4/4 (duas mínimas), então ele recusa o modo de alternativas e, no modo imaginar, repete a mesma pergunta para sempre. Mantive porque atalho é curadoria sua — mas decida se ele ganha uma figura (semínima junto, por exemplo) ou sai |
+
+| `ritmo-ouvido` | saiu de `legado` em 11/12 com a troca de motor: 63 células no lugar de 12, quatro métricas, e os modos de célula isolada e repetida. Falta o olho dele nos nomes das nove células e na pergunta de um tempo · **da revisão de 17/12:** o atalho *Mínimas* **saiu** — só com mínimas existe um compasso possível em 4/4, então ele não era pergunta em nenhum dos três modos. O degrau mais gentil passou a ser *Semínimas*. **E ficou uma lacuna para você decidir:** o motor suporta **semibreve** (`w`) e a lista de chips do item não a oferece (`FIGURAS` é `h, q, 8, 16`), então não há como pedir semibreve em lugar nenhum do app. Dar `w` ao primeiro degrau quebraria a escada cumulativa, que tem teste; dar a todos mudaria os cinco |
 
 Não têm tela, então não há o que esconder; entram no portão quando ganharem uma.
 

@@ -15,7 +15,7 @@
 > revisão** do Paulo. Lá o recorte é "o que falta conferir"; aqui é "o que tem".
 >
 > E não é o **Caminho** (decisões 111 e 112), que é uma **ordem sugerida** sobre parte deste estoque —
-> 108 dos 129 atalhos, todos de Ouvido. A ordem e a razão de cada passo ficam em
+> 107 dos 128 atalhos, todos de Ouvido. A ordem e a razão de cada passo ficam em
 > `src/catalog/caminho.ts` e em `src/i18n/content.*.ts`; aqui o inventário não ordena nada.
 
 > ### Como ele não envelhece
@@ -38,7 +38,7 @@
 | | |
 |---|---|
 | **Itens** | **37** — 25 séries, 9 tarefas, 3 ambientes |
-| **Atalhos (presets)** | **129**, em 22 dos 37 itens |
+| **Atalhos (presets)** | **128**, em 22 dos 37 itens |
 | **Configurações declaradas** | **222** no total |
 | **Publicação** | 3 publicados · 19 legados · 15 rascunhos |
 
@@ -46,13 +46,13 @@ Por área (as cinco decididas em 19–20/11, `src/data/modules.ts`):
 
 | Área | Itens | Atalhos |
 |---|---|---|
-| **Ouvido** | 17 | 108 |
+| **Ouvido** | 17 | 107 |
 | **Leitura** | 7 | 13 |
 | **Mapear o instrumento** | 6 | 8 |
 | **Técnica** | 5 | 0 |
 | **Teoria** | 2 | 0 |
 
-**O catálogo é, hoje, um catálogo de ouvido.** 17 dos 37 itens e 108 dos 129 atalhos estão numa área
+**O catálogo é, hoje, um catálogo de ouvido.** 17 dos 37 itens e 107 dos 128 atalhos estão numa área
 só — e é a área que o beta diz ser a aposta, então o desequilíbrio é escolha, não descuido. Mas é
 desequilíbrio, e fica registrado aqui para quem for desenhar navegação em cima disto.
 
@@ -86,7 +86,7 @@ entrada do item**: quem abre sem nada salvo cai nele, settings e tonalidade junt
 
 ---
 
-## Ouvido · 17 itens, 108 atalhos
+## Ouvido · 17 itens, 107 atalhos
 
 ### Séries
 
@@ -219,8 +219,9 @@ respeita nada · ônibus, instrumento
 > Ouça um compasso e escolha a escrita certa. Dá para batucar junto.
 
 Desde 11/12 gera pelo `rhythm-gen` (ligadura, quiáltera, métrica composta).
-**Atalhos (11):** Uma célula, isolada · Uma célula, repetida · Mínimas · Semínimas · Colcheias ·
-Semicolcheias · Ligaduras · Quiálteras · Notas pontuadas · Notas esparsas · Células essenciais.
+**Atalhos (10):** Uma célula, isolada · Uma célula, repetida · Semínimas · Colcheias · Semicolcheias ·
+Ligaduras · Quiálteras · Notas pontuadas · Notas esparsas · Células essenciais. *O atalho* Mínimas *saiu
+em 17/12: só com mínimas existe **um** compasso possível em 4/4, então ele não era pergunta.*
 
 ### Tarefas e ambientes
 
@@ -410,7 +411,7 @@ Fatos, não propostas. Cada um destes é decisão de produto de quem quiser mexe
 `ouvido-campo` tinha treze atalhos era preciso abrir `ouvido-campo`, porque a navegação do Catálogo
 listava **itens** e os atalhos ficavam um nível abaixo dela.
 
-Hoje a terceira vista do Catálogo mostra **108 dos 129 atalhos** como nós ordenados, com a razão de
+Hoje a terceira vista do Catálogo mostra **107 dos 128 atalhos** como nós ordenados, com a razão de
 cada passo — ver `src/catalog/caminho.ts`. **Os 21 restantes continuam invisíveis de fora**, porque
 nenhum Caminho cobre as outras quatro áreas ainda: Leitura (13), Mapear o instrumento (8), e nada em
 Técnica e Teoria, que não têm atalho nenhum.

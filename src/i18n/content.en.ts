@@ -232,7 +232,6 @@ const enContent: Shape<typeof ptContent> = {
         'ritmo-ouvido': {
           'celula-isolada': 'One cell, played once.',
           'celula-repetida': 'The same cell looped, which gives you time to hear inside it.',
-          minimas: 'A whole bar, half notes only.',
           seminimas: 'Quarter notes come in.',
           colcheias: 'Then eighth notes.',
           semicolcheias: 'Then sixteenth notes.',
