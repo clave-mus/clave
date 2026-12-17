@@ -305,3 +305,53 @@ describe('o gabarito do ritmo é VISTO, não ouvido', () => {
     expect(q.sound!.drumsPorCompasso, 'a contagem real').toBe(n);
   });
 });
+
+describe('alternativas de verdade, em todo atalho', () => {
+  const ctxPt: Ctx = {
+    naming: 'pt', conv: 'pt', t: (k: MessageKey, v?: Vars) => translate('pt', k, v),
+    params: resolveParams('baixo', {}),
+  };
+
+  /**
+   * **Uma opção não é pergunta.** Medido em 16/12, dois atalhos ofereciam uma alternativa só, por
+   * causas diferentes — e as duas passavam despercebidas porque o modo padrão (*imaginar*) não tem
+   * alternativa nenhuma.
+   */
+  it.each(item.presets!.map(p => p.id))('%s: ou oferece 2+ alternativas, ou recusa e explica', id => {
+    const preset = item.presets!.find(p => p.id === id)!;
+    const s = { ...item.defaults, ...preset.settings, resposta: 'alternativas' } as never;
+    const problema = item.problema?.(s, ctxPt);
+    if (problema) {
+      expect(problema.length, `${id}: recusou sem explicar`).toBeGreaterThan(30);
+      return;
+    }
+    for (let i = 0; i < 60; i++) {
+      const q = item.make!(s, ctxPt);
+      if (q.surface.kind !== 'choices') continue;
+      expect(q.surface.options.length, `${id}: uma opção só`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  /**
+   * **A identidade de um compasso tem de enxergar o modo esparso.** A chave usava só `cells`, e lá
+   * `cells` é vazio: todo candidato tinha chave vazia, igual à da resposta, e era descartado.
+   */
+  it('no modo esparso, os distratores não colapsam na resposta', () => {
+    const s = { ...item.defaults, figuras: ['16'], modo: 'esparso', resposta: 'alternativas' } as never;
+    expect(item.problema?.(s, ctxPt) ?? null, 'esparso não deveria ser recusado').toBeNull();
+    for (let i = 0; i < 40; i++) {
+      const q = item.make!(s, ctxPt);
+      if (q.surface.kind !== 'choices') continue;
+      expect(q.surface.options.length).toBeGreaterThanOrEqual(2);
+      const ids = q.surface.options.map(o => o.id);
+      expect(new Set(ids).size, 'alternativas repetidas').toBe(ids.length);
+      expect(ids.every(x => x !== ''), 'alternativa com id vazio: a chave não enxergou o compasso').toBe(true);
+    }
+  });
+
+  /** O atalho *Mínimas* tem um compasso possível só, e é por isso que ele recusa alternativas. */
+  it('mínimas em 4/4 tem um compasso possível, e o item diz isso', () => {
+    const s = { ...item.defaults, figuras: ['h'], resposta: 'alternativas' } as never;
+    expect(item.problema?.(s, ctxPt)).toContain(translate('pt', 'rhythm.errorOneAnswerOnly').slice(0, 20));
+  });
+});
