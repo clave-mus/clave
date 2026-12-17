@@ -85,8 +85,30 @@ export function sortearModo(s: Record<string, SettingValue>, rnd: <T>(xs: T[]) =
   return { familia, grau, pares };
 }
 
-/** As alternativas de uma pergunta de modo, pelo grau — a convenção de nome dele. */
+/**
+ * As alternativas de uma pergunta de modo, pelo grau — a convenção de nome dele.
+ *
+ * `coluna` e `rotuloCurto` viajam sempre, e **não mudam nada** numa lista comum: só a superfície que
+ * declara `grade` os usa. Com três famílias ligadas são 21 alternativas escritas por extenso, e a
+ * grade troca isso por três colunas de sete.
+ */
 export const opcoesDeModo = (ctx: Ctx, pares: string[]) => pares.map(id => {
   const [f, g] = id.split(':');
-  return { id, label: rotuloDoModo(ctx, f as FamiliaBase, Number(g)) };
+  return {
+    id, label: rotuloDoModo(ctx, f as FamiliaBase, Number(g)),
+    coluna: f, rotuloCurto: `${g}º`,
+  };
 });
+
+/**
+ * **As colunas da grade**, na ordem em que as famílias aparecem nos pares — e não na ordem do
+ * catálogo: a grade tem de bater com o que a pessoa marcou, e com a ordem em que ela marcou.
+ */
+export const colunasDeModo = (ctx: Ctx, pares: string[]) => {
+  const vistas: string[] = [];
+  for (const par of pares) {
+    const f = par.split(':')[0];
+    if (!vistas.includes(f)) vistas.push(f);
+  }
+  return vistas.map(f => ({ id: f, label: ctx.t(nomeDaFamilia(f as FamiliaBase)) }));
+};

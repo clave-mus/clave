@@ -1582,6 +1582,34 @@ function AnswerArea({ q, phase, picked, acc, setAcc, onAnswer, naming, montada }
 
   if (sf.kind === 'choices') {
     const rhythm = sf.options.some(o => o.rhythm || o.exercicio);
+    /**
+     * **Em grade, as alternativas deixam de ser uma lista e viram um mapa** — ver `GradeDeEscolhas`.
+     *
+     * Duas escolhas de desenho, e as duas por UX e não por gosto:
+     *
+     * - **o rótulo encurta** porque a coluna já diz a família: repetir "da Menor melódica" sete vezes
+     *   é a parede de texto que ele relatou;
+     * - **o número do atalho some**. Numerar 1 a 9 numa grade de 21 ensina a ordem errada: aqui quem
+     *   orienta é a posição (coluna × linha), e um badge numérico competiria com ela. O atalho de
+     *   teclado segue valendo para as nove primeiras, que é o que o teclado alcança.
+     */
+    if (sf.grade) {
+      const porColuna = sf.grade.colunas.map(c => ({ ...c, opcoes: sf.options.filter(o => o.coluna === c.id) }));
+      return (
+        <div className="answers grade" style={{ gridTemplateColumns: `repeat(${porColuna.length}, minmax(0, 1fr))` }}>
+          {porColuna.map(c => (
+            <div className="grade-coluna" key={c.id}>
+              <div className="grade-cabeca">{c.label}</div>
+              {c.opcoes.map(o => (
+                <button key={o.id} type="button" className={`ans compact ${state(o.id, ok(optionResponse(o)))}`}
+                  disabled={phase !== 'ask'} aria-label={o.label} title={o.label}
+                  onClick={() => onAnswer(optionResponse(o), o.id)}>{o.rotuloCurto ?? o.label}</button>
+              ))}
+            </div>
+          ))}
+        </div>
+      );
+    }
     return (
       <div className={`answers ${sf.wide ? 'wide' : ''} ${sf.compact ? 'compact' : ''} ${rhythm ? 'rhythm' : ''}`}>
         {sf.options.map((o, i) => (

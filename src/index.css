@@ -1432,3 +1432,27 @@ select.sel {
   .caminho-secao li .motivo { padding-left: 10px; }
   .caminho-no .ultima { align-self: flex-start; }
 }
+
+/* ---------------- as alternativas em grade (17/12/2026) ---------------- */
+/**
+ * **Colunas por família, linhas por grau** — o desenho que ele pediu para os modos de ouvido.
+ *
+ * `minmax(0, 1fr)` e não `1fr`: sem o mínimo zero, uma coluna com rótulo longo empurra as outras e a
+ * grade estoura a largura — é o jeito do grid de "não encolher abaixo do conteúdo". E **nada de
+ * rolagem horizontal**, que é restrição dele: com três colunas em 375 px sobram ~115 px por coluna,
+ * de sobra para "3º" e para o alvo de dedo de 44 px.
+ */
+.answers.grade {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.grade-coluna { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+/* A cabeça da coluna é rótulo que se lê, então não usa `--ink-faint` (que é só para incidental). */
+.grade-cabeca {
+  font-size: 11.5px; line-height: 1.2; text-align: center; color: var(--ink-soft);
+  text-transform: uppercase; letter-spacing: 0.06em; padding-bottom: 2px;
+  border-bottom: 1px solid var(--rule); min-height: 2.4em;
+  display: flex; align-items: center; justify-content: center;
+}
+.answers.grade .ans { width: 100%; min-height: 44px; }

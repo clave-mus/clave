@@ -3,7 +3,7 @@ import type { ScaleId } from '../helpers';
 import { LEGADO } from '../publicacao';
 import type { CatalogItem, Ctx, Question, SettingValue } from '../types';
 import { getModo, notasDoModo } from '../../theory/digitacoes';
-import { MODOS_DEFAULTS, MODOS_SETTINGS, opcoesDeModo, rotuloComNome, sortearModo } from '../modos';
+import { colunasDeModo, MODOS_DEFAULTS, MODOS_SETTINGS, opcoesDeModo, rotuloComNome, sortearModo } from '../modos';
 
 /**
  * **Que modo soou** — a rota `modos` do item, decidida com ele em 26/11.
@@ -25,6 +25,7 @@ function perguntaDeModo(s: Record<string, SettingValue>, ctx: Ctx): Question {
 
   const certa = `${familia}:${grau}`;
   const opcoes = opcoesDeModo(ctx, pares);
+  const colunas = colunasDeModo(ctx, pares);
   const revelacao = rotuloComNome(ctx, familia, grau);
 
   if (s.estimulo === 'escrito') {
@@ -44,7 +45,13 @@ function perguntaDeModo(s: Record<string, SettingValue>, ctx: Ctx): Question {
   }
   return {
     prompt: ctx.t('quiz.whatScale'), visual: { kind: 'ear' },
-    surface: { kind: 'choices', options: opcoes, wide: true, compact: opcoes.length > 8 },
+    /**
+     * **A grade entra quando há mais de uma família** — com uma só, a lista comum já é curta (sete
+     * graus) e uma coluna única seria cerimônia à toa.
+     */
+    surface: colunas.length > 1
+      ? { kind: 'choices', options: opcoes, grade: { colunas } }
+      : { kind: 'choices', options: opcoes, wide: true, compact: opcoes.length > 8 },
     expected: { kind: 'option', id: certa },
     sound: { groups: ms.map(m => [m]) }, autoplay: true, reveal: revelacao, presentation: vozDaPergunta(s),
   };

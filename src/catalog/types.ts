@@ -126,6 +126,10 @@ export type Expected =
   | { kind: 'contorno'; midis: number[]; ordenada?: boolean };
 
 export interface ChoiceOption {
+  /** A coluna desta opção, quando a superfície está em grade (ver `GradeDeEscolhas`). */
+  coluna?: string;
+  /** O rótulo curto, usado só dentro da grade — ali a coluna já disse o resto. */
+  rotuloCurto?: string;
   id: string;
   label: string;
   rhythm?: CellId[][];
@@ -142,7 +146,7 @@ export interface ChoiceOption {
 /** Onde a pessoa responde. */
 export type Surface =
   /** `compact`: botões menores, para lista longa de qualidade (U7) — cifra em si já é curta. */
-  | { kind: 'choices'; options: ChoiceOption[]; wide?: boolean; compact?: boolean }
+  | { kind: 'choices'; options: ChoiceOption[]; wide?: boolean; compact?: boolean; grade?: GradeDeEscolhas }
   /**
    * Montar a resposta escolhendo **entre todas as opções possíveis**, em ordem, em vez de entre
    * quatro alternativas (pedido do Paulo, 09/11/2026: "a gente tenha que escolher entre todas
@@ -333,6 +337,22 @@ export interface PosicaoDoMapa {
  * Aparece na cor fraca, com o nome escrito, e **nunca conta como resposta**: a conferência não a
  * conhece. Quem desenha é o Player, que já sabe a afinação e a clave da superfície.
  */
+/**
+ * **As alternativas em grade**, quando elas são um produto de dois eixos e não uma lista.
+ *
+ * Pedido dele em 17/12: *"em modos de ouvido por família e grau, ao ter todas opções de escala
+ * selecionadas, ficam muitas opções. Organize as opções logicamente — no celular, por exemplo, pode
+ * ser 3 colunas, uma pra cada escala, e os graus nas linhas"*. Com três famílias são **21
+ * alternativas**, cada uma escrita por extenso ("4º modo da Menor melódica"): uma parede de texto.
+ *
+ * A grade não é enfeite — ela **mostra a estrutura que o id já tem** (`familia:grau`). A coluna diz
+ * a família uma vez, e a célula fica com o grau, que é curto.
+ */
+export interface GradeDeEscolhas {
+  /** Uma coluna por eixo maior, na ordem em que devem aparecer. */
+  colunas: { id: string; label: string }[];
+}
+
 export interface Apoio {
   /** As alturas a mostrar. */
   midis: number[];
