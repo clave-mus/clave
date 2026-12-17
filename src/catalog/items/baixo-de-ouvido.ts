@@ -1,4 +1,6 @@
 import { CHORDS, SEVENTHS, TRIADS, chordName, chordTypes, mod, pick, porComplexidade, randInt, shuffle } from '../helpers';
+// A grafia de um grau do acorde sai do próprio acorde: `quality` diz se é justo, aumentado, diminuto.
+import { isPerfectClass, quality } from '../../theory/core';
 import type { ChordId, Question } from '../helpers';
 import { GRAUS_CROMATICOS } from '../../theory/campo-harmonico';
 import { RASCUNHO } from '../publicacao';
@@ -50,6 +52,25 @@ import type { CatalogItem } from '../types';
 /** Notas do acorde, ou de fora dele. **Só duas** — a simplificação é dele, e é o que evita doutrina. */
 const MATERIAIS = ['do-acorde', 'de-fora', 'todas'] as const;
 type Material = (typeof MATERIAIS)[number];
+
+/**
+ * **Como um grau do acorde se escreve** — e por que `GRAUS_CROMATICOS` não serve para ele.
+ *
+ * Aquela lista é toda em bemóis, então a quinta de um acorde **aumentado** saía como `♭6` e a sétima
+ * de um **diminuto** como `6`. Certo em classe de altura e **errado em grafia** — e grafia é coisa que
+ * este projeto não contorna. O Paulo ouviu o item em 16/12 e isso ficou registrado como pendência.
+ *
+ * O conserto não é doutrina nenhuma: **o acorde já sabe o número de cada grau dele**. `CHORDS[q].degs`
+ * guarda pares `[num, semis]`, e `quality` diz se aquele número naquela distância é justo, maior,
+ * menor, aumentado ou diminuto. Daí o rótulo sai sozinho — `♯5` no aumentado, `♭♭7` no diminuto.
+ */
+export function grauEscrito(num: number, semis: number): string {
+  const q = quality({ num, semis });
+  const acc = q === 'A' ? '♯'
+    : q === 'd' ? (isPerfectClass(num) ? '♭' : '♭♭')
+      : q === 'm' ? '♭' : '';
+  return `${acc}${num}`;
+}
 
 /** O registro do baixo: Mi1 (28) a Sol2 (43) é a extensão de um baixo de quatro cordas. */
 const BAIXO = { lo: 28, hi: 43 };
@@ -111,6 +132,14 @@ export const baixoDeOuvido: CatalogItem = {
      * filtra em vez de sortear com tentativa e erro: são doze classes, e o passo 6 do `novo-item.md`
      * pede justamente isto.
      */
+    /**
+     * **O rótulo de cada classe**: grau do acorde quando a nota pertence a ele, grau cromático quando
+     * não. Dentro de uma pergunta não há colisão — o material é só do acorde ou só de fora, e no modo
+     * misto cada classe aparece uma vez só.
+     */
+    const porSemi = new Map(CHORDS[qualidade].degs.map(([num, semi]) => [mod(semi, 12), grauEscrito(num, semi)]));
+    const rotulo = (p: number) => porSemi.get(p) ?? GRAUS_CROMATICOS[p];
+
     const todas = Array.from({ length: 12 }, (_, i) => i);
     const material = (s.material as Material) ?? 'do-acorde';
     const pool = material === 'do-acorde' ? todas.filter(p => semisDoAcorde.includes(p))
@@ -125,13 +154,13 @@ export const baixoDeOuvido: CatalogItem = {
     let baixoMidi = BAIXO.lo + mod(raiz + semiDoBaixo - mod(BAIXO.lo, 12), 12);
     if (baixoMidi > BAIXO.hi) baixoMidi -= 12;
 
-    const certa = GRAUS_CROMATICOS[semiDoBaixo];
+    const certa = rotulo(semiDoBaixo);
     /**
      * **Distratores do mesmo pool.** Oferecer um grau de fora do acorde num nó de notas do acorde
      * entregaria a resposta por eliminação — e vice-versa.
      */
     const outros = shuffle(pool.filter(p => p !== semiDoBaixo)).slice(0, 4);
-    const opcoes = shuffle([semiDoBaixo, ...outros]).map(p => ({ id: GRAUS_CROMATICOS[p], label: GRAUS_CROMATICOS[p] }));
+    const opcoes = shuffle([semiDoBaixo, ...outros]).map(p => ({ id: rotulo(p), label: rotulo(p) }));
 
     const antecipa = s.ataque === 'antes';
     const q: Question = {

@@ -4,6 +4,8 @@
 // acorde saía até quatro oitavas acima do baixo, e o estágio mais gentil sorteava acorde emprestado.
 import { describe, expect, it } from 'vitest';
 import { EXERCISES } from './catalog';
+import { CHORDS } from '../theory/core';
+import { grauEscrito } from './items/baixo-de-ouvido';
 import { isSeries, type Ctx, type SeriesItem, type SettingValue } from './types';
 import { resolveParams } from './params';
 import { translate, type MessageKey, type Vars } from '../i18n';
@@ -15,6 +17,13 @@ const ctx: Ctx = {
 };
 /** Os doze rótulos, na ordem dos semitons — é por eles que a alternativa vira classe de altura. */
 const GRAUS = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
+/** Qual qualidade soou, lida do gabarito — é o que o `reveal` diz depois do grau. */
+const qualidadeDe = (q: ReturnType<SeriesItem['make']>) => {
+  const nome = q.reveal.split('·')[1]?.trim() ?? '';
+  const achado = (Object.keys(CHORDS) as (keyof typeof CHORDS)[])
+    .find(k => translate('pt', `theory.chords.${k}` as MessageKey) === nome);
+  return achado ?? 'maior';
+};
 const perguntas = (s: Record<string, SettingValue>, n = 120) =>
   Array.from({ length: n }, () => def.make({ ...def.defaults, ...s } as never, ctx));
 /** O baixo é o grupo com voz de baixo; o acorde é o outro. */
@@ -136,10 +145,20 @@ describe('as alternativas', () => {
         const { acorde } = partes(q);
         const pcs = new Set(acorde.map(m => ((m % 12) + 12) % 12));
         const fundamental = ((Math.min(...acorde) % 12) + 12) % 12;
+        /**
+         * O rótulo de um grau do acorde não vem da lista cromática — vem do próprio acorde (`♯5`,
+         * `♭♭7`). Então a volta do rótulo para a classe de altura usa a mesma conta que o item usa,
+         * em vez de supor que todo rótulo é cromático: foi essa suposição que quebrou aqui.
+         */
+        const doAcorde = new Set(CHORDS[qualidadeDe(q)].degs.map(([n, se]) => grauEscrito(n, se)));
         for (const o of q.surface.options) {
-          const semi = GRAUS.indexOf(o.id);
-          expect(semi, `rótulo desconhecido: ${o.id}`).toBeGreaterThanOrEqual(0);
-          expect(pcs.has((fundamental + semi) % 12), `${material}: alternativa ${o.id}`).toBe(noAcorde);
+          const ehDoAcorde = doAcorde.has(o.id);
+          if (!ehDoAcorde) {
+            const semi = GRAUS.indexOf(o.id);
+            expect(semi, `rótulo desconhecido: ${o.id}`).toBeGreaterThanOrEqual(0);
+            expect(pcs.has((fundamental + semi) % 12), `${material}: alternativa ${o.id}`).toBe(false);
+          }
+          expect(ehDoAcorde, `${material}: alternativa ${o.id}`).toBe(noAcorde);
         }
       }
     }
@@ -157,6 +176,62 @@ describe('as alternativas', () => {
       if (q.surface.kind !== 'choices') continue;
       const ids = q.surface.options.map(o => o.id);
       expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+});
+
+describe('a grafia do grau sai do próprio acorde', () => {
+  /**
+   * **`GRAUS_CROMATICOS` é todo em bemóis**, e por isso a quinta de um aumentado saía `♭6` e a sétima
+   * de um diminuto saía `6`. Certo em classe de altura e errado em grafia — o Paulo ouviu o item em
+   * 16/12 e isso virou pendência.
+   *
+   * O conserto não é doutrina: `CHORDS[q].degs` guarda `[num, semis]` e `quality` diz se aquele número
+   * naquela distância é justo, aumentado ou diminuto. O rótulo sai sozinho.
+   */
+  const grausDe = (tipos: string[]) => {
+    const vistos = new Set<string>();
+    for (let i = 0; i < 80; i++) {
+      const q = def.make({ ...def.defaults, material: 'do-acorde', tipos } as never, ctx);
+      if (q.surface.kind === 'choices') q.surface.options.forEach(o => vistos.add(o.id));
+    }
+    return [...vistos].sort();
+  };
+
+  it('a quinta de um acorde aumentado é ♯5, nunca ♭6', () => {
+    const g = grausDe(['aum']);
+    expect(g).toContain('♯5');
+    expect(g).not.toContain('♭6');
+  });
+
+  it('a sétima de um diminuto é ♭♭7, nunca 6', () => {
+    const g = grausDe(['dim7']);
+    expect(g).toContain('♭♭7');
+    expect(g).not.toContain('6');
+  });
+
+  it('o meio-diminuto mantém ♭7, que é o que o distingue do diminuto', () => {
+    expect(grausDe(['m7b5'])).toEqual(['1', '♭3', '♭5', '♭7']);
+  });
+
+  /** Nota de FORA do acorde não tem grau no acorde: ali o rótulo cromático é o certo. */
+  it('nota de fora segue com o rótulo cromático', () => {
+    for (let i = 0; i < 40; i++) {
+      const q = def.make({ ...def.defaults, material: 'de-fora', tipos: ['maior'] } as never, ctx);
+      if (q.surface.kind !== 'choices') continue;
+      // num acorde maior, nenhum grau de fora pode ser 1, 3 ou 5 — esses são do acorde
+      for (const o of q.surface.options) expect(['1', '3', '5']).not.toContain(o.id);
+    }
+  });
+
+  it('nenhuma alternativa se repete depois da troca de rótulo', () => {
+    for (const material of ['do-acorde', 'de-fora', 'todas']) {
+      for (let i = 0; i < 40; i++) {
+        const q = def.make({ ...def.defaults, material, tipos: ['aum', 'dim7', 'm7b5', '7M'] } as never, ctx);
+        if (q.surface.kind !== 'choices') continue;
+        const ids = q.surface.options.map(o => o.id);
+        expect(new Set(ids).size, `${material}: ${ids.join(' ')}`).toBe(ids.length);
+      }
     }
   });
 });

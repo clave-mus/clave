@@ -261,7 +261,6 @@ export const CAMINHOS: readonly Caminho[] = [
             no('ritmo-ouvido', 'celula-repetida'),
           ] },
           { id: 'figuras', nos: [
-            no('ritmo-ouvido', 'minimas'),
             no('ritmo-ouvido', 'seminimas'),
             no('ritmo-ouvido', 'colcheias'),
             no('ritmo-ouvido', 'semicolcheias'),

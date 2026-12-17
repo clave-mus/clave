@@ -232,7 +232,6 @@ const ptContent = {
         'ritmo-ouvido': {
           'celula-isolada': 'Uma célula só, tocada uma vez.',
           'celula-repetida': 'A mesma célula em loop, que dá tempo de ouvir por dentro.',
-          minimas: 'Um compasso inteiro, só com mínimas.',
           seminimas: 'Entram as semínimas.',
           colcheias: 'E as colcheias.',
           semicolcheias: 'E as semicolcheias.',

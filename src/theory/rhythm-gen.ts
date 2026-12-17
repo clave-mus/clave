@@ -114,13 +114,21 @@ export const CELULAS_ESSENCIAIS = [
 ] as const;
 
 export const PRESETS: Preset[] = [
-  {
-    id: 'minimas',
-    settings: {
-      figures: { w: false, h: true, q: false, '8': false, '16': false },
-      traits: SEM_ENFEITE, pausas: POUCAS_PAUSAS, modo: 'celulas',
-    },
-  },
+  /**
+   * **O preset `minimas` saiu em 17/12**, e o motivo é que ele não era pergunta: só com mínimas existe
+   * **um** compasso possível em 4/4 — duas mínimas. Medido: 1 ritmo distinto em 150 sorteios, uma
+   * alternativa no modo de alternativas, uma no montar. O degrau mais gentil da escada era o único que
+   * não perguntava nada.
+   *
+   * As duas saídas foram medidas antes de escolher. Dar-lhe a **semínima** o tornaria idêntico ao
+   * degrau seguinte. Dar-lhe a **semibreve** funcionaria — `[w]` e `[h,h]` já são escolha — mas custa
+   * duas coisas: a semibreve **não existe na lista de chips do item** (`FIGURAS` é `h, q, 8, 16`,
+   * embora o motor a suporte), e a escada é **cumulativa com teste** — `w` só no primeiro degrau
+   * quebra a cadeia, e em todos muda os cinco.
+   *
+   * Então o degrau mais gentil passou a ser `seminimas` (mínima + semínima), que já tinha variedade
+   * medida. **A semibreve sem chip fica registrada como lacuna** em `revisao-pendente.md`.
+   */
   {
     id: 'seminimas',
     settings: {

@@ -931,7 +931,6 @@ const en: Shape<typeof pt> = {
     timbreNames: { aro: 'Rimshot', caixa: 'Snare', bumbo: 'Kick', chimbal: 'Hi-hat' },
     presets: 'Where to start',
     presetNames: {
-      minimas: 'Half notes',
       seminimas: 'Quarter notes',
       colcheias: 'Eighth notes',
       semicolcheias: 'Sixteenth notes',

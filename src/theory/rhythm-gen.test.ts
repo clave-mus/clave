@@ -260,14 +260,19 @@ describe('presets (X1) — a porta de entrada no lugar dos níveis', () => {
       const s = aplicarPreset(DEFAULT_SETTINGS, id);
       return ORDEM.filter(f => s.figures[f as keyof typeof s.figures]);
     };
-    expect(figurasDe('minimas')).toEqual(['h']);
+    /**
+     * **A escada começa em `seminimas` desde 17/12.** Havia um degrau antes, só com mínimas — e ele
+     * não era pergunta: um compasso possível em 4/4, uma alternativa, um ritmo em 150 sorteios.
+     * Ver o comentário no lugar dele, em `PRESETS`.
+     */
     expect(figurasDe('seminimas')).toEqual(['h', 'q']);
     expect(figurasDe('colcheias')).toEqual(['h', 'q', '8']);
     expect(figurasDe('semicolcheias')).toEqual(['h', 'q', '8', '16']);
   });
 
-  it('os quatro cumulativos vêm sem ligadura e sem pontuada, como o Paulo pediu', () => {
-    for (const id of ['minimas', 'seminimas', 'colcheias', 'semicolcheias']) {
+  it('os cumulativos vêm sem ligadura e sem pontuada, como o Paulo pediu', () => {
+    // `essenciais` fica de fora: ele é o que junta tudo, ligadura e pontuada inclusive.
+    for (const id of ['seminimas', 'colcheias', 'semicolcheias']) {
       const s = aplicarPreset(DEFAULT_SETTINGS, id);
       expect(s.traits.ligadura, id).toBe(false);
       expect(s.traits.pontuada, id).toBe(false);
@@ -278,7 +283,7 @@ describe('presets (X1) — a porta de entrada no lugar dos níveis', () => {
 
   it('trocar de preset não arrasta configuração do anterior', () => {
     const comQuialtera = settings({ traits: { ...DEFAULT_SETTINGS.traits, quialtera: true } });
-    expect(aplicarPreset(comQuialtera, 'minimas').traits.quialtera).toBe(false);
+    expect(aplicarPreset(comQuialtera, 'seminimas').traits.quialtera).toBe(false);
   });
 
   it('o preset guarda o número de compassos, que é escolha de tela e não dele', () => {

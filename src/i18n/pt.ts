@@ -931,7 +931,6 @@ const pt = {
     timbreNames: { aro: 'Aro', caixa: 'Caixa', bumbo: 'Bumbo', chimbal: 'Chimbal' },
     presets: 'Por onde começar',
     presetNames: {
-      minimas: 'Mínimas',
       seminimas: 'Semínimas',
       colcheias: 'Colcheias',
       semicolcheias: 'Semicolcheias',
