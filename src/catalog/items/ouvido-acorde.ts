@@ -296,8 +296,21 @@ export const ouvidoAcorde: CatalogItem = {
     if (comVoicing(s) && s.semFundamental === true && types.some(t => CHORDS[t].degs.length < 4)) {
       return ctx.t('player.voicingSemTriade');
     }
-    // Desenhando no braço: sobra alguma qualidade com notas suficientes para os dedos? (ver `cabeNoBraco`)
-    if (!cabeNoBraco(s, ctx, types).length) return ctx.t('player.acordeNaoCabeNoBraco');
+    /**
+     * Desenhando no braço: sobra **escolha** depois do filtro das cordas? (ver `cabeNoBraco`)
+     *
+     * A conta era `!length` — recusava só quando **nenhuma** qualidade cabia. Cabendo uma, o item
+     * seguia e entregava aquela para sempre: medido em 16/12, o atalho *Dominantes alterados*
+     * respondido no braço de um baixo dava **uma qualidade em 60 sorteios** (dominante simples), com
+     * as quatro alteradas caindo fora por terem cinco notas. No piano o mesmo atalho dá as cinco.
+     *
+     * **A regra honesta é sobre redução, não sobre quantidade:** quem marcou uma qualidade só escolheu
+     * isso e sabe o que pediu; quem marcou cinco e recebe uma foi silenciosamente degradado. Então a
+     * recusa vale quando a superfície **tira** a escolha, e o texto já dizia a coisa certa — que os
+     * acordes têm mais notas que o instrumento tem cordas.
+     */
+    const noBraco = cabeNoBraco(s, ctx, types);
+    if (!noBraco.length || (types.length >= 2 && noBraco.length < 2)) return ctx.t('player.acordeNaoCabeNoBraco');
     return null;
   },
   make(s, ctx): Question {
