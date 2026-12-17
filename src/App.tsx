@@ -10,6 +10,7 @@ import CicloEditor from './pages/CicloEditor';
 import Ciclo from './pages/Ciclo';
 import Recebida from './pages/Recebida';
 import Perfil from './pages/Perfil';
+import SomDoBaixo from './pages/SomDoBaixo';
 import Progresso from './pages/Progresso';
 import Treinar, { ItemPage } from './pages/Treinar';
 import NotFound from './pages/NotFound';
@@ -34,6 +35,9 @@ export default function App() {
           <Route path="ciclo/:id/fazer" element={<Ciclo />} />
           {/* Rotina que chegou por link (decisão 23). Não pede conta. */}
           <Route path="r/:dados" element={<Recebida />} />
+          {/* Comparação cega do timbre do baixo: instrumento de decisão do Paulo, atrás do modo de
+              revisão e fora da navegação. Sai do repositório quando ele escolher (17/12). */}
+          <Route path="som-do-baixo" element={<SomDoBaixo />} />
           <Route path="perfil" element={<Perfil />} />
           <Route path="perfil/historico" element={<Progresso />} />
           {/* Endereços antigos que ainda chegam de link salvo (src/components/nav.ts). */}

@@ -57,6 +57,7 @@ ver o risco registrado em [equipe.md](../equipe.md).
 | Arquivo | Frente | Depende de | Observação |
 |---|---|---|---|
 | [F0-limpeza.md](F0-limpeza.md) | Limpeza e base | — | Mecânico; bom primeiro PR de quem está chegando |
+| [SOM-DO-BAIXO.md](SOM-DO-BAIXO.md) | ⏸ **Comparação cega do timbre do baixo** | — | Espera o ouvido do Paulo: `/som-do-baixo?revisao=1` |
 | [F1-catalogo.md](F1-catalogo.md) | Modelo do catálogo | F0-4 | Mecânico, item por item |
 | [F2-parametros.md](F2-parametros.md) | Cascata de parâmetros | F1-1 | **`F2-3` destrava a rotação — sem ela a F3-8 é teatro** |
 | [F3-rotinas.md](F3-rotinas.md) | **Rotinas** | F2-1 | **Caminho crítico** |

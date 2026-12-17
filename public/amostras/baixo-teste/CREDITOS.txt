@@ -1,0 +1,25 @@
+Amostras da COMPARAÇÃO CEGA de timbre de baixo (17/12/2026).
+
+São material de DECISÃO, não do produto: existem para o Paulo escolher de ouvido
+entre o baixo sintetizado de hoje e as alternativas gravadas. Escolhida uma, esta
+pasta sai inteira — o que ficar vira amostra de verdade, no molde de amostras/piano.
+
+dedo/ e palheta/
+  Bass Guitar YR — Yamaha RBX gravado por Andrea Biasior, duas variações
+  (dedo e palheta). Licença: CC0 1.0 (domínio público).
+  https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html
+
+contrabaixo/
+  VSCO 2 Community Edition — contrabaixo solo, pizzicato (BKCtbss_Pizz).
+  Licença: CC0 1.0 (domínio público).
+  https://github.com/sgossner/VSCO-2-CE
+
+Preparo, igual para os três (o que torna a comparação cega honesta):
+  - afinação corrigida para a altura exata, pela fundamental MEDIDA de cada
+    arquivo (correção máxima aplicada: 0,20 semitom);
+  - 2,5 s, com queda de 150 ms no fim;
+  - volume igualado pelo RMS ao do baixo SINTETIZADO de hoje (0,092, medido
+    rodando `amostrasDeCorda` com CORDAS.baixo em 2,5 s) — sem isso a escolha
+    seria do mais alto, não do melhor;
+  - mono, MP3 64 kbps. Quatro notas por candidato (MIDI 28, 31, 33, 36), todas
+    NATIVAS do pacote: nenhuma esticada, para a diferença ser só o timbre.
