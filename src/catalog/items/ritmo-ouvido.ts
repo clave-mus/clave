@@ -376,7 +376,7 @@ export const ritmoOuvido: CatalogItem = {
     if (s.resposta !== 'alternativas' && s.resposta !== 'montar') {
       return {
         prompt: ctx.t('quiz.rhythmImagine'),
-        visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint') },
+        visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint', { n: porCompasso }) },
         surface: { kind: 'autoavaliacao' },
         /** `facil` é a opção que a superfície de autoavaliação de fato oferece — ver `catalog.test`. */
         expected: { kind: 'option', id: 'facil' },
@@ -388,13 +388,23 @@ export const ritmoOuvido: CatalogItem = {
         sound: {
           ...som,
           partes: [{
-            id: 'resposta', label: ctx.t('quiz.partAnswer'), groups: [],
+            /**
+             * **"Ouvir de novo", não "ouvir a resposta".** O que este pedaço toca são os MESMOS
+             * ataques da pergunta — num item de ritmo o gabarito é a escrita, não o som. Chamá-lo de
+             * resposta prometia revelação e entregava repetição, e o Paulo pegou: *"a opção 'ouvir a
+             * resposta' não faz sentido"*.
+             *
+             * O id segue `resposta` porque é ele que o guarda de autoavaliação procura; o que mudou é
+             * o que a tela diz.
+             */
+            id: 'resposta', label: ctx.t('quiz.partRhythmAgain'), groups: [],
             drums: onsets, drumsBeats: som.drumsBeats, drumsPorCompasso: porCompasso,
           }],
         },
         autoplay: true,
         revelacao: { kind: 'ritmo', exercise: ex },
-        reveal: ctx.t('quiz.rhythmReveal'),
+        // No modo imaginar **não há opção** — o gabarito é a escrita desenhada logo abaixo.
+        reveal: ctx.t('quiz.rhythmRevealDrawn'),
       };
     }
 
@@ -420,7 +430,7 @@ export const ritmoOuvido: CatalogItem = {
       }));
       return {
         prompt: ctx.t('quiz.rhythmBuild'),
-        visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint') },
+        visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint', { n: porCompasso }) },
         /**
          * ⚠️ **Todos os compassos, e não só o primeiro.** Pedindo quatro escolhas para um ritmo de
          * quatro compassos, a resposta certa era **impossível de dar** — a pessoa ouvia dezesseis
@@ -433,7 +443,8 @@ export const ritmoOuvido: CatalogItem = {
         expected: { kind: 'option', id: ex.bars.flatMap(b => b.cells).join(' ') },
         sound: som, autoplay: true,
         revelacao: { kind: 'ritmo', exercise: ex },
-        reveal: ctx.t('quiz.rhythmReveal'),
+        // No modo imaginar **não há opção** — o gabarito é a escrita desenhada logo abaixo.
+        reveal: ctx.t('quiz.rhythmRevealDrawn'),
       };
     }
 
@@ -470,7 +481,7 @@ export const ritmoOuvido: CatalogItem = {
 
     return {
       prompt: ctx.t('quiz.rhythm'),
-      visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint') },
+      visual: { kind: 'ear', hint: ctx.t('quiz.rhythmHint', { n: porCompasso }) },
       surface: { kind: 'choices', options: opcoes, wide: true },
       expected: { kind: 'option', id: certa },
       sound: som, autoplay: true,

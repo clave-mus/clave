@@ -210,6 +210,30 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
    * em `autoavaliacao`, na área de resposta.
    */
   const [ouviuAResposta, setOuviuAResposta] = useState(false);
+  /**
+   * **Viu o gabarito VISUAL** — e é o que destrava a autoavaliação num item cujo gabarito não soa.
+   *
+   * O caso que criou isto: o `ritmo-ouvido`. Ali o gabarito é a **escrita** do ritmo, e o áudio do
+   * "gabarito" são os mesmos ataques da pergunta — então o botão de ouvir não revelava nada, e a
+   * revelação visual só aparecia **depois** de julgar. O exercício promete *"ouça, imagine como se
+   * escreve, e confira"* e não dava para conferir antes de se julgar. O Paulo: *"a opção 'ouvir a
+   * resposta' não faz sentido. o certo seria ver a resposta"*.
+   */
+  const [viuARevelacao, setViuARevelacao] = useState(false);
+
+  /**
+   * **O gabarito é VISUAL?** — e a conta é estreita de propósito.
+   *
+   * Vale quando o item declara revelação **e** o pedaço `resposta` não tem altura nenhuma. Hoje isso é
+   * só o ritmo, e tem de continuar sendo só ele: `ouvido-acorde`, `ouvido-campo`, `tonica-de-ouvido` e
+   * `nota-comum` **também** declaram revelação (o teclado com as notas que soaram), e ali o gabarito é
+   * o SOM. Destravar o julgamento por ver o teclado deixaria a pessoa dizer "consegui" sem comparar
+   * som nenhum — enfraquecendo a trava que existe de propósito desde 13/11.
+   *
+   * Derivado em vez de declarado: qualquer item futuro cuja resposta não tenha altura entra sozinho.
+   */
+  const gabaritoEhVisual = !!q?.revelacao
+    && (q.sound?.partes ?? []).some(p => p.id === 'resposta' && p.groups.flat().length === 0);
   // `seguidas` é a contagem DENTRO da série. Não confundir com dias seguidos praticados, que
   // saiu de propósito (decisão 11): aquilo é cobrança, isto é informação útil — e é o gatilho da
   // sugestão de variação (F7-1), que dispara em acertos seguidos, não em taxa.
@@ -483,7 +507,7 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
     return () => window.removeEventListener('keydown', onKey);
   }, [phase, q, next, play, submit, montada]);
   // Pergunta nova (ou resposta enviada): o que estava montado não vale mais.
-  useEffect(() => { setMontada(null); setConfirmada(null); setJuntadas([]); setOuviuAResposta(false); }, [q]);
+  useEffect(() => { setMontada(null); setConfirmada(null); setJuntadas([]); setOuviuAResposta(false); setViuARevelacao(false); }, [q]);
 
   const area = moduleById[def.primaryModule];
 
@@ -540,7 +564,7 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
       </div>
       {target && <div className="progressbar" aria-label={t('player.progressOf', { done: score.total, total: target })}><i style={{ width: `${Math.min(100, (score.total / target) * 100)}%` }} /></div>}
 
-      <Stage q={q} phase={phase} playing={playing} heard={heard} onPlay={() => play(q, true)} onPlayParte={p => playParte(q, p)} onTocarGrupos={g => tocarGrupos(q, g)} placar={score} ouviuAResposta={ouviuAResposta} montada={montada} confirmada={confirmada} aoConsumir={() => setConfirmada(null)} naming={naming} picked={picked} acc={acc} onAnswer={submit}
+      <Stage q={q} phase={phase} playing={playing} heard={heard} onPlay={() => play(q, true)} onPlayParte={p => playParte(q, p)} onTocarGrupos={g => tocarGrupos(q, g)} placar={score} ouviuAResposta={ouviuAResposta} temRevelacao={gabaritoEhVisual} viuARevelacao={viuARevelacao} aoVerRevelacao={() => setViuARevelacao(true)} montada={montada} confirmada={confirmada} aoConsumir={() => setConfirmada(null)} naming={naming} picked={picked} acc={acc} onAnswer={submit}
         juntadas={juntadas} onJuntar={j => setJuntadas(v => [...v, j])} onDesfazer={() => setJuntadas(v => v.slice(0, -1))} onNext={next} />
 
       <AnswerArea q={q} phase={phase} picked={picked} acc={acc} setAcc={setAcc} onAnswer={submit} naming={naming} montada={montada} />
@@ -552,7 +576,7 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
         * seu próprio. A revelação é a mesma coisa para todas, e pô-la aqui a torna disponível a
         * qualquer item sem mexer em oito ramos de `Stage`.
         */}
-      {phase !== 'ask' && q.revelacao && <RevelacaoVisual r={q.revelacao} naming={naming} onTocar={m => tocarGrupos(q, [[m]])} />}
+      {(phase !== 'ask' || viuARevelacao) && q.revelacao && <RevelacaoVisual r={q.revelacao} naming={naming} onTocar={m => tocarGrupos(q, [[m]])} />}
 
       <div className="player-foot">
         <div className="reveal" aria-live="polite">
@@ -698,11 +722,14 @@ const nomeDaAltura = (m: number, naming: 'pt' | 'en', grafia?: Record<number, st
 const stepDePc = (pc: number) => [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][pc];
 const accDePc = (pc: number) => [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0][pc];
 
-function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, placar, naming, picked, acc, onAnswer, juntadas, onJuntar, onDesfazer, ouviuAResposta, montada, confirmada, aoConsumir, onNext }: {
+function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, placar, naming, picked, acc, onAnswer, juntadas, onJuntar, onDesfazer, ouviuAResposta, temRevelacao, viuARevelacao, aoVerRevelacao, montada, confirmada, aoConsumir, onNext }: {
   q: Question; phase: Phase; playing: boolean; heard: boolean; onPlay: () => void;
   onPlayParte: (p: ParteDoSom) => void; onTocarGrupos: (g: number[][]) => void;
   /** Já ouviu o pedaço `resposta`? A autoavaliação, que mora no palco, espera por isso. */
   ouviuAResposta?: boolean;
+  temRevelacao?: boolean;
+  viuARevelacao?: boolean;
+  aoVerRevelacao?: () => void;
   /** O que o teclado físico montou e ainda não valeu, e o que ele confirmou — ver `montada`. */
   montada?: { letter: number; acc: number } | null;
   confirmada?: { letter: number; acc: number } | null;
@@ -1188,7 +1215,8 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
         * `ouvido-acorde` escrito ganham a mesma vizinhança.
         */}
       {q.surface.kind === 'autoavaliacao' && (
-        <AutoAvaliacao phase={phase} onAnswer={onAnswer} ouviuAResposta={ouviuAResposta} />
+        <AutoAvaliacao phase={phase} onAnswer={onAnswer} ouviuAResposta={ouviuAResposta}
+          temRevelacao={temRevelacao} viuARevelacao={viuARevelacao} aoVerRevelacao={aoVerRevelacao} />
       )}
     </div>
   );
@@ -1483,8 +1511,9 @@ function MapaArea({ sf, phase, naming, onAnswer, onTocarGrupos, placar, montada,
  * "Consegui" é o acerto; os outros dois contam como não-acerto para o placar da etapa, mas a
  * tentativa é gravada como `self_report`, então a análise nunca confunde isto com medição.
  */
-function AutoAvaliacao({ phase, onAnswer, ouviuAResposta }: {
+function AutoAvaliacao({ phase, onAnswer, ouviuAResposta, temRevelacao, viuARevelacao, aoVerRevelacao }: {
   phase: Phase; onAnswer: Submit; ouviuAResposta?: boolean;
+  temRevelacao?: boolean; viuARevelacao?: boolean; aoVerRevelacao?: () => void;
 }) {
   const t = useT();
   const escolha = (id: 'facil' | 'esforco' | 'nao') => onAnswer({ kind: 'option', id }, id);
@@ -1496,10 +1525,17 @@ function AutoAvaliacao({ phase, onAnswer, ouviuAResposta }: {
    * E a razão é do exercício, não de arrumação: julgar "consegui" antes de conferir é julgar no
    * vácuo. A ordem do gesto é audiar → ouvir → julgar, e a tela segue essa ordem.
    */
-  if (!ouviuAResposta) {
+  /**
+   * **Conferir pode ser ver, não só ouvir.** Num item cujo gabarito é a escrita — o ritmo —, oferecer
+   * "ouvir a resposta" é oferecer a própria pergunta de novo; o que revela é **ver**. Então aqui a
+   * espera traz o botão que revela, e ele destrava o julgamento do mesmo jeito que ouvir destrava nos
+   * itens de altura.
+   */
+  if (!ouviuAResposta && !viuARevelacao) {
     return (
       <div className="auto-aval-espera" role="status">
-        <span className="muted">{t('session.ouvirAntesDeJulgar')}</span>
+        <span className="muted">{t(temRevelacao ? 'session.verAntesDeJulgar' : 'session.ouvirAntesDeJulgar')}</span>
+        {temRevelacao && <Btn small tone="mu" onClick={aoVerRevelacao}>{t('session.verAResposta')}</Btn>}
       </div>
     );
   }

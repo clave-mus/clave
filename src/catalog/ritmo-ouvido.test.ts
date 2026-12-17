@@ -260,3 +260,48 @@ describe('a configuração', () => {
     expect(s.traits.pontuada).toBe(true);
   });
 });
+
+// ---------------------------------------------------------------------------
+// A revisão de 16/12/2026 — o que ele ouviu, e o que a revisão somou
+// ---------------------------------------------------------------------------
+
+describe('o gabarito do ritmo é VISTO, não ouvido', () => {
+  const ctxPt: Ctx = {
+    naming: 'pt', conv: 'pt', t: (k: MessageKey, v?: Vars) => translate('pt', k, v),
+    params: resolveParams('baixo', {}),
+  };
+  const imaginar = () => item.make!({ ...item.defaults, resposta: 'imaginar' } as never, ctxPt);
+
+  /**
+   * **"Ouvir a resposta" prometia revelação e entregava repetição.** O pedaço toca os MESMOS ataques
+   * da pergunta — num item de ritmo o gabarito é a escrita. Ele pegou: *"a opção 'ouvir a resposta'
+   * não faz sentido. o certo seria ver a resposta"*.
+   */
+  it('o pedaço se chama "ouvir de novo", porque é o que ele faz', () => {
+    const parte = imaginar().sound!.partes!.find(p => p.id === 'resposta')!;
+    expect(parte.label).toBe(translate('pt', 'quiz.partRhythmAgain'));
+    expect(parte.label).not.toBe(translate('pt', 'quiz.partAnswer'));
+  });
+
+  /** O gabarito de verdade é a revelação visual — e é ela que destrava o julgamento no Player. */
+  it('o modo imaginar declara revelação visual do ritmo', () => {
+    expect(imaginar().revelacao).toMatchObject({ kind: 'ritmo' });
+  });
+
+  it('o texto do gabarito não fala em "opção destacada" onde não há opção', () => {
+    const q = imaginar();
+    expect(q.surface.kind).toBe('autoavaliacao');
+    expect(q.reveal).toBe(translate('pt', 'quiz.rhythmRevealDrawn'));
+  });
+
+  /**
+   * **A dica mentia em três das quatro métricas.** Dizia "quatro cliques de contagem" e a contagem é
+   * de um compasso: 2 em 2/4 e 6/8, 3 em 3/4, 4 em 4/4.
+   */
+  it.each([['2/4', 2], ['3/4', 3], ['4/4', 4], ['6/8', 2]] as const)('a dica diz a contagem certa em %s', (metrica, n) => {
+    const q = item.make!({ ...item.defaults, resposta: 'imaginar', metrica } as never, ctxPt);
+    const hint = q.visual.kind === 'ear' ? q.visual.hint ?? '' : '';
+    expect(hint, `${metrica}: a dica não diz ${n}`).toContain(String(n));
+    expect(q.sound!.drumsPorCompasso, 'a contagem real').toBe(n);
+  });
+});

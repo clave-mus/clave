@@ -276,3 +276,28 @@ describe('o timbre segue a superfície', () => {
     }
   });
 });
+
+/**
+ * **Só o ritmo destrava o julgamento pela VISTA** — 16/12/2026.
+ *
+ * O `ritmo-ouvido` ganhou "Ver a resposta" porque ali o gabarito é a escrita, e o áudio do "gabarito"
+ * são os mesmos ataques da pergunta. A conta que o Player faz é estreita de propósito: revelação **e**
+ * pedaço `resposta` sem altura. Quatro itens de altura também declaram revelação (o teclado com as
+ * notas que soaram), e neles o gabarito é o SOM — destravar por ver o teclado deixaria alguém dizer
+ * "consegui" sem comparar som nenhum.
+ *
+ * Este teste trava a fronteira: se um item de altura passar a contar como gabarito visual, ele falha.
+ */
+describe('gabarito visual: só onde a resposta não tem altura', () => {
+  it('só o ritmo tem revelação com pedaço de resposta sem altura', () => {
+    const visuais = new Set<string>();
+    for (const { q, onde } of todasAsPerguntas()) {
+      if (q.surface.kind !== 'autoavaliacao' || !q.revelacao) continue;
+      const semAltura = (q.sound?.partes ?? [])
+        .some(p => p.id === 'resposta' && p.groups.flat().length === 0);
+      if (semAltura) visuais.add(onde.split(' ')[0].replace(/[^a-z-]/g, ''));
+    }
+    expect([...visuais].filter(id => id && id !== 'ritmo-ouvido'),
+      'item de altura contando como gabarito visual: o julgamento destravaria sem ouvir').toEqual([]);
+  });
+});
