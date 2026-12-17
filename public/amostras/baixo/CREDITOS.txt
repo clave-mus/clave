@@ -1,0 +1,20 @@
+Finger Bass YR — baixo elétrico Yamaha RBX gravado por Andrea Biasior,
+variação tocada com o dedo.
+Licença: CC0 1.0 Universal (domínio público).
+https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html
+
+Escolhido pelo Paulo em 17/12/2026, em comparação cega contra o baixo
+sintetizado, o mesmo baixo com palheta e um contrabaixo acústico pizzicato.
+
+Subconjunto usado pelo Clave: 5 amostras (MIDI 28, 31, 34, 37 e 39 — Mi1 a
+Ré♯2, uma a cada três semitons), preparadas assim:
+  - afinação corrigida para a altura exata pela fundamental MEDIDA de cada
+    arquivo (correção máxima aplicada: 0,13 semitom);
+  - 3,5 s, com queda de 200 ms no fim;
+  - volume igualado pelo RMS ao do baixo sintetizado (0,092, medido rodando
+    `amostrasDeCorda` com CORDAS.baixo) — foi NESSE nível que ele comparou;
+  - mono, MP3 64 kbps. 139 KB no total.
+
+O pacote original mapeia a própria Ré♯ até Lá2 (hikey=45). O Clave NÃO segue
+isso: cinco semitons de esticamento num baixo viram outro instrumento. Acima de
+Sol♯2 (40) o motor volta à corda pulsada, como o piano faz nos extremos dele.

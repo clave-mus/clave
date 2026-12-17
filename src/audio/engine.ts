@@ -4,6 +4,7 @@
 // O navegador só libera som depois de um toque do usuário, então o contexto é criado sob demanda.
 
 import { amostraDePiano } from './piano-amostras';
+import { GANHO_DO_BAIXO, amostraDeBaixo } from './baixo-amostras';
 
 export type Voice = 'piano' | 'violao' | 'pad' | 'baixo' | 'orgao' | 'limpo';
 export type Drum = 'bumbo' | 'caixa' | 'chimbal' | 'aro' | 'clique' | 'clique-forte';
@@ -342,7 +343,16 @@ export function tocarAmostra(t: number, dur: number, vel: number, a: { buffer: A
 /** Toca uma altura MIDI. `t` é o tempo absoluto do contexto (use now() + atraso). */
 export function tone(m: number, t: number, dur = 1, voice: Voice = 'piano', vel = 0.7) {
   // violão e baixo são cordas: a síntese por osciladores não dá o timbre delas
-  if (voice === 'baixo') return cordaPulsada(m, t, dur, CORDAS.baixo.vel * vel, CORDAS.baixo);
+  if (voice === 'baixo') {
+    /**
+     * **Amostra onde há material, corda pulsada fora dela** — o mesmo arranjo do piano, e pelo mesmo
+     * motivo. O pacote que ele escolheu de ouvido em 17/12 tem uma oitava (Mi1–Ré♯2) e o app toca até
+     * 86; acima do teto a síntese continua, e ela não é provisória (ver `baixo-amostras.ts`).
+     */
+    const amostra = amostraDeBaixo(m, audio());
+    if (amostra) return tocarAmostra(t, dur, vel, { ...amostra, ganho: GANHO_DO_BAIXO });
+    return cordaPulsada(m, t, dur, CORDAS.baixo.vel * vel, CORDAS.baixo);
+  }
   if (voice === 'violao') return cordaPulsada(m, t, dur, CORDAS.violao.vel * vel, CORDAS.violao);
   if (voice === 'piano') {
     // A primeira chamada dispara o carregamento; até a amostra desta nota decodificar, o

@@ -2417,6 +2417,38 @@ listando **itens**, e os 21 atalhos seguem invisíveis de fora. Está escrito co
 
 ---
 
+### 115 · O baixo passa a ser gravado, de Mi1 a Sol♯2
+
+Ele perguntou em 17/12: *"seria possível o baixo ter um som melhor que o sintetizado? tipo o do
+piano?"*. Montei a comparação cega de `/som-do-baixo` — quatro candidatos, mesma frase, mesma cadeia
+de áudio, nomes escondidos — e ele escolheu: **baixo elétrico Yamaha RBX tocado com o dedo**
+(Freepats, **CC0**), contra o sintetizado de hoje, o mesmo baixo com palheta e um contrabaixo
+acústico pizzicato.
+
+**O arranjo é o do piano, não um remendo:** amostra onde há material, síntese fora dela. O pacote tem
+**uma oitava** (MIDI 28–39) e o app toca de **28 a 86** — medido varrendo o catálogo: **nenhum item
+fica dentro da oitava gravada**, a voz de baixo é timbre escolhível em qualquer exercício, e é a voz
+padrão de todo braço de quatro cordas, que sozinho vai a 55. Acima de **Sol♯2 (40)** a corda pulsada
+continua, e ela nunca foi provisória: foi escolhida para violão e baixo justamente por dar bend e
+strum naturais (`A14`/`A15`, 03/11).
+
+**Um semitom é o teto do esticamento**, como no piano. O pacote mapeia a própria Ré♯ até Lá2
+(`hikey=45`) e o Clave **não** segue: cinco semitons num baixo viram outro instrumento.
+
+**Consequência assumida, e ela é dele:** no `baixo-de-ouvido` a faixa do baixo vai a Sol2 (43), então
+as três notas do topo (41–43) saem **sintetizadas** enquanto o resto sai gravado. Baixar o teto do
+exercício para 40 é uma linha — é decisão dele, porque é o registro do exercício.
+
+**Erro meu que isso revelou, e que a decisão carrega:** eu havia normalizado as amostras pelo RMS em
+PCM e anunciado que o teste cego estava livre do viés do "mais alto ganha". Medindo **pelo motor**,
+elas saíam **1,17 dB mais altas** que a corda pulsada — a conta do PCM ignorava o envelope que
+`cordaPulsada` aplica depois. Os três candidatos gravados estavam todos nesse mesmo nível, então a
+escolha **entre eles** não muda; mas "gravado contra sintetizado" foi decidido com o gravado um pouco
+mais alto. Corrigido na emenda (0,00 dB medido), e registrado em
+[tarefas/SOM-DO-BAIXO.md](tarefas/SOM-DO-BAIXO.md) com o que isso reabre.
+
+---
+
 ---
 
 ## Em aberto

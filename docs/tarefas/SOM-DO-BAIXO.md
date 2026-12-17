@@ -1,76 +1,64 @@
-# Comparação cega do timbre do baixo
+# O timbre do baixo — decidido em 17/12/2026
 
-**Decisão aberta, esperando o ouvido do Paulo.** Pergunta dele em 17/12/2026: *"seria possível o
-baixo ter um som melhor que o sintetizado? tipo o do piano?"*
+**Escolha dele, de ouvido, na comparação cega:** *"Baixo elétrico, dedo — Yamaha RBX (CC0) é minha
+escolha"*. Está na [decisão 115](../decisoes.md).
 
-Pode. O piano já toca **amostras de verdade** desde o §7 do `OR-ouvido-relativo.md`, e a máquina é a
-mesma — carregamento preguiçoso, sintetizado cobrindo até chegar, service worker guardando. O que
-falta não é código: é **escolher**.
+O aparato da comparação (a tela `/som-do-baixo`, o módulo `teste-de-baixo.ts`, os 304 KB de amostras
+de teste e os textos `bassTest.*`) **saiu do repositório** junto com a decisão, como estava previsto
+— e há teste que falha se algum pedaço dele voltar.
 
-## Como ouvir
+## O que está no ar
 
-Abra, no celular ou no navegador:
+| | |
+|---|---|
+| **Material** | Finger Bass YR — Yamaha RBX gravado por Andrea Biasior, variação de dedo. **CC0 1.0** |
+| **Amostras** | 5 arquivos: MIDI 28, 31, 34, 37, 39 (Mi1 a Ré♯2), uma a cada três semitons |
+| **Peso** | **139 KB**, mono MP3 64 kbps, 3,5 s cada |
+| **Faixa gravada** | 28 a **40**, com no máximo **1 semitom** de esticamento |
+| **Acima de 40** | corda pulsada, como sempre |
+| **Carregamento** | preguiçoso; a síntese cobre até decodificar; o service worker guarda `/amostras/` |
 
-```
-/som-do-baixo?revisao=1
-```
+## As duas pontas que ficaram, e as duas são suas
 
-Quatro opções, **A a D, sem nome**. Cada uma toca a mesma frase: o mesmo acorde de piano com quatro
-notas de baixo embaixo — que é literalmente o `baixo-de-ouvido`. Dá para ouvir *com o acorde* ou *só
-o baixo*. Clique em **"É esta"** na que você quiser; só então os nomes aparecem. A ordem é sorteada a
-cada visita, então recarregar embaralha de novo.
+### 1. O topo do `baixo-de-ouvido`
 
-## Os candidatos
+A faixa do baixo daquele exercício vai a **Sol2 (43)**, e o gravado para em **Sol♯2 (40)**. As três
+notas do topo — Fá2, Fá♯2 e Sol2 — saem **sintetizadas** enquanto o resto sai gravado, e isso acontece
+**dentro do mesmo exercício**, de uma pergunta para a outra.
 
-| | O quê | Licença |
-|---|---|---|
-| **sintetizado** | o de hoje — corda pulsada (Karplus-Strong), calculada em JS | — |
-| **dedo** | baixo elétrico Yamaha RBX, tocado com o dedo | **CC0** |
-| **palheta** | o mesmo baixo, tocado com palheta | **CC0** |
-| **contrabaixo** | contrabaixo acústico solo, pizzicato (VSCO 2 CE) | **CC0** |
+Baixar `BAIXO.hi` de 43 para 40 é uma linha. Não fiz porque o registro do exercício é escolha sua: 43
+é o Sol da corda solta mais aguda de um baixo de quatro cordas, e esse foi o motivo de estar ali.
 
-As três gravadas são **domínio público**, que é a porta mais limpa das três que o `guardados.md`
-admite. O crédito de cada uma está em `public/amostras/baixo-teste/CREDITOS.txt`.
+As saídas, na ordem em que eu as recomendaria:
 
-## O que foi feito para o teste ser honesto
+1. **baixar o teto para 40** — perde-se três semitons do agudo, e o exercício fica todo gravado;
+2. **aceitar a emenda** — o volume está casado (medido, 0,00 dB na emenda), o que muda é o timbre;
+3. **procurar um pacote que suba mais** — outra rodada de busca e de teste cego.
 
-Teste de áudio tem vieses conhecidos, e cada um deles foi fechado **medindo**:
+### 2. Um erro meu de medição, que reabre uma parte pequena da sua escolha
 
-- **O mais alto ganha.** Os quatro saem no mesmo volume: as amostras foram normalizadas pelo RMS ao
-  do sintetizado (0,092, medido rodando `amostrasDeCorda` com `CORDAS.baixo` em 2,5 s). Decodificadas
-  no navegador elas medem 0,0874 — o filtro do MP3 come 0,45 dB —, e `GANHO_DA_AMOSTRA` repõe isso
-  exatamente.
-- **O desafinado perde.** Cada arquivo foi corrigido para a altura exata pela fundamental **medida**
-  (correção máxima aplicada: 0,20 semitom). O pacote do contrabaixo, em particular, tem nome de
-  arquivo que não corresponde à altura — medir era a única saída.
-- **Cadeia diferente não compara timbre.** Tudo passa por `tocarAmostra`/`tone`, logo pelo `master` e
-  seu compressor. Foi para isso que `pianoAmostrado` virou `tocarAmostra`, com o ganho como
-  parâmetro: o piano passa `0,3 / pico`, a comparação passa o seu.
-- **Nenhuma nota esticada.** As quatro alturas (MIDI 28, 31, 33, 36) são **nativas** em todos os
-  pacotes. A diferença que se ouve é só o timbre.
-- **O nome contamina.** Ele só aparece depois da escolha.
+Eu disse que a comparação cega estava livre do viés do "mais alto ganha" porque normalizei as
+amostras pelo RMS. Normalizei — **mas no arquivo, não no motor.**
 
-## Depois que você escolher
+Medindo de verdade (renderizando a mesma altura pelos dois caminhos num `OfflineAudioContext`, nas
+treze alturas de 28 a 40), as amostras saíam **1,17 dB mais altas** que a corda pulsada — de 0,16 a
+1,81 dB. A conta em PCM ignorava o envelope que `cordaPulsada` aplica depois dela.
 
-**Se for o sintetizado**, some tudo: a pasta `public/amostras/baixo-teste/`, `audio/teste-de-baixo.ts`,
-`pages/SomDoBaixo.tsx`, a rota, os textos `bassTest.*` e este arquivo.
+**O que isso não afeta:** a escolha entre os três candidatos **gravados**. Os três estavam exatamente
+no mesmo nível (0,0874 de RMS, os doze arquivos), então dedo × palheta × contrabaixo foi comparação
+limpa.
 
-**Se for uma das gravadas**, ela entra no molde do piano — `audio/baixo-amostras.ts` espelhando
-`piano-amostras.ts` —, e aí há uma coisa a resolver que o teste de propósito não tocou: a faixa do
-baixo vai até **Sol2 (43)**, e os pacotes gravados param em **Ré♯2/Mi2 (39/40)**. As três notas de
-cima sairiam esticadas de 3 ou 4 semitons, que é bem mais que o máximo de 1 do piano. Saídas
-possíveis — e a escolha é sua: baixar o teto da faixa, aceitar o esticamento, ou procurar um pacote
-que suba mais.
+**O que isso afeta:** o eixo **gravado × sintetizado** foi decidido com o gravado ~1,2 dB mais alto,
+e 1 dB é mais ou menos o limiar em que a pessoa ouve "mais alto" e sente "melhor".
 
-**A troca que isso tem**, e ela está registrada na decisão de 03/11 (`A14`/`A15`): a síntese de corda
-pulsada foi escolhida para violão e baixo justamente porque *"dispensa amostras e dá bends e strums
-naturais"*. Amostra não dobra. Mas não é preciso escolher um dos dois: **amostra onde a nota é
-pinçada e fixa** (as perguntas dos exercícios) e **síntese onde ela dobra** (o instrumento virtual,
-onde bend está fora do beta de qualquer forma). O `tone()` já ramifica por voz; ramificar por
-contexto é a mesma linha.
+Já está corrigido no app — `GANHO_DO_BAIXO` agora sai de medição pelo motor, e a emenda mede 0,00 dB.
+Se você quiser conferir aquele eixo de novo, **diga e eu devolvo a tela de comparação** com dois
+candidatos só (o de hoje e o sintetizado), agora casados de verdade. São dez minutos de trabalho e
+nenhum risco: o histórico do git tem tudo.
 
 ## Guardas
 
-`audio/teste-de-baixo.test.ts` (5): todo candidato gravado tem as quatro notas, nada sobra na pasta,
-o sintetizado não tem arquivo nenhum, o acerto de volume é o medido, e há crédito de licença ao lado
-das amostras.
+`audio/baixo-amostras.test.ts` (8): cada amostra declarada existe e nada sobra na pasta; há crédito de
+licença ao lado; **nenhuma altura estica mais de um semitom**; a emenda é o teto declarado; empate de
+transposição desce; o ganho é o medido **pelo motor** e não o do arquivo; e o aparato da comparação
+cega não voltou.
