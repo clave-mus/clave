@@ -1196,12 +1196,26 @@ select.sel {
 .foco-exercicio .stage.teclado.em-foco .kbd-svg {
   flex: 1 1 0;
   /**
+   * ⚠️ **O teto é do TECLADO, e não existia** — relato dele em 17/12: *"modo foco no piano
+   * (horizontal) está com a altura errada, tem que caber no celular, atualmente está muito alto"*.
+   *
+   * O piso de 170 px abaixo foi calibrado para o **braço** (ver o comentário dele), e o teclado
+   * herdou só o piso: sem teto, o `flex: 1 1 0` deixava as teclas comerem toda a altura que sobrava,
+   * e num celular deitado (375 px de altura) sobra pouco para o enunciado e o rodapé.
+   *
+   * `dvh` e não `vh`: no celular a barra do navegador entra e sai, e `vh` mede a janela sem ela.
+   */
+  max-height: min(46dvh, 190px);
+  /**
    * **O piso de 170 px é o que separa "menor" de "inútil".** Sem ele, o item com mais peças
    * espremia o braço a 113 px — casa de 19 px, metade de um dedo. Com ele, o pior caso medido (um
    * violão de seis cordas na `melodia-de-ouvido`) fica em 27 px, e o baixo em 40.
    */
-  min-height: 170px;
-  max-height: none;
+  /**
+   * O piso cai de 170 para 110 px **porque o alvo de dedo de uma tecla é a LARGURA**, não a altura —
+   * ao contrário da casa de um braço, que é quadrada. 110 px ainda é mais alto que o polegar médio.
+   */
+  min-height: 110px;
 }
 /**
  * **A pauta do enunciado sobre fundo claro**, porque o palco do braço é escuro e a pauta não.

@@ -862,6 +862,11 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
   // superfícies que ficam no próprio palco (teclado, braço, pauta)
   if (sf.kind === 'keyboard') {
     const marks: Record<number, string> = {};
+    /**
+     * **O apoio que recusa o toque** — ver `Apoio.inerte`, e o pedido dele de 17/12 sobre a tecla de
+     * referência. Só quando o ITEM declara: há apoio que faz parte da resposta.
+     */
+    const inertes = sf.apoio?.inerte ? sf.apoio.midis : [];
     // **O apoio primeiro**, para que uma resposta sobre a mesma tecla o sobreponha e não o contrário.
     for (const m of sf.apoio?.midis ?? []) marks[m] = 'var(--accent-quiet)';
     // As que já foram postas aparecem no acento: a pessoa precisa ver o acorde que está montando.
@@ -891,8 +896,15 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
         <div className="prompt">{q.prompt}</div>
         {ouvir}
         <div style={{ width: '100%', marginTop: 16, display: 'flex', justifyContent: 'center' }}>
+          {/**
+            * `tocada` e `inertes` existem porque **três estados estavam pintados numa cor só**:
+            * `--ok` é `var(--accent)` (#c14a2b), `--err` é #a3372e e o apoio é `--accent-quiet` — o
+            * mesmo vermelho-alaranjado em três tons. Quem separa os estados agora é a forma.
+            */}
           <Keyboard lo={sf.lo} hi={sf.hi} marks={marks} marcasComTexto={sf.apoio?.rotulos ?? {}} naming={naming}
-            onPress={m => phase === 'ask' && tocar({ m })} labels="do" />
+            tocada={picked !== undefined && !acumula && phase !== 'ask' ? Number(picked) : undefined}
+            inertes={inertes}
+            onPress={m => phase === 'ask' && !inertes.includes(m) && tocar({ m })} labels="do" />
         </div>
         {/* No foco o rodapé do Player some, e com ele o avançar e a revelação — como no braço. */}
         {emFocoNoTeclado && phase !== 'ask' && (

@@ -338,6 +338,20 @@ export interface Apoio {
   midis: number[];
   /** O nome de cada uma, para a marca não ser um ponto misterioso. */
   rotulos?: Record<number, string>;
+  /**
+   * **A marca de apoio não aceita toque** — e quem declara isso é o ITEM, não o Player.
+   *
+   * Pedido dele em 17/12, sobre a referência do "Que nota tocou?": *"seria bom se ele não aceitasse
+   * a tecla de referência como resposta (pois a resposta certa nunca vai ser ela, correto?), pois às
+   * vezes novos usuários se confundem ao achar que precisam clicar nela e depois na nota que tocou"*.
+   *
+   * ⚠️ **Não dá para recusar todo apoio.** No `escala-no-instrumento` o apoio é a tônica de onde o
+   * desenho parte, e **a tônica faz parte da escala que se monta**: recusá-la ali tornaria o
+   * exercício impossível. Por isso é uma declaração por pergunta — só quem garante que a resposta
+   * nunca é o apoio pode ligá-la (no `ouvido-tecla`, a garantia é de 26/11: a nota sorteada nunca
+   * repete a referência).
+   */
+  inerte?: boolean;
 }
 
 /** Conteúdo sonoro: só as notas. Como elas soam fica com a apresentação. */

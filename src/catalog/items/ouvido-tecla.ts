@@ -590,7 +590,9 @@ export const ouvidoTecla: CatalogItem = {
      * A referência também é **apoio visível** na superfície de resposta: ela soou, é dada, e a pessoa
      * precisa ver onde está (ver `Apoio`, em `types.ts`). Sem `referencia` não há o que mostrar.
      */
-    const apoio = s.referencia ? { midis: [referencia], rotulos: { [referencia]: nomeDaReferencia } } : undefined;
+    // `inerte`: a referência não aceita toque. A garantia que permite isso é a de 26/11 — a nota
+    // sorteada nunca repete a referência —, e sem ela recusar o toque esconderia uma resposta válida.
+    const apoio = s.referencia ? { midis: [referencia], rotulos: { [referencia]: nomeDaReferencia }, inerte: true } : undefined;
     /** O desenho cobre a pergunta **e** a referência: ela é marca na tela, não só som. */
     const desenho = s.referencia
       ? { lo: Math.min(faixa.lo, referencia), hi: Math.max(faixa.hi, referencia) }
