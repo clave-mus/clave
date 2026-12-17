@@ -526,10 +526,27 @@ export const ouvidoTecla: CatalogItem = {
       ? faixaDoBraco(tuning, de, ate)
       : { lo: Math.min(faixa.lo, 24), hi: Math.max(faixa.hi, 96) };
     const preferida = noBraco ? faixa : undefined;
-    const calcularReferencia = (alvo: number) => (s.oitavaDaReferencia === 'sorteada'
-      ? tonicaDeContexto(ctx, alvo)
-      : naFaixa((Number(s.oitavaDaReferencia ?? 4) + 1) * 12 + pcDaReferencia, faixaDaSuperficie, preferida));
-    let referencia = calcularReferencia(m);
+    /**
+     * ⚠️ **"Sorteada" não sorteava: ela perseguia a nota-alvo.** Relato dele em 17/12 — *"agora
+     * sorteia oitavas aleatórias, agudas demais pro baixo até"*, quando o esperado era variar entre
+     * as oitavas que o instrumento tem.
+     *
+     * Os dois ramos faziam coisas de **natureza diferente**: o fixo passava pela faixa da superfície
+     * (`naFaixa`), e o sorteado chamava `tonicaDeContexto(ctx, alvo)` — que põe a tônica perto do que
+     * vai soar. A referência não variava: ela **acompanhava o alvo**, e subia junto com ele. O
+     * seletor da tela já recortava as oitavas viáveis (`opcoesDe`), e o gerador ignorava o recorte —
+     * o par "a tela sabe, o gerador não" de sempre.
+     *
+     * Agora sortear é **escolher entre as mesmas oitavas que o seletor oferece**, e o resultado passa
+     * pela mesma `naFaixa` do ramo fixo: um caminho só, com duas entradas.
+     */
+    const calcularReferencia = () => {
+      const oitava = s.oitavaDaReferencia === 'sorteada'
+        ? pick(oitavasDaSuperficie(ctx, onde, de, ate))
+        : Number(s.oitavaDaReferencia ?? 4);
+      return naFaixa((oitava + 1) * 12 + pcDaReferencia, faixaDaSuperficie, preferida);
+    };
+    let referencia = calcularReferencia();
     /**
      * **A nota nunca é a própria referência** — pedido dele em 26/11: *"faça com que ele nunca
      * repita a exata mesma nota que a referência"*.
@@ -552,7 +569,7 @@ export const ouvidoTecla: CatalogItem = {
     const repete = (alvo: number, ref: number) => (semOitava ? mod(alvo, 12) === mod(ref, 12) : alvo === ref);
     for (let tentativa = 0; tentativa < 24 && s.referencia === true && repete(m, referencia); tentativa++) {
       m = sortearAltura();
-      referencia = calcularReferencia(m);
+      referencia = calcularReferencia();
     }
     /**
      * **A grafia segue a tonalidade.** O Paulo em 13/11: *"na tonalidade, diz Réb, mas no exercicio
