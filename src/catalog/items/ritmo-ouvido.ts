@@ -318,6 +318,25 @@ export const ritmoOuvido: CatalogItem = {
   problema(s, ctx) {
     try {
       generateExercise(settingsDoRitmo(s), { seed: 1 });
+      /**
+       * **Alternativas precisa de pelo menos duas alternativas.**
+       *
+       * Medido em 16/12: o atalho *Mínimas* em 4/4 tem **um único compasso possível** (duas mínimas),
+       * então o item oferecia uma opção só — e uma opção não é pergunta. É a decisão 13 no caso dela:
+       * configuração que torna a pergunta impossível se **recusa e explica**, em vez de sortear.
+       *
+       * A conta é por amostragem porque o espaço não se enumera barato; vinte sorteios bastam para
+       * distinguir "existe uma escrita possível" de "existem várias".
+       */
+      if (s.resposta === 'alternativas') {
+        const cfg = settingsDoRitmo(s);
+        const vistos = new Set<string>();
+        for (let i = 0; i < 20 && vistos.size < 2; i++) {
+          const o = generateExercise(cfg, { seed: i + 1 });
+          vistos.add(o.bars.map(b => (b.cells.length ? b.cells.join('-') : b.events.map(ev => `${ev.at}:${ev.value}`).join(','))).join('|'));
+        }
+        if (vistos.size < 2) return ctx.t('rhythm.errorOneAnswerOnly');
+      }
       return null;
     } catch (e) {
       if (!(e instanceof GenerationError)) throw e;
@@ -449,7 +468,23 @@ export const ritmoOuvido: CatalogItem = {
     }
 
     // Alternativas: o compasso certo e três com as mesmas células em outra ordem.
-    const chave = (e: Exercise) => e.bars.map(b => b.cells.join('-')).join('|');
+    /**
+     * **A identidade de um compasso é a ESCRITA dele, e nem todo compasso tem células.**
+     *
+     * A chave usava só `cells`, e no modo **esparso** a célula não existe (`cells: []`): medido em
+     * 16/12, todo candidato esparso tinha chave vazia, igual à da resposta, e era descartado — o item
+     * oferecia **uma alternativa só**, que não é pergunta. O modo esparso monta o compasso por evento,
+     * não por célula, e a chave precisava enxergar os dois.
+     *
+     * Com células, elas bastam e são mais baratas. Sem, a identidade são os eventos escritos: onde cada
+     * figura cai, qual é, se é pausa e se está ligada — que é exatamente o que distingue uma escrita de
+     * outra.
+     */
+    const chave = (e: Exercise) => e.bars
+      .map(b => (b.cells.length
+        ? b.cells.join('-')
+        : b.events.map(ev => `${ev.at}:${ev.value}${ev.dots ? '.' : ''}${ev.rest ? 'r' : ''}${ev.tie ? '~' : ''}`).join(',')))
+      .join('|');
     const certa = chave(ex);
     const outras = new Map<string, Exercise>();
     const juntar = (e: Exercise) => { if (chave(e) !== certa) outras.set(chave(e), e); };

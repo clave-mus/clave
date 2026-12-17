@@ -914,6 +914,7 @@ const en: Shape<typeof pt> = {
     notInMeter: 'Does not exist in this time signature',
     generateError: 'Couldn’t generate the exercise.',
     errorCellsNotInMeter: 'The chosen cells do not fit {meter} — they take one beat, and the pulse here is different. Change the time signature or pick other cells.',
+    errorOneAnswerOnly: 'With these note values there is only one possible bar, so there are no alternatives to choose from. Add a note value, or answer by imagining.',
     errorNoFigures: 'No note values are left with these choices. Turn on at least one.',
     errorCantFill: 'These note values can’t fill a bar of {meter}. Turn on the quarter note, or pick another preset.',
     errorCantFillCompound: 'These note values can’t fill a bar of {meter}. Turn on the quarter and eighth notes, or pick another preset.',
