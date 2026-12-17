@@ -2377,6 +2377,46 @@ dele na primeira rodada do grill da 111.
 
 ---
 
+### 113 · As seis provisórias do lote CA viram decididas
+
+Aprovadas pelo Paulo em 17/12/2026. Saem de
+[decisoes-provisorias.md](decisoes-provisorias.md) e passam a valer como qualquer outra decisão.
+
+| | O que fica decidido |
+|---|---|
+| **`P12`** | Os dez nomes de atalho de `maos-livres` e `relacoes-melodia-harmonia`. Era a única do lote que a pessoa lê na tela, e por isso a que ele olhou de verdade |
+| **`P13`** | Do `backing` migrou **só o recorte nomeado** para `CatalogItem.presets` — não as dezenas de chaves de progressão, levada e andamento. O ajuste fino segue na tela, e o `?p=` continua valendo |
+| **`P14`** | A linha **"Sem veredito"** no Caminho de ouvido, pelo mesmo critério estrutural que tirou o audiar do eixo: ali não há nem resposta |
+| **`P15`** | O `explorar-padroes-escala` fica **fora** do Caminho. Dar-lhe atalho exige antes decidir o que ele expõe, e isso é escopo |
+| **`P16`** | Os consertos de infraestrutura (worktree fora da varredura, `PORT` no dev server) |
+| **`P17`** | No "Que nota está no baixo?", o grau é o da **tonalidade** e o item entrou nas portas `ouvido` e `harmonia`. *(A primeira parte foi substituída no mesmo dia pelo redesenho dele: o grau passou a ser o do **acorde**. Fica registrada porque o caminho importa.)* |
+
+**O que continua esperando aval:** `P1` a `P11`, da noite de 03/11. Onze entradas, e **duas não se
+desfazem**: a `P6` descartou os objetivos antigos de quem já usava o app, e a `P9` somou as
+estatísticas dos itens fundidos sem guardar os números originais.
+
+---
+
+### 114 · Os 21 atalhos fora do Caminho ficam fora, por ora
+
+Decisão dele em 17/12: *"não precisa fazer nada por ora, só deixe isso registrado"*.
+
+**O quadro, medido:** o Caminho cobre **107 dos 128 atalhos** do catálogo, todos de Ouvido. Os 21
+restantes têm atalho e **não têm Caminho** — Leitura (13) e Mapear o instrumento (8) —, e Técnica e
+Teoria não têm atalho nenhum, então nem candidato a nó são.
+
+**Não é esquecimento, é sequência.** Um segundo Caminho é uma sessão de ordenação como a dos 88, com
+curadoria dele em cada passo, e a decisão 111 já dizia: *"um caminho primeiro, não cinco — se o desenho
+não funcionar, joga-se fora um caminho, não cinco"*. O de ouvido ainda não foi usado de verdade.
+
+**Consequência assumida:** para quem entra por Leitura ou por Mapear o instrumento, o Catálogo continua
+listando **itens**, e os 21 atalhos seguem invisíveis de fora. Está escrito como achado medido em
+[catalogo-hoje.md](catalogo-hoje.md), e não como pendência esquecida.
+
+**O que traria de volta:** o Paulo usar o Caminho de ouvido e querer o mesmo nas outras áreas.
+
+---
+
 ---
 
 ## Em aberto
