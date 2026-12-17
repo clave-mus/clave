@@ -8,7 +8,7 @@
 // pessoa na tonalidade seguinte no terceiro dia, quando ela ainda não está firme na atual. Quem
 // sabe se internalizou é ela — é a mesma lógica da autoavaliação.
 import type { ValoresDeCamada } from '../catalog/params';
-import type { Rotacao, Rotacionavel, Rotina } from './types';
+import type { Instancia, Rotacao, Rotacionavel, Rotina } from './types';
 
 /**
  * Onde cada parâmetro rotacionável aterrissa.
@@ -30,6 +30,28 @@ export const ALVO_DA_ROTACAO: Record<Rotacionavel, { kind: 'param'; key: 'key' |
   ordemDeCordas: { kind: 'setting', id: 'ordemDeCordas' },
   deslocamento: { kind: 'setting', id: 'deslocamento' },
 };
+
+/**
+ * **A etapa que declara o próprio eixo desliga a rotação nela** — nos OITO eixos, e não só nos dois
+ * que caem em `params`.
+ *
+ * Até 17/12 a precedência era contraditória, em duas linhas vizinhas da Sessão: para `params` a
+ * instância vencia a rotação (decisão 97, documentado), e para `settings` a **rotação vencia a
+ * instância**, calada. Como `ALVO_DA_ROTACAO` manda `tonalidade` e `regiao` para `params` e os outros
+ * seis para `settings`, a mesma colisão se resolvia em direções opostas conforme o eixo escolhido.
+ *
+ * A regra do `camadas.md` é **"a mais específica vence"**, com duas exceções nomeadas (timbres se
+ * fundem, afinação segue o instrumento). Os seis eram uma terceira, não documentada e contrária à
+ * regra — então sumiram: a instância é a camada 4 e a rotação é a 3, nos oito.
+ */
+export function etapaDesligaARotacao(r: Rotina, inst: Pick<Instancia, 'settings' | 'params'>): boolean {
+  const rot = r.rotacao;
+  if (!rot) return false;
+  const alvo = ALVO_DA_ROTACAO[rot.param];
+  return alvo.kind === 'param'
+    ? (inst.params as Record<string, unknown> | undefined)?.[alvo.key] !== undefined
+    : (inst.settings as Record<string, unknown> | undefined)?.[alvo.id] !== undefined;
+}
 
 /** O que a rotação injeta na execução: uma camada de parâmetros e/ou uma configuração. */
 export interface EfeitoDaRotacao {
@@ -53,6 +75,24 @@ export function efeitoDaRotacao(r: Rotina): EfeitoDaRotacao {
 }
 
 const clamp = (i: number, n: number) => ((i % n) + n) % n;
+
+/**
+ * **O que a execução de fato usa numa etapa**: a rotação por baixo, a instância por cima.
+ *
+ * Mora aqui, e não na tela, porque é regra de camada — e porque a versão que morava na Sessão não
+ * tinha como ser testada: o teste precisava repetir a conta, e teste que repete a conta não guarda
+ * nada. Desfazendo a precedência na tela, ele passava verde.
+ */
+export function resolverComRotacao(
+  r: Rotina,
+  inst: Pick<Instancia, 'settings' | 'params'>,
+): { settings: Record<string, unknown>; params: ValoresDeCamada } {
+  const rot = efeitoDaRotacao(r);
+  return {
+    settings: { ...rot.settings, ...inst.settings },
+    params: { ...rot.params, ...inst.params } as ValoresDeCamada,
+  };
+}
 
 /** Quantas sessões a pessoa já fez no valor atual. */
 export function sessoesNoValorAtual(rot: Rotacao): number {

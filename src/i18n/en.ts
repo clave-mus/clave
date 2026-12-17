@@ -275,7 +275,7 @@ const en: Shape<typeof pt> = {
     deleteConfirm: 'Delete "{name}"? This cannot be undone.',
     keep: 'Keep it',
     lastVariant: 'The last variant cannot be removed — remove the whole step.',
-    rotationOff: 'This step sets the key, so the routine rotation does not apply here.',
+    rotationOff: 'This step sets what the routine rotates on its own, so the rotation does not apply here.',
     sameGroup: 'Combine in this step',
     total: 'Total time: {n} min',
   },

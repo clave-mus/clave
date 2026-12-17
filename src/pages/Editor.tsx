@@ -31,6 +31,8 @@ import { Btn, Chip, SecTitle } from '../components/ui';
 import { useContent } from '../data/localized';
 import { MODULE_LIST } from '../data/modules';
 import { useRevisao, useStore } from '../state/store';
+// A etapa que declara o eixo rotacionado desliga a rotação nela — nos oito eixos (17/12).
+import { etapaDesligaARotacao } from '../routines/rotacao';
 import { itemText, useLocale, useNaming, useT } from '../i18n';
 import NotFound from './NotFound';
 
@@ -148,7 +150,9 @@ function Corpo({ rotina, rotinas }: { rotina: Rotina; rotinas: Rotina[] }) {
           const { titulo, detalhe } = resumoDaEtapa(e);
           const aberto = aberta === e.id;
           const umItemSo = new Set(e.instancias.map(i => i.itemId)).size === 1;
-          const temTonalidade = e.instancias.some(i => i.params?.key);
+          // O aviso vale para os OITO eixos desde 17/12, e não só para a tonalidade: a etapa que
+          // declara o eixo rotacionado desliga a rotação nela, seja ele de `params` ou de `settings`.
+          const desligaRotacao = e.instancias.some(i => etapaDesligaARotacao(rotina, i));
           return (
             <div key={e.id} className="panel" style={{ display: 'grid', gap: 10 }}>
               <div className="row" style={{ justifyContent: 'space-between', gap: 10 }}>
@@ -247,7 +251,7 @@ function Corpo({ rotina, rotinas }: { rotina: Rotina; rotinas: Rotina[] }) {
                   )}
 
                   {/* A colisão da decisão 97: a instância vence a rotação, e a pessoa precisa saber */}
-                  {rotina.rotacao?.param === 'tonalidade' && temTonalidade && (
+                  {desligaRotacao && (
                     <p className="muted" style={{ margin: 0 }} role="note">{t('editor.rotationOff')}</p>
                   )}
 

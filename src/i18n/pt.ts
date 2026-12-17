@@ -275,7 +275,7 @@ const pt = {
     deleteConfirm: 'Apagar "{name}"? Não dá para desfazer.',
     keep: 'Manter',
     lastVariant: 'A última variante não sai — tire a etapa inteira.',
-    rotationOff: 'Esta etapa define a tonalidade, então a rotação da rotina não vale aqui.',
+    rotationOff: 'Esta etapa define por conta o que a rotina rotaciona, então a rotação não vale aqui.',
     sameGroup: 'Combinam nesta etapa',
     total: 'Tempo somado: {n} min',
   },

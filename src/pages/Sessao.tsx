@@ -18,7 +18,7 @@ import { resumoDaEtapa, resumoDaPratica } from '../catalog/resumo';
 import type { ParametrosDePratica } from '../catalog/params';
 import { useGlobalParams } from '../catalog/params';
 import type { Ctx } from '../catalog/types';
-import { efeitoDaRotacao } from '../routines/rotacao';
+import { efeitoDaRotacao, resolverComRotacao } from '../routines/rotacao';
 import {
   avancar, comecar, etapaAtual, instanciaDaVez, passouDoSugerido, pausar, posicao, problemasDa,
   paraOFinal, PERGUNTAS_POR_ETAPA, resumo, retomar, retomavel, saltarPara, sanear, segundosNaEtapa, segundosTotais, terminou,
@@ -259,8 +259,18 @@ export default function Sessao() {
 
   const final = () => {
     if (!item) return null;
-    const settings = { ...instancia.settings, ...rotacao.settings } as Record<string, SettingValue>;
-    const params = { ...(rotacao.params as ParametrosDePratica), ...instancia.params };
+    /**
+     * **A instância vence a rotação nos dois caminhos** — é a camada 4 contra a 3, e a regra do
+     * `camadas.md` é "a mais específica vence".
+     *
+     * Até 17/12 estas duas linhas tinham precedências **opostas**: `params` respeitava a instância e
+     * `settings` era sobrescrito pela rotação. Como `ALVO_DA_ROTACAO` manda dois eixos para `params`
+     * e seis para `settings`, a mesma colisão se resolvia de um jeito ou do outro conforme o eixo que
+     * a pessoa tivesse escolhido — e só o caso da tonalidade era avisado na tela.
+     */
+    const resolvido = resolverComRotacao(rotina, instancia);
+    const settings = resolvido.settings as Record<string, SettingValue>;
+    const params = resolvido.params as ParametrosDePratica;
     if (isSeries(item)) {
       /**
        * **Bater o alvo não tira mais a pessoa da etapa** (correção de 10/11/2026, pedido do Paulo:
