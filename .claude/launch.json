@@ -35,6 +35,18 @@
         "dev"
       ],
       "autoPort": true
+    },
+    {
+      "name": "clave-correcoes",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "/tmp/claude-1000/-home-paulo-Musica-clave/c71db879-8325-4fd4-b53d-6ad76bbef945/scratchpad/wt-correcoes",
+        "--port",
+        "5273",
+        "--strictPort"
+      ],
+      "port": 5273
     }
   ]
 }
