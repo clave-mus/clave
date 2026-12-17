@@ -39,7 +39,7 @@
 |---|---|
 | **Itens** | **37** — 25 séries, 9 tarefas, 3 ambientes |
 | **Atalhos (presets)** | **128**, em 22 dos 37 itens |
-| **Configurações declaradas** | **222** no total |
+| **Configurações declaradas** | **223** no total |
 | **Publicação** | 3 publicados · 19 legados · 15 rascunhos |
 
 Por área (as cinco decididas em 19–20/11, `src/data/modules.ts`):
@@ -155,7 +155,7 @@ o nome.
 *Achado aberto:* em tonalidade livre, 42% das perguntas saíam com acidente dobrado — a tônica
 sorteada é sempre grafada com sustenido. Medido em 26/11.
 
-**`nota-comum` — Nota em várias funções** · série · **rascunho** · 7 configurações · autoavaliação ·
+**`nota-comum` — Nota em várias funções** · série · **rascunho** · 8 configurações · autoavaliação ·
 respeita tonalidade · ônibus, instrumento
 > Uma nota parada, e os acordes em que ela cabe: solfeje o arpejo a partir dela. Inspirado no ear
 > training do Tim Collins.
