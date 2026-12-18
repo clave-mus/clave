@@ -77,7 +77,6 @@ export const CAMINHOS: readonly Caminho[] = [
             no('ouvido-celulas', 'cinco-notas'),
             no('ouvido-celulas', 'sobre-o-v'),
             no('ouvido-celulas', 'acorde-sorteado'),
-            no('ouvido-celulas', 'melodia-por-baixo'),
           ] },
           { id: 'contra-cadencia', nos: [
             no('melodia-de-ouvido', 'tres'),

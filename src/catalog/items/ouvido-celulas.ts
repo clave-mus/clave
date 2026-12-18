@@ -1,6 +1,6 @@
 import { ALL_SCALES, arr, celulaDeGraus, mod, pick, plain, scaleDegreeLabels, scaleDegs, scaleName, shuffle, regiao, tonicaNaRegiao, TIMBRE, TIMBRE_DEFAULTS, vozDaPergunta } from '../helpers';
 import { acomodarMelodiaEAcorde } from '../../theory/nota-sobre-acorde';
-import { GRAUS_CROMATICOS, grauDaFundamental } from '../../theory/campo-harmonico';
+import { GRAUS_CROMATICOS, grauDaFundamental, materialDoCampo, type CampoDoExercicio } from '../../theory/campo-harmonico';
 import { CADENCIAS, caberNaFaixa, cadenciaHarmonica } from '../../theory/cadencia-harmonica';
 import type { ScaleId } from '../helpers';
 import { LEGADO } from '../publicacao';
@@ -33,13 +33,13 @@ export const ouvidoCelulas: CatalogItem = {
     { id: 'graus', label: ctx.t('settings.contextChord'), type: 'multi', justify: true,
       options: ['1', '2', '3', '4', '5', '6', '7'].map(n => ({ id: n, label: n })) },
     { id: 'tetrade', label: ctx.t('settings.tetrad'), type: 'toggle' },
-    // O Paulo notou (09/11) que a melodia caía embaixo do acorde com frequência, e que isso
-    // atrapalha ouvir o grau. Quem se move é o ACORDE — ver `acomodarMelodiaEAcorde`, que explica por
-    // quê e traz a medição. "Abaixo" existe porque ele quis manter a opção.
-    { id: 'registro', label: ctx.t('settings.melodyRegister'), type: 'single', options: [
-      { id: 'acima', label: ctx.t('settings.melodyAbove') },
-      { id: 'abaixo', label: ctx.t('settings.melodyBelow') },
-    ] },
+    /**
+     * ⚠️ **O registro saiu em 17/12**: *"nesse exercício quero que não dê pra pôr no baixo, e sim só
+     * no topo"*. A nota por baixo do acorde virou assunto do `baixo-de-ouvido`, que tem timbre de
+     * baixo e pergunta pelo nome da nota.
+     *
+     * Com isso some também o atalho "melodia por baixo", e o nó do Caminho que apontava para ele.
+     */
     // Pedido do Paulo (09/11): "ao inves de termos só 4 alternativas, a gente tenha que escolher
     // entre todas opções possiveis". Quatro alternativas dão pista — descartar duas já deixa
     // cinquenta por cento. Escolher entre todos os graus não dá pista nenhuma.
@@ -93,7 +93,7 @@ export const ouvidoCelulas: CatalogItem = {
      * sorteado a cada pergunta. O sorteio é o que treina ouvir independente do timbre.
      */
     ...TIMBRE(ctx)],
-  defaults: { escala: 'penta-maior', tamanho: '3', graus: ['1'], tetrade: false, registro: 'acima', resposta: 'todos', contexto: 'nenhum', ...TIMBRE_DEFAULTS },
+  defaults: { escala: 'penta-maior', tamanho: '3', graus: ['1'], tetrade: false, resposta: 'todos', contexto: 'nenhum', ...TIMBRE_DEFAULTS },
   /**
    * Os atalhos (09/11/2026). **O primeiro é a entrada do item** — quem abre sem nada salvo cai
    * nele, e o Paulo pediu que fosse o mais simples de todos: uma nota, escala maior, dó maior.
@@ -108,13 +108,13 @@ export const ouvidoCelulas: CatalogItem = {
    * - **escala menor** — o campo menor é outro mundo, e uma nota é a porta de entrada dele.
    */
   presets: [
-    { id: 'uma-nota', nome: 'presets.celulaUmaNota', settings: { escala: 'maior', tamanho: '1', graus: ['1'], tetrade: false, registro: 'acima', resposta: 'todos' }, params: EM_DO_MAIOR },
-    { id: 'tres-notas', nome: 'presets.celulaTresNotas', settings: { escala: 'maior', tamanho: '3', graus: ['1'], tetrade: false, registro: 'acima', resposta: 'todos' }, params: EM_DO_MAIOR },
-    { id: 'cinco-notas', nome: 'presets.celulaCincoNotas', settings: { escala: 'maior', tamanho: '5', graus: ['1'], tetrade: false, registro: 'acima', resposta: 'todos' }, params: EM_DO_MAIOR },
-    { id: 'pentatonica', nome: 'presets.celulaPentatonica', settings: { escala: 'penta-maior', tamanho: '5', graus: ['1'], tetrade: false, registro: 'acima', resposta: 'todos' }, params: EM_DO_MAIOR },
-    { id: 'sobre-o-v', nome: 'presets.celulaSobreOV', settings: { escala: 'maior', tamanho: '3', graus: ['5'], tetrade: false, registro: 'acima', resposta: 'todos' }, params: EM_DO_MAIOR },
-    { id: 'acorde-sorteado', nome: 'presets.celulaAcordeSorteado', settings: { escala: 'maior', tamanho: '3', graus: ['1', '2', '3', '4', '5', '6', '7'], tetrade: false, registro: 'acima', resposta: 'todos', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
-    { id: 'menor', nome: 'presets.celulaMenor', settings: { escala: 'menor', tamanho: '1', graus: ['1'], tetrade: false, registro: 'acima', resposta: 'todos' }, params: EM_DO_MAIOR },
+    { id: 'uma-nota', nome: 'presets.celulaUmaNota', settings: { escala: 'maior', tamanho: '1', graus: ['1'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
+    { id: 'tres-notas', nome: 'presets.celulaTresNotas', settings: { escala: 'maior', tamanho: '3', graus: ['1'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
+    { id: 'cinco-notas', nome: 'presets.celulaCincoNotas', settings: { escala: 'maior', tamanho: '5', graus: ['1'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
+    { id: 'pentatonica', nome: 'presets.celulaPentatonica', settings: { escala: 'penta-maior', tamanho: '5', graus: ['1'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
+    { id: 'sobre-o-v', nome: 'presets.celulaSobreOV', settings: { escala: 'maior', tamanho: '3', graus: ['5'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
+    { id: 'acorde-sorteado', nome: 'presets.celulaAcordeSorteado', settings: { escala: 'maior', tamanho: '3', graus: ['1', '2', '3', '4', '5', '6', '7'], tetrade: false, resposta: 'todos', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
+    { id: 'menor', nome: 'presets.celulaMenor', settings: { escala: 'menor', tamanho: '1', graus: ['1'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
     /**
      * **Os atalhos do modo quiz** (20/11), na ordem em que o exercício cresce:
      *
@@ -127,19 +127,17 @@ export const ouvidoCelulas: CatalogItem = {
      *   combinação de grau + melodia e saiba o que está sendo tocado"*.
      */
     { id: 'relacao-com-o-acorde', nome: 'presets.celulaRelacao',
-      settings: { escala: 'maior', tamanho: '1', graus: ['1', '2', '3', '4', '5', '6', '7'], tetrade: false, registro: 'acima', resposta: 'relacao', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
+      settings: { escala: 'maior', tamanho: '1', graus: ['1', '2', '3', '4', '5', '6', '7'], tetrade: false, resposta: 'relacao', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
     { id: 'par-dois-acordes', nome: 'presets.celulaParDois',
-      settings: { escala: 'maior', tamanho: '1', graus: ['1', '5'], tetrade: false, registro: 'acima', resposta: 'par', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
+      settings: { escala: 'maior', tamanho: '1', graus: ['1', '5'], tetrade: false, resposta: 'par', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
     { id: 'par-campo-inteiro', nome: 'presets.celulaParCampo',
-      settings: { escala: 'maior', tamanho: '1', graus: ['1', '2', '3', '4', '5', '6', '7'], tetrade: false, registro: 'acima', resposta: 'par', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
+      settings: { escala: 'maior', tamanho: '1', graus: ['1', '2', '3', '4', '5', '6', '7'], tetrade: false, resposta: 'par', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
     /**
      * **E os dois eixos antigos que não tinham atalho**: a melodia por BAIXO do acorde (ele quis
      * manter a opção em 09/11) e as quatro alternativas, que é o modo mais fácil do item.
      */
-    { id: 'melodia-por-baixo', nome: 'presets.celulaPorBaixo',
-      settings: { escala: 'maior', tamanho: '3', graus: ['1'], tetrade: false, registro: 'abaixo', resposta: 'todos' }, params: EM_DO_MAIOR },
     { id: 'quatro-alternativas', nome: 'presets.celulaQuatro',
-      settings: { escala: 'maior', tamanho: '3', graus: ['1'], tetrade: false, registro: 'acima', resposta: 'alternativas' }, params: EM_DO_MAIOR },
+      settings: { escala: 'maior', tamanho: '3', graus: ['1'], tetrade: false, resposta: 'alternativas' }, params: EM_DO_MAIOR },
   ],
   presentation: { gap: 0.55},
   /**
@@ -158,11 +156,21 @@ export const ouvidoCelulas: CatalogItem = {
   },
   make(s, ctx) {
     const id = (ALL_SCALES.includes(s.escala as ScaleId) ? s.escala : 'penta-maior') as ScaleId;
-    const degs = scaleDegreeLabels(id);
-    const semis = [...scaleDegs(id).map(([, semi]) => semi), 12];
-    const top = semis.length - 1;
+    /**
+     * ⚠️ **`top` fazia três trabalhos no mesmo número**, e isso é o que tornava perigoso tirar o
+     * grau 8: ele era o teto da célula, o tamanho da paleta **e** o módulo que empilhava as terças
+     * do acorde. Mexer num mudava os outros — inclusive o som, em silêncio.
+     *
+     * Agora são três coisas com três nomes. E a oitava saiu da escala (decisão dele em 17/12:
+     * *"remova a opção de nota 8, deixe apenas 1"*): o grau 8 é a **mesma classe de nota que o 1**,
+     * uma oitava acima — com os dois na paleta, ouvir a tônica e escolher entre `1` e `8` testava
+     * registro, não grau. Medido antes: 11,3% das perguntas de uma nota, 31,9% no padrão do item.
+     */
+    const degs = scaleDegreeLabels(id).slice(0, -1);
+    const semis = scaleDegs(id).map(([, semi]) => semi);
+    const teto = semis.length - 1;
     const size = Number(s.tamanho ?? 3);
-    const c = celulaDeGraus(top, size);
+    const c = celulaDeGraus(teto, size);
 
     // BUG 2 (consertado): os distratores eram células sorteadas do zero e diferiam demais. A
     // visão pede o contrário — "distratores que diferem em apenas uma nota".
@@ -195,10 +203,10 @@ export const ouvidoCelulas: CatalogItem = {
       if (atual.length === size) { todas.push(atual); return; }
       for (const passo of [-2, -1, 1, 2]) {
         const v = atual[atual.length - 1] + passo;
-        if (v >= 0 && v <= top) andar([...atual, v]);
+        if (v >= 0 && v <= teto) andar([...atual, v]);
       }
     };
-    for (let v = 0; v <= top; v++) andar([v]);
+    for (let v = 0; v <= teto; v++) andar([v]);
 
     const key = (x: number[]) => x.map(i => degs[i]).join(' ');
     const distancia = (x: number[]) => x.reduce((n, v, k) => n + (v === c[k] ? 0 : 1), 0);
@@ -213,27 +221,33 @@ export const ouvidoCelulas: CatalogItem = {
 
     const tonic = tonicaNaRegiao(ctx, { lo: 57, hi: 64 });
 
-    // O acorde de contexto (09/11). Empilhar terças dentro da escala **só funciona com sete
-    // notas**: numa pentatônica as "terças" são saltos de escala, e o grau I sairia [0,4,9] em vez
-    // da tríade [0,4,7] que o item sempre tocou — mudaria o som do padrão do item, que é
-    // `penta-maior`. Então o campo vale onde existe, e onde não existe fica a tríade de referência
-    // de sempre, que é o que estabelece a tonalidade para o ouvido.
-    const temCampo = top === 7;
-    const possiveis = temCampo ? arr(s.graus, ['1']).map(Number).filter(g => g >= 1 && g <= top) : [];
+    /**
+     * ⚠️ **O acorde é do CAMPO da tonalidade, não da escala escolhida** — decisão dele em 17/12:
+     * *"ao escolher uma outra escala, como lócrio, o acorde também está sendo gerado com base nessa
+     * escala... acho contraintuitivo. O acorde deveria ser sempre do campo harmônico do contexto, e
+     * a escala deveria servir só pra melodia"*.
+     *
+     * Antes, as terças eram empilhadas **dentro da escala escolhida**: em lócrio o grau I saía
+     * diminuto, e numa pentatônica o campo nem existia (o item caía numa tríade de referência). A
+     * escala agora governa só de que notas a melodia sai.
+     *
+     * Quem monta o campo é `materialDoCampo`, o mesmo do `ouvido-campo` — não há segunda cópia de
+     * campo harmônico neste repositório, e não vai haver.
+     */
+    const campo: CampoDoExercicio = ctx.params.key?.mode === 'menor' ? 'menor' : 'maior';
+    const doCampo = materialDoCampo(campo, s.tetrade === true, ctx.conv).filter(a => !a.emprestimo);
+    const possiveis = arr(s.graus, ['1']).map(Number).filter(g => g >= 1 && g <= 7);
     const grauDoAcorde = possiveis.length ? pick(possiveis) : 1;
-    const acordeNaEscala = temCampo
-      ? (s.tetrade ? [0, 2, 4, 6] : [0, 2, 4]).map(p => {
-        const i = grauDoAcorde - 1 + p;
-        return tonic + semis[i % top] + 12 * Math.floor(i / top);
-      })
-      : [tonic, tonic + (semis.find(x => x === 3 || x === 4) ?? 4), tonic + 7];
+    const noCampo = doCampo.find(a => a.id === `g${grauDoAcorde}`) ?? doCampo[0];
+    const acordeNaEscala = noCampo.semis.map(x => tonic + x);
 
     // Quem se move é o acorde; a melodia só sobe quando descer o acorde o tiraria da região.
     // Os limites são os da região GLOBAL, não os da faixa estreita em que a tônica é sorteada: a
     // faixa estreita diz onde a tônica cai, a região diz o que a pessoa aguenta ouvir e tocar.
+    // A melodia é sempre por CIMA desde 17/12: *"nesse exercício quero que não dê pra pôr no baixo,
+    // e sim só no topo"*. Nota no baixo é o exercício do baixo, que existe e tem o timbre certo.
     const { acorde, melodia } = acomodarMelodiaEAcorde(
-      acordeNaEscala, c.map(i => tonic + semis[i]),
-      s.registro === 'abaixo' ? 'abaixo' : 'acima', regiao(ctx));
+      acordeNaEscala, c.map(i => tonic + semis[i]), 'acima', regiao(ctx));
 
     /**
      * A cadência cabe na MESMA faixa do que vem depois: nada soa fora do que a pessoa aguenta, e é
@@ -264,7 +278,7 @@ export const ouvidoCelulas: CatalogItem = {
     const grausDoPasso = possiveis.map(g => plain(degs[g - 1]));
     const passos = noPar
       ? [{ label: ctx.t('quiz.stepChord'), options: grausDoPasso },
-        ...melodia.map((_, n) => ({ label: ctx.t('quiz.partNote', { n: n + 1 }), options: degs.slice(0, top + 1).map(plain) }))]
+        ...melodia.map((_, n) => ({ label: ctx.t('quiz.partNote', { n: n + 1 }), options: degs.map(plain) }))]
       : naRelacao
         ? melodia.map((_, n) => ({ label: ctx.t('quiz.partNote', { n: n + 1 }), options: GRAUS_CROMATICOS.map(plain) }))
         : undefined;
@@ -279,7 +293,7 @@ export const ouvidoCelulas: CatalogItem = {
         ? { kind: 'choices', options: shuffle([key(c), ...others]).map(plain) }
         : passos
           ? { kind: 'sequence', comprimento: passos.length, options: [], passos }
-          : { kind: 'sequence', comprimento: size, options: degs.slice(0, top + 1).map(plain) },
+          : { kind: 'sequence', comprimento: size, options: degs.map(plain) },
       expected: { kind: 'option', id: gabarito },
       sound: {
         // A cadência, o respiro (grupo vazio), e então o acorde com a melodia — nesta ordem.

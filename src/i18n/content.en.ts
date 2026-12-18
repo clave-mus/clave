@@ -108,7 +108,6 @@ const enContent: Shape<typeof ptContent> = {
           'cinco-notas': 'Five notes in the major scale.',
           'sobre-o-v': 'The context chord stops being the tonic.',
           'acorde-sorteado': 'And becomes any degree of the field.',
-          'melodia-por-baixo': 'The melody moves below the chord, where it is harder to pick out.',
         },
         'reconhecer-padroes-escala': {
           'penta-tres': 'Three notes instead of one — and you only have to say where the shape started.',

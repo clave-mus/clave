@@ -108,7 +108,6 @@ const ptContent = {
           'cinco-notas': 'Cinco notas na escala maior.',
           'sobre-o-v': 'O acorde de contexto deixa de ser a tônica.',
           'acorde-sorteado': 'E passa a ser qualquer grau do campo.',
-          'melodia-por-baixo': 'A melodia vai para baixo do acorde, onde é mais difícil separá-la.',
         },
         'reconhecer-padroes-escala': {
           'penta-tres': 'Três notas em vez de uma — e você só precisa dizer onde o desenho começou.',
