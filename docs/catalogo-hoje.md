@@ -38,7 +38,7 @@
 | | |
 |---|---|
 | **Itens** | **38** — 26 séries, 9 tarefas, 3 ambientes |
-| **Atalhos (presets)** | **134**, em 23 dos 38 itens |
+| **Atalhos (presets)** | **124**, em 23 dos 38 itens |
 | **Configurações declaradas** | **227** no total |
 | **Publicação** | 3 publicados · 19 legados · 16 rascunhos |
 
