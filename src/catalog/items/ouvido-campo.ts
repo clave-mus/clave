@@ -348,6 +348,22 @@ export const ouvidoCampo: CatalogItem = {
       .map(a => ({ id: nomeDe(a), label: nomeDe(a) }));
 
     /**
+     * **A revelação começa na língua da pergunta** (ele aprovou em 17/12).
+     *
+     * No modo "só o grau" os botões são `1 … 7` e a revelação dizia `iv` — notação que não estava em
+     * lugar nenhum da pergunta. Com empréstimos ligados fica pior: quem clicou `4` via `iv` e ficava
+     * sem saber se o `4` dele era o certo ou se havia um botão de menor que deixou passar. O romano é
+     * informação boa; ele só não pode **substituir** a resposta.
+     *
+     * Então ele passa a **acompanhar**: `4 · iv`. É o mesmo padrão que o eixo dos enfeites já usa um
+     * nível abaixo (`V7 · G7(♯9)`) — o que você respondeu, e depois o que aquilo era.
+     *
+     * ⚠️ **Só nesta superfície.** Audiando (`estimulo: 'escrito'`) não há botão de grau nenhum, a
+     * pergunta É o romano, e prefixá-la com um número não responderia a nada.
+     */
+    const revelado = soGrau ? `${nomeDe(alvo)}  ·  ${revelacao}` : revelacao;
+
+    /**
      * **Audiar**: o grau está escrito (o algarismo romano), o contexto toca, e o arpejo do acorde
      * fica no botão de conferência. Arpejado, não em bloco: audiar um acorde é audiar as notas dele.
      */
@@ -403,7 +419,7 @@ export const ouvidoCampo: CatalogItem = {
           ...(melodia === null ? [] : [{ id: 'melodia', label: ctx.t('quiz.partMelody'), groups: [[melodia]] }]),
         ],
       },
-      autoplay: true, reveal: revelacao, falado, presentation: vozDaPergunta(s),
+      autoplay: true, reveal: revelado, falado, presentation: vozDaPergunta(s),
       /**
        * O teclado do que soou **no lugar do alvo** — o acorde e a nota segurada, se houver. A
        * fundamental vai nomeada, grafada pela tonalidade (`raiz` já saiu de `notaGrafada`).

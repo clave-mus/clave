@@ -4,6 +4,7 @@
 // O navegador só libera som depois de um toque do usuário, então o contexto é criado sob demanda.
 
 import { amostraDePiano } from './piano-amostras';
+import { GANHO_DO_BAIXO, amostraDeBaixo } from './baixo-amostras';
 
 export type Voice = 'piano' | 'violao' | 'pad' | 'baixo' | 'orgao' | 'limpo';
 export type Drum = 'bumbo' | 'caixa' | 'chimbal' | 'aro' | 'clique' | 'clique-forte';
@@ -314,13 +315,22 @@ function cordaPulsada(m: number, t: number, dur: number, vel: number, corda: typ
  * para soar no nível do sintetizado (que toca a ~0,3·vel de amplitude). O ataque é o da gravação;
  * o release em `t + dur` é o abafador — sem ele, toda nota duraria os 5 s da cauda da amostra.
  */
-function pianoAmostrado(t: number, dur: number, vel: number, a: { buffer: AudioBuffer; pico: number; taxa: number }) {
+/**
+ * **Toca uma amostra decodificada** pela mesma cadeia de tudo (o `master`, com o compressor), e a
+ * registra para o `pararTudo` alcançar.
+ *
+ * `ganho` é o fator do buffer, **antes** do `vel`: o piano passa `0,3 / pico`, normalizando pelo pico
+ * de cada amostra ao nível do sintetizado; quem já traz o arquivo normalizado passa 1. Era uma conta
+ * fixa aqui dentro, e virou parâmetro em 17/12 para a comparação cega de timbres de baixo poder usar
+ * este mesmo caminho — comparar timbres por cadeias de áudio diferentes não compara timbre nenhum.
+ */
+export function tocarAmostra(t: number, dur: number, vel: number, a: { buffer: AudioBuffer; ganho: number; taxa: number }) {
   const c = audio();
   const fonte = c.createBufferSource();
   fonte.buffer = a.buffer;
   fonte.playbackRate.value = a.taxa;
   const out = c.createGain();
-  const ganho = (0.3 * vel) / a.pico;
+  const ganho = a.ganho * vel;
   out.gain.setValueAtTime(ganho, t);
   out.gain.setTargetAtTime(0.0001, t + dur, 0.12);
   fonte.connect(out).connect(master);
@@ -333,13 +343,22 @@ function pianoAmostrado(t: number, dur: number, vel: number, a: { buffer: AudioB
 /** Toca uma altura MIDI. `t` é o tempo absoluto do contexto (use now() + atraso). */
 export function tone(m: number, t: number, dur = 1, voice: Voice = 'piano', vel = 0.7) {
   // violão e baixo são cordas: a síntese por osciladores não dá o timbre delas
-  if (voice === 'baixo') return cordaPulsada(m, t, dur, CORDAS.baixo.vel * vel, CORDAS.baixo);
+  if (voice === 'baixo') {
+    /**
+     * **Amostra onde há material, corda pulsada fora dela** — o mesmo arranjo do piano, e pelo mesmo
+     * motivo. O pacote que ele escolheu de ouvido em 17/12 tem uma oitava (Mi1–Ré♯2) e o app toca até
+     * 86; acima do teto a síntese continua, e ela não é provisória (ver `baixo-amostras.ts`).
+     */
+    const amostra = amostraDeBaixo(m, audio());
+    if (amostra) return tocarAmostra(t, dur, vel, { ...amostra, ganho: GANHO_DO_BAIXO });
+    return cordaPulsada(m, t, dur, CORDAS.baixo.vel * vel, CORDAS.baixo);
+  }
   if (voice === 'violao') return cordaPulsada(m, t, dur, CORDAS.violao.vel * vel, CORDAS.violao);
   if (voice === 'piano') {
     // A primeira chamada dispara o carregamento; até a amostra desta nota decodificar, o
     // sintetizado logo abaixo cobre — o exercício nunca começa em silêncio (§7).
     const amostra = amostraDePiano(m, audio());
-    if (amostra) return pianoAmostrado(t, dur, vel, amostra);
+    if (amostra) return tocarAmostra(t, dur, vel, { ...amostra, ganho: 0.3 / amostra.pico });
   }
   const c = audio();
   const out = c.createGain();

@@ -2377,6 +2377,78 @@ dele na primeira rodada do grill da 111.
 
 ---
 
+### 113 · As seis provisórias do lote CA viram decididas
+
+Aprovadas pelo Paulo em 17/12/2026. Saem de
+[decisoes-provisorias.md](decisoes-provisorias.md) e passam a valer como qualquer outra decisão.
+
+| | O que fica decidido |
+|---|---|
+| **`P12`** | Os dez nomes de atalho de `maos-livres` e `relacoes-melodia-harmonia`. Era a única do lote que a pessoa lê na tela, e por isso a que ele olhou de verdade |
+| **`P13`** | Do `backing` migrou **só o recorte nomeado** para `CatalogItem.presets` — não as dezenas de chaves de progressão, levada e andamento. O ajuste fino segue na tela, e o `?p=` continua valendo |
+| **`P14`** | A linha **"Sem veredito"** no Caminho de ouvido, pelo mesmo critério estrutural que tirou o audiar do eixo: ali não há nem resposta |
+| **`P15`** | O `explorar-padroes-escala` fica **fora** do Caminho. Dar-lhe atalho exige antes decidir o que ele expõe, e isso é escopo |
+| **`P16`** | Os consertos de infraestrutura (worktree fora da varredura, `PORT` no dev server) |
+| **`P17`** | No "Que nota está no baixo?", o grau é o da **tonalidade** e o item entrou nas portas `ouvido` e `harmonia`. *(A primeira parte foi substituída no mesmo dia pelo redesenho dele: o grau passou a ser o do **acorde**. Fica registrada porque o caminho importa.)* |
+
+**O que continua esperando aval:** `P1` a `P11`, da noite de 03/11. Onze entradas, e **duas não se
+desfazem**: a `P6` descartou os objetivos antigos de quem já usava o app, e a `P9` somou as
+estatísticas dos itens fundidos sem guardar os números originais.
+
+---
+
+### 114 · Os 21 atalhos fora do Caminho ficam fora, por ora
+
+Decisão dele em 17/12: *"não precisa fazer nada por ora, só deixe isso registrado"*.
+
+**O quadro, medido:** o Caminho cobre **107 dos 128 atalhos** do catálogo, todos de Ouvido. Os 21
+restantes têm atalho e **não têm Caminho** — Leitura (13) e Mapear o instrumento (8) —, e Técnica e
+Teoria não têm atalho nenhum, então nem candidato a nó são.
+
+**Não é esquecimento, é sequência.** Um segundo Caminho é uma sessão de ordenação como a dos 88, com
+curadoria dele em cada passo, e a decisão 111 já dizia: *"um caminho primeiro, não cinco — se o desenho
+não funcionar, joga-se fora um caminho, não cinco"*. O de ouvido ainda não foi usado de verdade.
+
+**Consequência assumida:** para quem entra por Leitura ou por Mapear o instrumento, o Catálogo continua
+listando **itens**, e os 21 atalhos seguem invisíveis de fora. Está escrito como achado medido em
+[catalogo-hoje.md](catalogo-hoje.md), e não como pendência esquecida.
+
+**O que traria de volta:** o Paulo usar o Caminho de ouvido e querer o mesmo nas outras áreas.
+
+---
+
+### 115 · O baixo passa a ser gravado, de Mi1 a Sol♯2
+
+Ele perguntou em 17/12: *"seria possível o baixo ter um som melhor que o sintetizado? tipo o do
+piano?"*. Montei a comparação cega de `/som-do-baixo` — quatro candidatos, mesma frase, mesma cadeia
+de áudio, nomes escondidos — e ele escolheu: **baixo elétrico Yamaha RBX tocado com o dedo**
+(Freepats, **CC0**), contra o sintetizado de hoje, o mesmo baixo com palheta e um contrabaixo
+acústico pizzicato.
+
+**O arranjo é o do piano, não um remendo:** amostra onde há material, síntese fora dela. O pacote tem
+**uma oitava** (MIDI 28–39) e o app toca de **28 a 86** — medido varrendo o catálogo: **nenhum item
+fica dentro da oitava gravada**, a voz de baixo é timbre escolhível em qualquer exercício, e é a voz
+padrão de todo braço de quatro cordas, que sozinho vai a 55. Acima de **Sol♯2 (40)** a corda pulsada
+continua, e ela nunca foi provisória: foi escolhida para violão e baixo justamente por dar bend e
+strum naturais (`A14`/`A15`, 03/11).
+
+**Um semitom é o teto do esticamento**, como no piano. O pacote mapeia a própria Ré♯ até Lá2
+(`hikey=45`) e o Clave **não** segue: cinco semitons num baixo viram outro instrumento.
+
+**Consequência assumida, e ela é dele:** no `baixo-de-ouvido` a faixa do baixo vai a Sol2 (43), então
+as três notas do topo (41–43) saem **sintetizadas** enquanto o resto sai gravado. Baixar o teto do
+exercício para 40 é uma linha — é decisão dele, porque é o registro do exercício.
+
+**Erro meu que isso revelou, e que a decisão carrega:** eu havia normalizado as amostras pelo RMS em
+PCM e anunciado que o teste cego estava livre do viés do "mais alto ganha". Medindo **pelo motor**,
+elas saíam **1,17 dB mais altas** que a corda pulsada — a conta do PCM ignorava o envelope que
+`cordaPulsada` aplica depois. Os três candidatos gravados estavam todos nesse mesmo nível, então a
+escolha **entre eles** não muda; mas "gravado contra sintetizado" foi decidido com o gravado um pouco
+mais alto. Corrigido na emenda (0,00 dB medido), e registrado em
+[tarefas/SOM-DO-BAIXO.md](tarefas/SOM-DO-BAIXO.md) com o que isso reabre.
+
+---
+
 ---
 
 ## Em aberto

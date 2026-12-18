@@ -458,6 +458,13 @@ export const ritmoOuvido: CatalogItem = {
       for (const c of poolDaConfig(config)) if (paleta.length < 10 && desenhoDaCelula(c, config.meter)) paleta.push(c);
       const opcoes = [...new Set(paleta)].map(id => ({
         id,
+        /**
+         * ⚠️ **O `as MessageKey` cala o compilador, e a tradução pode faltar.** Faltava: a tabela
+         * `rhythm.cellNames` cobria as nove células da configuração *Células*, e a paleta daqui sai do
+         * **gerador**, cujos ids são outros — 54 das 63 saíam como `rhythm.cellNames.q` por extenso, na
+         * casa preenchida da sequência e no `aria-label`. Agora há linha para cada célula nos dois
+         * idiomas, e `rotulo-cru.test.ts` falha se faltar (17/12).
+         */
         label: ctx.t(`rhythm.cellNames.${id}` as MessageKey),
         exercicio: { seed: 0, meter: config.meter, bars: [desenhoDaCelula(id, config.meter)!] } as Exercise,
       }));

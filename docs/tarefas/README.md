@@ -57,6 +57,7 @@ ver o risco registrado em [equipe.md](../equipe.md).
 | Arquivo | Frente | Depende de | Observação |
 |---|---|---|---|
 | [F0-limpeza.md](F0-limpeza.md) | Limpeza e base | — | Mecânico; bom primeiro PR de quem está chegando |
+| [SOM-DO-BAIXO.md](SOM-DO-BAIXO.md) | ✅ Timbre do baixo (decisão 115) | — | Gravado de Mi1 a Sol♯2; duas pontas esperam o Paulo |
 | [F1-catalogo.md](F1-catalogo.md) | Modelo do catálogo | F0-4 | Mecânico, item por item |
 | [F2-parametros.md](F2-parametros.md) | Cascata de parâmetros | F1-1 | **`F2-3` destrava a rotação — sem ela a F3-8 é teatro** |
 | [F3-rotinas.md](F3-rotinas.md) | **Rotinas** | F2-1 | **Caminho crítico** |
@@ -67,6 +68,7 @@ ver o risco registrado em [equipe.md](../equipe.md).
 | [F7-F9-resto.md](F7-F9-resto.md) | Variação, onboarding, plataforma | F3 | |
 | [RV-revisao-04-11.md](RV-revisao-04-11.md) | **O lote da revisão de 04/11** | — | **É por onde se começa hoje.** Ordem de execução dentro do arquivo; uma tarefa por commit |
 | [CA-caminho.md](CA-caminho.md) | **O Caminho** (decisão 111) | `CA-0` 👤 | Ordem sugerida sobre o catálogo, só de leitura. `CA-2` é função pura, sem interface — bom primeiro PR |
+| [SESSAO-15-a-17-12.md](SESSAO-15-a-17-12.md) | **Registro da sessão de 15–17/12** | — | O que ficou pendente do Paulo, e os oito defeitos que vieram de medir. **Comece por aqui para saber onde paramos** |
 
 ## Convenções
 

@@ -414,7 +414,8 @@ listava **itens** e os atalhos ficavam um nível abaixo dela.
 Hoje a terceira vista do Catálogo mostra **107 dos 128 atalhos** como nós ordenados, com a razão de
 cada passo — ver `src/catalog/caminho.ts`. **Os 21 restantes continuam invisíveis de fora**, porque
 nenhum Caminho cobre as outras quatro áreas ainda: Leitura (13), Mapear o instrumento (8), e nada em
-Técnica e Teoria, que não têm atalho nenhum.
+Técnica e Teoria, que não têm atalho nenhum. **Isso é escolha registrada, não pendência esquecida** —
+ver a decisão 114.
 
 **2. Seis séries não têm atalho nenhum:** `nota-no-instrumento` (11 configurações),
 `acorde-no-instrumento` (8), `intervalo-na-pauta` (4), `intervalo-no-instrumento` (4),
