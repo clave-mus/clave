@@ -39,7 +39,7 @@
 |---|---|
 | **Itens** | **37** — 25 séries, 9 tarefas, 3 ambientes |
 | **Atalhos (presets)** | **118**, em 22 dos 37 itens |
-| **Configurações declaradas** | **220** no total |
+| **Configurações declaradas** | **222** no total |
 | **Publicação** | 3 publicados · 19 legados · 15 rascunhos |
 
 Por área (as cinco decididas em 19–20/11, `src/data/modules.ts`):
@@ -185,7 +185,7 @@ para distinguir as duas só na direção ascendente é recusado em vez de corrig
 tonalidade livre · Os modos da menor melódica · Os modos da menor harmônica · Os modos das três
 famílias.
 
-**`ouvido-celulas` — Notas sobre o acorde** · série · legado · 9 configurações · determinístico ·
+**`ouvido-celulas` — Notas sobre o acorde** · série · legado · 11 configurações · determinístico ·
 respeita tonalidade e região · ônibus, instrumento
 > Um acorde do campo soa com notas por cima. Diga que graus foram, o que cada um é sobre o acorde, ou
 > as duas coisas — qual acorde e quais notas.
@@ -195,8 +195,8 @@ nota (escala menor) · Entre quatro alternativas.
 
 > **Em reforma desde 17/12** — ver [`NA-notas-sobre-o-acorde.md`](tarefas/NA-notas-sobre-o-acorde.md).
 > Já entraram: o acorde vem do campo da tonalidade (e não da escala escolhida), a melodia é sempre por
-> cima, e o grau 8 saiu da paleta. Faltam a direção "responder o acorde", o som simultâneo, o voicing
-> e a tela.
+> cima, o grau 8 saiu da paleta, a direção virou o eixo, a nota soa junto com o acorde e o voicing de
+> piano entrou com as teclas reveladas. **Falta a tela.**
 *O primeiro atalho é o mais simples por teste*: uma nota, escala maior, dó maior — e os doze pedem dó
 maior, que foi o padrão que o Paulo escolheu.
 

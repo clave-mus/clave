@@ -240,3 +240,52 @@ describe('a melodia fica acima do acorde, e isso é o padrão', () => {
     }
   });
 });
+
+describe('a nota soa junto com o acorde', () => {
+  /**
+   * ⚠️ **Pedido dele em 17/12**: *"quero que a nota e o acorde soem juntos, e não em sequência. Para
+   * isso, teríamos que garantir que a nota da melodia sempre vai estar acima do acorde com uma certa
+   * folga, ou que tenha um timbre distinto"*.
+   *
+   * As duas garantias valem **juntas**, não uma ou outra — e este arquivo já trava a folga de
+   * registro noutro `describe`. Aqui ficam o instante e o timbre.
+   */
+  it('a primeira nota começa no mesmo instante do acorde, e só ela', () => {
+    for (const tamanho of ['1', '2', '3', '5']) {
+      for (const contexto of ['nenhum', 'ii-V-I']) {
+        const q = perguntar({ escala: 'maior', tamanho, contexto, graus: ['1'] });
+        const antessala = q.sound!.groups.length - 1 - Number(tamanho);
+        expect(q.sound!.comAnterior, `tamanho ${tamanho}, contexto ${contexto}`).toEqual([antessala + 1]);
+      }
+    }
+  });
+
+  it('a melodia tem voz própria, e o acorde segue a voz da pergunta', () => {
+    const q = perguntar({ escala: 'maior', tamanho: '3', graus: ['1'] });
+    const vozes = q.sound!.vozPorGrupo!;
+    // o acorde é o penúltimo-3: sem antessala, índice 0
+    expect(vozes[0]).toBeUndefined();
+    expect(vozes.slice(1).every(v => v === 'limpo'), JSON.stringify(vozes)).toBe(true);
+  });
+
+  it('o voicing de piano dá mais de uma forma; fechado dá sempre a mesma', () => {
+    const formas = (voicing: string) => {
+      const vistas = new Set<string>();
+      for (let i = 0; i < 40; i++) {
+        const ac = acordeDe({ escala: 'maior', graus: ['1'], voicing });
+        vistas.add(JSON.stringify(ac.map((m, _, a) => m - a[0])));
+      }
+      return vistas.size;
+    };
+    expect(formas('fechado')).toBe(1);
+    expect(formas('piano'), 'o motor de voicings tem de oferecer variedade').toBeGreaterThan(2);
+  });
+
+  it('a revelação mostra o acorde E a nota, e só quando pedida', () => {
+    const q = perguntar({ escala: 'maior', tamanho: '2', graus: ['1'] });
+    const r = q.revelacao as { kind: string; notas: number[] } | undefined;
+    expect(r?.kind).toBe('keyboard');
+    expect(r?.notas.length, 'três do acorde e duas da melodia').toBe(5);
+    expect(perguntar({ escala: 'maior', verOQueSoou: false }).revelacao).toBeUndefined();
+  });
+});

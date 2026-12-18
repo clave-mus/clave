@@ -1,6 +1,7 @@
-import { ALL_SCALES, arr, celulaDeGraus, pick, plain, scaleDegreeLabels, scaleDegs, scaleName, shuffle, regiao, tonicaNaRegiao, TIMBRE, TIMBRE_DEFAULTS, vozDaPergunta } from '../helpers';
+import { ALL_SCALES, VER_O_QUE_SOOU, arr, celulaDeGraus, faixaDaRevelacao, midi, notaGrafada, pick, plain, randInt, scaleDegreeLabels, scaleDegs, scaleName, shuffle, regiao, tonicaNaRegiao, TIMBRE, TIMBRE_DEFAULTS, vozDaPergunta } from '../helpers';
 import { acomodarMelodiaEAcorde } from '../../theory/nota-sobre-acorde';
 import { materialDoCampo, type CampoDoExercicio } from '../../theory/campo-harmonico';
+import { voicingsDe } from '../../theory/voicings';
 import { CADENCIAS, caberNaFaixa, cadenciaHarmonica } from '../../theory/cadencia-harmonica';
 import type { ScaleId } from '../helpers';
 import { LEGADO } from '../publicacao';
@@ -104,6 +105,12 @@ export const ouvidoCelulas: CatalogItem = {
       { id: 'acorde', label: ctx.t('settings.cellsDirectionChord') },
       { id: 'ambos', label: ctx.t('settings.cellsDirectionBoth') },
     ] },
+    /** O acorde como uma mão de piano tocaria, ou empilhado da fundamental. Ver `voicingsDe`. */
+    { id: 'voicing', label: ctx.t('settings.chordVoicing'), type: 'single', options: [
+      { id: 'fechado', label: ctx.t('settings.voicingClose') },
+      { id: 'piano', label: ctx.t('settings.voicingPiano') },
+    ] },
+    VER_O_QUE_SOOU(ctx),
     /** Como a nota se responde: escolhendo entre todos os graus, ou entre quatro. Só na direção `nota`. */
     { id: 'resposta', label: ctx.t('settings.answerMode'), type: 'single', quando: s => direcaoDe(s) === 'nota', options: [
       { id: 'todos', label: ctx.t('settings.answerAll') },
@@ -114,7 +121,7 @@ export const ouvidoCelulas: CatalogItem = {
      * sorteado a cada pergunta. O sorteio é o que treina ouvir independente do timbre.
      */
     ...TIMBRE(ctx)],
-  defaults: { escala: 'penta-maior', tamanho: '1', graus: ['1'], tetrade: false, direcao: 'nota', resposta: 'todos', contexto: 'nenhum', ...TIMBRE_DEFAULTS },
+  defaults: { escala: 'penta-maior', tamanho: '1', graus: ['1'], tetrade: false, direcao: 'nota', resposta: 'todos', voicing: 'fechado', verOQueSoou: true, contexto: 'nenhum', ...TIMBRE_DEFAULTS },
   /**
    * Os atalhos (09/11/2026). **O primeiro é a entrada do item** — quem abre sem nada salvo cai
    * nele, e o Paulo pediu que fosse o mais simples de todos: uma nota, escala maior, dó maior.
@@ -253,7 +260,19 @@ export const ouvidoCelulas: CatalogItem = {
     const possiveis = arr(s.graus, ['1']).map(Number).filter(g => g >= 1 && g <= 7);
     const grauDoAcorde = possiveis.length ? pick(possiveis) : 1;
     const noCampo = doCampo.find(a => a.id === `g${grauDoAcorde}`) ?? doCampo[0];
-    const acordeNaEscala = noCampo.semis.map(x => tonic + x);
+    /**
+     * **O voicing de piano é opcional, e quem o monta é `voicingsDe`** — o mesmo motor do
+     * `ouvido-campo`, do backing e da cadência. Pedido dele em 17/12: *"não entendi bem se o acorde é
+     * gerado com voicings de piano ou se é sempre igual. Seria bom ter isso nas configurações"*.
+     *
+     * Era sempre igual: terça empilhada, estado fundamental, sempre fechado. Com `piano`, o acorde
+     * sai como uma mão de verdade tocaria — e aí vale ver as teclas, que é o resto do pedido.
+     */
+    const raizDoAcorde = notaGrafada(ctx, tonic + noCampo.semis[0]);
+    const vozes = s.voicing === 'piano' ? voicingsDe(raizDoAcorde, noCampo.chord, {}) : [];
+    const acordeNaEscala = vozes.length
+      ? vozes[randInt(0, vozes.length - 1)].todas.map(midi)
+      : noCampo.semis.map(x => tonic + x);
 
     // Quem se move é o acorde; a melodia só sobe quando descer o acorde o tiraria da região.
     // Os limites são os da região GLOBAL, não os da faixa estreita em que a tônica é sorteada: a
@@ -328,6 +347,26 @@ export const ouvidoCelulas: CatalogItem = {
       sound: {
         // A cadência, o respiro (grupo vazio), e então o acorde com a melodia — nesta ordem.
         groups: [...antessala, acorde, ...melodia.map(n => [n])],
+        /**
+         * ⚠️ **A nota soa JUNTO com o acorde**, e não depois — pedido dele em 17/12: *"quero que a
+         * nota e o acorde soem juntos, e não em sequência"*.
+         *
+         * `comAnterior` marca **só a primeira** nota da melodia: ela começa no mesmo instante do
+         * acorde, e as seguintes (quando o tamanho é maior que um) correm em sequência por cima dele,
+         * que é como melodia sobre harmonia se comporta.
+         *
+         * As duas garantias que ele pediu valem juntas, não uma ou outra:
+         *
+         * - **folga de registro** — `acomodarMelodiaEAcorde` põe a melodia acima e move o ACORDE
+         *   quando não há oitava livre, em vez de espremer a nota;
+         * - **timbre distinto** — a melodia sai em `limpo` e o acorde na voz da pergunta.
+         *
+         * 👤 O timbre da melodia é escolha minha, e é de ouvido: se `limpo` não separar bem do piano,
+         * troque por `orgao` ou `pad` — é uma palavra.
+         */
+        comAnterior: [antessala.length + 1],
+        vozPorGrupo: [...antessala.map(() => undefined), undefined, 'limpo' as const,
+          ...melodia.slice(1).map(() => 'limpo' as const)],
         // Ouvir o acorde sozinho e cada nota sozinha (pedido do Paulo). Aqui separar AJUDA: a
         // pergunta é qual grau cada nota é, e isolá-la não entrega nada — o grau continua a
         // depender de ouvi-la contra o acorde. Em `ouvido-intervalo` seria o oposto.
@@ -338,6 +377,16 @@ export const ouvidoCelulas: CatalogItem = {
         ],
       },
       autoplay: true, reveal: gabarito, presentation: vozDaPergunta(s),
+      /**
+       * **O teclado do que soou** — o acorde E a nota, que é o que a pergunta junta. Pedido dele no
+       * mesmo fôlego do voicing: *"seria bom mostrar as teclas tocadas como nos outros exercícios
+       * (ter a opção de mostrar isso, no caso)"*. Daí ser `verOQueSoou`, o mesmo controle dos outros
+       * três itens, e não uma chave nova.
+       */
+      ...(s.verOQueSoou !== false
+        ? { revelacao: { kind: 'keyboard' as const, ...faixaDaRevelacao([...acorde, ...melodia]),
+          notas: [...acorde, ...melodia].sort((a, b) => a - b) } }
+        : {}),
     };
   },
 };
