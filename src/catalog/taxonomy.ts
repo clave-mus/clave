@@ -11,7 +11,13 @@
 // de quando ela existe. As descrições abaixo são a definição de cada etiqueta, para o time; o app
 // não as mostra.
 
-export const TAXONOMY_VERSION = 3;
+/**
+ * Sobe para **4** em 18/12/2026: `theory.chord_construction` **volta**, com a mesma definição que
+ * tinha antes de a revisão de 04/11 (`P7`) removê-la junto com os itens de teoria. Ela não saiu por
+ * estar errada — saiu por não ter consumidor, e agora tem um (`soletrar-acorde`). Acrescentar
+ * etiqueta sobe a versão para a análise saber **a partir de quando** ela existe.
+ */
+export const TAXONOMY_VERSION = 4;
 
 // ---------------------------------------------------------------------------
 // Objeto musical × tarefa (FM-3, decisão 40)
@@ -94,6 +100,7 @@ export const SKILL_TAGS = {
   // teoria
   'theory.interval_naming': 'Nomear um intervalo visto (na pauta ou no instrumento) pela qualidade e número.',
   'theory.chord_identification': 'Reconhecer um acorde visto e dar a cifra.',
+  'theory.chord_construction': 'Saber quais notas formam um acorde a partir da cifra.',
   'theory.scale_identification': 'Reconhecer uma escala escrita e dar o nome.',
   'theory.harmonic_field': 'Saber o acorde de cada grau do campo harmônico.',
   'theory.key_relations': 'Relações entre tonalidades: relativa menor, quantidade de acidentes.',

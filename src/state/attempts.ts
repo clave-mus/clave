@@ -192,7 +192,15 @@ export function buildAttempt(i: AttemptInput): Attempt {
      * pessoa, e gravar como `deterministic` diria no histórico que o app conferiu quando ele não
      * conferiu nada.
      */
-    validation_type: q.surface.kind === 'autoavaliacao' ? 'self_report' : 'deterministic',
+    /**
+     * E o **cartão** não confere nada: `none`. Hoje nenhum caminho do Player chega aqui com ele — um
+     * item de cartão não grava tentativa (ver `Surface.cartao`) —, mas a dedução fica correta de
+     * qualquer jeito: se um dia algo gravar uma, o registro diz a verdade em vez de afirmar uma
+     * conferência que não houve. É o mesmo cuidado que trouxe `self_report` para cá em 10/11.
+     */
+    validation_type: q.surface.kind === 'autoavaliacao' ? 'self_report'
+      : q.surface.kind === 'cartao' ? 'none'
+      : 'deterministic',
     error_code: i.correct ? null : classifyError(q.expected, i.response),
     response_time_ms: Math.max(0, Math.round(i.responseTimeMs)),
     hints: 0,

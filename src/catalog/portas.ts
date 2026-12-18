@@ -66,9 +66,13 @@ export const PORTAS: readonly Porta[] = [
     itens: ['backing', 'ouvido-acorde', 'ouvido-campo', 'baixo-de-ouvido', 'acorde-no-instrumento', 'relacoes-melodia-harmonia'],
   },
   {
-    id: 'teoria', abaixoDoMinimoPorOra: true,
+    id: 'teoria',
     // "Os nomes e as razões": o que tem etiqueta `theory.*` — nomear, não executar.
-    itens: ['teoria-intervalos', 'intervalo-na-pauta', 'acorde-na-pauta'],
+    //
+    // ⚠️ **A exceção `abaixoDoMinimoPorOra` saiu em 18/12**, com o `soletrar-acorde`: a porta voltou a
+    // ter os quatro itens que a decisão 20 pede. Ela estava marcada desde que a revisão de 04/11
+    // (`P7`) levou os quatro itens de teoria embora — e era para ser temporária, não permanente.
+    itens: ['teoria-intervalos', 'soletrar-acorde', 'intervalo-na-pauta', 'acorde-na-pauta'],
   },
   {
     id: 'leitura',

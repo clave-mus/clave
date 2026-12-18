@@ -42,6 +42,7 @@ describe('catálogo de exercícios', () => {
           if (sf.kind === 'sequence') expect(e.kind).toBe('option');
           if (sf.kind === 'mapa') expect(e.kind).toBe('contorno');
           if (sf.kind === 'autoavaliacao') expect(e.kind).toBe('option');
+          if (sf.kind === 'cartao') expect(e.kind).toBe('option');
           if (sf.kind === 'letters' || sf.kind === 'staff') expect(acumula ? ['contorno'] : ['spelled', 'pitchClass']).toContain(e.kind);
           if (e.kind === 'spelled') expect(Math.abs(e.acc)).toBeLessThanOrEqual(1);
         }
@@ -58,6 +59,13 @@ describe('catálogo de exercícios', () => {
         // Autoavaliação não tem resposta a conferir: quem julga é a pessoa. O que o teste exige é
         // que o esperado seja a opção que a superfície de fato oferece ("consegui").
         else if (sf.kind === 'autoavaliacao') can = e.kind === 'option' && e.id === 'facil';
+        /**
+         * **O cartão não tem resposta a dar**: não há superfície, não há veredito e nenhuma
+         * tentativa é gravada (ver `Surface.cartao`). O que faz as vezes desta invariante ali é
+         * `cartao-sem-veredito.test.ts`, que confere o que o item de fato promete — a revelação
+         * existe, e ela mostra exatamente as notas que soaram.
+         */
+        else if (sf.kind === 'cartao') can = true;
         // `sequence` monta a resposta com `comprimento` escolhas em ordem, entre as opções. Dá
         // para dar a certa se, e só se, cada pedaço dela estiver na paleta — e se o tamanho
         // combinar. Sem isto, uma paleta incompleta deixaria a pergunta sem resposta possível e

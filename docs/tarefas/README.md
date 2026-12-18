@@ -68,6 +68,7 @@ ver o risco registrado em [equipe.md](../equipe.md).
 | [F7-F9-resto.md](F7-F9-resto.md) | Variação, onboarding, plataforma | F3 | |
 | [RV-revisao-04-11.md](RV-revisao-04-11.md) | **O lote da revisão de 04/11** | — | **É por onde se começa hoje.** Ordem de execução dentro do arquivo; uma tarefa por commit |
 | [CA-caminho.md](CA-caminho.md) | **O Caminho** (decisão 111) | `CA-0` 👤 | Ordem sugerida sobre o catálogo, só de leitura. `CA-2` é função pura, sem interface — bom primeiro PR |
+| [SA-solfejar-acorde.md](SA-solfejar-acorde.md) | **Solfejar acorde** (18/12) | — | `SA-1` feita: o cartão, a primeira superfície **sem veredito** do app. `SA-2` é curadoria de vocabulário 👤, aprovada e não feita |
 | [SESSAO-15-a-17-12.md](SESSAO-15-a-17-12.md) | **Registro da sessão de 15–17/12** | — | O que ficou pendente do Paulo, e os oito defeitos que vieram de medir. **Comece por aqui para saber onde paramos** |
 
 ## Convenções
