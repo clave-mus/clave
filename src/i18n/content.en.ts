@@ -137,9 +137,6 @@ const enContent: Shape<typeof ptContent> = {
           'maior-emprestimos': 'Modal interchange in the major field.',
           'menor-emprestimos': 'And in the minor field.',
           'maior-alterados': 'Altered dominants.',
-          'melodia-por-cima': 'A note held above the chord — two things at once.',
-          'melodia-por-baixo': 'The same note, below.',
-          'melodia-sorteada': 'And now a random note, which you also have to find.',
           'audiar-o-grau': 'Read the degree and audiate the whole arpeggio.',
         },
         'ouvido-acorde': {

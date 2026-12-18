@@ -137,9 +137,6 @@ const ptContent = {
           'maior-emprestimos': 'Empréstimos modais no campo maior.',
           'menor-emprestimos': 'E no campo menor.',
           'maior-alterados': 'Dominantes alterados.',
-          'melodia-por-cima': 'Uma nota segurada por cima do acorde — duas coisas ao mesmo tempo.',
-          'melodia-por-baixo': 'A mesma nota, por baixo.',
-          'melodia-sorteada': 'E agora uma nota sorteada, que você também precisa achar.',
           'audiar-o-grau': 'Leia o grau e audie o arpejo inteiro.',
         },
         'ouvido-acorde': {

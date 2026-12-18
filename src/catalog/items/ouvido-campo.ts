@@ -1,12 +1,11 @@
-import { CHORDS, EM_DO_MAIOR, SCALES, arr, chordName, chordSymbol, ordinal, mod, notaGrafada, pick, randInt, regiao, scaleName, tonicaNaRegiao, TIMBRE, TIMBRE_DEFAULTS, vozDaPergunta } from '../helpers';
+import { CHORDS, EM_DO_MAIOR, SCALES, arr, chordName, chordSymbol, ordinal, notaGrafada, pick, randInt, regiao, scaleName, tonicaNaRegiao, TIMBRE, TIMBRE_DEFAULTS, vozDaPergunta } from '../helpers';
 import { qualidadeEnfeitada } from '../enfeites';
 import { voicingsDe } from '../../theory/voicings';
 import { VER_O_QUE_SOOU, faixaDaRevelacao, noteName } from '../helpers';
 import { midi } from '../../theory/core';
 import { RASCUNHO } from '../publicacao';
 import type { CatalogItem, SettingValue } from '../types';
-import { GRAUS_CROMATICOS, grauDaFundamental, materialDoCampo, opcoesDeEmprestimo, type CampoDoExercicio } from '../../theory/campo-harmonico';
-import { acomodarMelodiaEAcorde } from '../../theory/nota-sobre-acorde';
+import { grauDaFundamental, materialDoCampo, opcoesDeEmprestimo, type CampoDoExercicio } from '../../theory/campo-harmonico';
 import { CADENCIAS, alvoConduzido, caberNaFaixa, cadenciaHarmonica } from '../../theory/cadencia-harmonica';
 
 const EM_LA_MENOR = { key: { tonic: 9, mode: 'menor' } } as const;
@@ -119,36 +118,17 @@ export const ouvidoCampo: CatalogItem = {
       options: [{ id: 'ii-V-I', label: ctx.t('settings.contextIIVI') }, { id: 'I-IV-V-I', label: ctx.t('settings.contextIIVVI') },
         { id: 'nota', label: ctx.t('settings.contextTonic') }] },
     /**
-     * **A melodia por cima** — o "modo quiz · melodia fixa" que ele desenhou: *"segura-se uma
-     * melodia e varia o acorde que está abaixo; o usuário tem que responder corretamente qual
-     * acorde está soando"*.
+     * ⚠️ **A nota melódica sobre o acorde saiu daqui em 17/12**, por decisão dele: *"remova do
+     * ouvido-campo a opção de ter uma nota melódica sobre o acorde. Isso deveria ficar apenas em
+     * Notas sobre o acorde"*.
      *
-     * A pergunta não muda — continua sendo qual grau soou. O que muda é que há uma nota parada por
-     * cima, e é ela que torna o exercício outro: o mesmo Dó é a fundamental do I, a ♭7 do ii e a
-     * ♭6 do iii, e reconhecer o acorde **através** dela é a habilidade.
+     * Eram três controles (`melodia`, `notaDaMelodia`, `posicaoDaMelodia`) e três atalhos. O motivo
+     * é de camada, não de gosto: dois itens faziam a mesma coisa por lados opostos — aqui o acorde
+     * era a pergunta e a nota o enfeite, lá a nota é a pergunta e o acorde o leito. A habilidade
+     * "sei a nota, qual é o acorde?" passou a ser uma **direção** do `ouvido-celulas`.
      *
-     * `fixa` é o modo dele, e a nota se escolhe. `sorteada` é a versão difícil: a nota também muda,
-     * e aí nem ela serve de âncora — só se revela no fim.
+     * Ver `docs/tarefas/NA-notas-sobre-o-acorde.md`.
      */
-    { id: 'melodia', label: ctx.t('settings.melodyOnTop'), type: 'single', quando: s => s.estimulo !== 'escrito', options: [
-      { id: 'nenhuma', label: ctx.t('settings.melodyNone') },
-      { id: 'fixa', label: ctx.t('settings.melodyFixed') },
-      { id: 'sorteada', label: ctx.t('settings.melodyRandom') },
-    ] },
-    { id: 'notaDaMelodia', label: ctx.t('settings.whichMelodyNote'), type: 'single',
-      quando: s => s.estimulo !== 'escrito' && s.melodia === 'fixa',
-      options: GRAUS_CROMATICOS.map((g, i) => ({ id: String(i), label: g })) },
-    /**
-     * **Onde a nota mora dentro do acorde** (pedido dele em 20/11, quando perguntou o que faltava
-     * nos parâmetros). A mesma relação soa outra coisa com a nota embaixo: por cima ela é melodia,
-     * por baixo ela vira o baixo do acorde e a função inteira muda de cara.
-     */
-    { id: 'posicaoDaMelodia', label: ctx.t('settings.melodyPosition'), type: 'single',
-      quando: s => s.estimulo !== 'escrito' && s.melodia !== 'nenhuma', options: [
-        { id: 'topo', label: ctx.t('settings.melodyTop') },
-        { id: 'meio', label: ctx.t('settings.melodyMiddle') },
-        { id: 'baixo', label: ctx.t('settings.melodyBottom') },
-      ] },
     { id: 'arpejo', label: ctx.t('settings.arpeggiate'), type: 'toggle', soPresentation: true,
       present: v => ({ chord: v ? 'arpeggio-block' : 'block' }) },
     { id: 'duracao', label: ctx.t('settings.sustain'), type: 'range', min: 0.5, max: 4, step: 0.1,
@@ -161,7 +141,7 @@ export const ouvidoCampo: CatalogItem = {
   ],
   defaults: { verOQueSoou: true, estimulo: 'som', campo: 'maior', tetrades: true, graus: ['1', '2', '3', '4', '5', '6', '7'], emprestimos: [], enfeites: 'nenhum', voicing: 'fechado', contextoAcordes: 'triades', ...TIMBRE_DEFAULTS,
     emprestimosMenor: [], resposta: 'romano', inversoes: false, contexto: 'ii-V-I', arpejo: false, duracao: 2,
-    melodia: 'nenhuma', notaDaMelodia: '0', posicaoDaMelodia: 'topo' },
+  },
   presets: [
     { id: 'maior-tetrades', nome: 'presets.campoTetrades', settings: { campo: 'maior', tetrades: true, emprestimos: [] }, params: EM_DO_MAIOR },
     { id: 'maior-triades', nome: 'presets.campoTriades', settings: { campo: 'maior', tetrades: false, emprestimos: [] }, params: EM_DO_MAIOR },
@@ -173,20 +153,6 @@ export const ouvidoCampo: CatalogItem = {
     // O caso que ele descreveu, pronto para usar: o V vestido de ♭9/♯9, que é onde a alteração
     // aparece na música de verdade.
     { id: 'maior-alterados', nome: 'presets.campoAlterados', settings: { campo: 'maior', tetrades: true, emprestimos: [], enfeites: 'alterados' }, params: EM_DO_MAIOR },
-    /**
-     * **Os três atalhos do modo quiz · melodia fixa** (20/11). Eles existem porque o modo tem três
-     * maneiras de ser usado, e sem atalho cada uma pede quatro cliques no painel:
-     *
-     * - a **tônica segurada por cima** é o exemplo do documento dele, o Dó contra os sete graus;
-     * - **por baixo** é a mesma nota virando o baixo do acorde, que muda a função inteira de cara;
-     * - **sorteada** tira a âncora: nem a nota se sabe, e ela só se revela no fim.
-     */
-    { id: 'melodia-por-cima', nome: 'presets.campoMelodiaPorCima',
-      settings: { campo: 'maior', tetrades: false, emprestimos: [], melodia: 'fixa', notaDaMelodia: '0', posicaoDaMelodia: 'topo' }, params: EM_DO_MAIOR },
-    { id: 'melodia-por-baixo', nome: 'presets.campoMelodiaPorBaixo',
-      settings: { campo: 'maior', tetrades: false, emprestimos: [], melodia: 'fixa', notaDaMelodia: '0', posicaoDaMelodia: 'baixo' }, params: EM_DO_MAIOR },
-    { id: 'melodia-sorteada', nome: 'presets.campoMelodiaSorteada',
-      settings: { campo: 'maior', tetrades: true, emprestimos: [], melodia: 'sorteada', posicaoDaMelodia: 'topo' }, params: EM_DO_MAIOR },
     /**
      * **E dois que faltavam para as maneiras ANTIGAS de usar** — ele pediu atalhos para todos os
      * modos, e dois eixos do item não tinham nenhum: audiar o acorde a partir do grau escrito, e
@@ -293,52 +259,7 @@ export const ouvidoCampo: CatalogItem = {
     const numeroDoGrau = Number(cromatico.replace(/[♭♯]/, ''));
     const falado = `o ${ordinal(numeroDoGrau, ctx.conv)} grau${acc} · ${chordName(ctx.t, qualidade, ctx.conv)}`;
 
-    /**
-     * **A nota parada por cima** (ou por baixo, ou no meio) — o modo "melodia fixa" dele.
-     *
-     * A altura sai da POSIÇÃO pedida, e não de uma oitava escrita: por cima é a primeira ocorrência
-     * da classe acima do topo do acorde, por baixo a primeira abaixo da base, e no meio a que cai
-     * dentro do bloco (ou a mais próxima do centro, quando o bloco é apertado demais para ter uma).
-     * Depois ela é puxada de volta para dentro da região — nada soa fora do que a pessoa aguenta.
-     */
-    const comMelodia = s.estimulo !== 'escrito' && s.melodia !== 'nenhuma' && s.melodia !== undefined;
-    const semiDaMelodia = s.melodia === 'sorteada' ? randInt(0, 11) : Number(s.notaDaMelodia ?? 0);
-    const pcDaMelodia = mod(tonica + semiDaMelodia, 12);
-    const naClasse = (ref: number, acima: boolean) => {
-      let m = ref;
-      while (mod(m, 12) !== pcDaMelodia) m += acima ? 1 : -1;
-      return m;
-    };
-    const melodia = (() => {
-      if (!comMelodia) return null;
-      const pos = String(s.posicaoDaMelodia ?? 'topo');
-      /**
-       * **No meio, a nota cai dentro do bloco** — e só aí. Se nenhuma oitava da classe couber entre
-       * a base e o topo do acorde (um acorde fechado de três notas tem vãos pequenos), ela vira
-       * "por cima", que é o lugar musical padrão de uma melodia.
-       */
-      if (pos === 'meio') {
-        const dentro = naClasse(Math.min(...ms) + 1, true);
-        if (dentro < Math.max(...ms) && dentro >= lo && dentro <= hi) return dentro;
-      }
-      /**
-       * **Por cima e por baixo passam por `acomodarMelodiaEAcorde`** — o motor que o `ouvido-celulas`
-       * já usa, e que resolve o caso difícil: quando não há oitava livre do lado pedido, **quem se
-       * move é o acorde**, não a nota.
-       *
-       * Escrevi primeiro à mão e a medição pegou: pedindo "por baixo" com a região começando em 48,
-       * a nota era empurrada de volta para dentro do acorde e soava **acima** da nota mais grave
-       * dele — a tela prometia uma coisa e o som fazia outra, calado.
-       */
-      const alvoDaNota = pos === 'baixo' ? naClasse(Math.min(...ms) - 1, false) : naClasse(Math.max(...ms) + 1, true);
-      const r = acomodarMelodiaEAcorde(ms, [alvoDaNota], pos === 'baixo' ? 'abaixo' : 'acima', { lo, hi });
-      ms = r.acorde;
-      return r.melodia[0];
-    })();
-    /** A revelação diz o acorde e, havendo melodia, que nota estava segurando por cima. */
-    const revelacao = melodia === null
-      ? revelacaoDoAcorde
-      : `${revelacaoDoAcorde}  ·  ${GRAUS_CROMATICOS[semiDaMelodia]}`;
+    const revelacao = revelacaoDoAcorde;
 
     // No modo "só o grau", iv e IV viram o MESMO botão `4` — daí o filtro de repetidos.
     const soGrau = s.resposta === 'grau';
@@ -383,19 +304,11 @@ export const ouvidoCampo: CatalogItem = {
         autoplay: false, reveal: revelacao, falado, presentation: vozDaPergunta(s),
       };
     }
-    /** O que soa no lugar do alvo: o acorde, com a nota segurada quando ela existe. */
-    const comSoar = melodia === null ? ms : [...ms, melodia].sort((a, b) => a - b);
+    /** O que soa no lugar do alvo: o acorde. (A nota segurada por cima saiu em 17/12 — ver acima.) */
+    const comSoar = ms;
     return {
       prompt: ctx.t('quiz.earFieldChord'),
-      /**
-       * Com melodia escolhida, o enunciado DIZ qual é: ela é a âncora, não a pergunta. Sorteada,
-       * ele cala — ali nem ela se sabe, e é esse o grau de dificuldade a mais.
-       *
-       * O texto **não diz onde ela está**, e isso é conserto: ele dizia "por cima" e a posição é
-       * escolha — com a nota por baixo, o enunciado mentia. A posição quem sabe é quem a escolheu.
-       */
-      visual: { kind: 'ear', hint: melodia !== null && s.melodia === 'fixa'
-        ? ctx.t('quiz.holdingNote', { note: GRAUS_CROMATICOS[semiDaMelodia] }) : undefined },
+      visual: { kind: 'ear' },
       // Em ordem de fundamental, SEM embaralhar: é a ordem do campo, botão parado entre rodadas
       // deixa a mão aprender o mapa, e a ordem não carrega a resposta.
       surface: { kind: 'choices', options, compact: options.length > 8 },
@@ -405,18 +318,9 @@ export const ouvidoCampo: CatalogItem = {
         // tempo maior entre o contexto e o acorde"), e `arpejaveis` deixa o arpejo só no alvo — o
         // contexto é harmonia, e arpejá-lo tira dele o que ele estabelece.
         groups: [...contexto, [], comSoar], arpejaveis: [contexto.length + 1],
-        /**
-         * ⚠️ **O pedaço "acorde" toca o que SOA, melodia junto** — e não o acorde limpo.
-         *
-         * Com a melodia por cima, oferecer o acorde sozinho desfaria o exercício num clique: a
-         * pergunta vira a de sempre, e a nota parada deixa de atrapalhar. O que se pode isolar é a
-         * **melodia**, que é a âncora — e é literalmente o que ele descreveu, *"um drone que pode
-         * ser ligado e desligado"*.
-         */
         partes: [
           { id: 'contexto', label: ctx.t('quiz.partContext'), groups: contexto },
           { id: 'acorde', label: ctx.t('quiz.partChord'), groups: [comSoar] },
-          ...(melodia === null ? [] : [{ id: 'melodia', label: ctx.t('quiz.partMelody'), groups: [[melodia]] }]),
         ],
       },
       autoplay: true, reveal: revelado, falado, presentation: vozDaPergunta(s),

@@ -38,15 +38,15 @@
 | | |
 |---|---|
 | **Itens** | **37** — 25 séries, 9 tarefas, 3 ambientes |
-| **Atalhos (presets)** | **128**, em 22 dos 37 itens |
-| **Configurações declaradas** | **223** no total |
+| **Atalhos (presets)** | **125**, em 22 dos 37 itens |
+| **Configurações declaradas** | **220** no total |
 | **Publicação** | 3 publicados · 19 legados · 15 rascunhos |
 
 Por área (as cinco decididas em 19–20/11, `src/data/modules.ts`):
 
 | Área | Itens | Atalhos |
 |---|---|---|
-| **Ouvido** | 17 | 107 |
+| **Ouvido** | 17 | 104 |
 | **Leitura** | 7 | 13 |
 | **Mapear o instrumento** | 6 | 8 |
 | **Técnica** | 5 | 0 |
@@ -135,15 +135,17 @@ baixo (Mi1–Sol2) é propriedade do instrumento, não da faixa de prática.
 **Atalhos (4):** Notas do acorde, tríades · Notas do acorde, tétrades · Notas de fora do acorde · Dentro
 e fora, misturadas. *Quatro nós da linha "o acorde como objeto" do Caminho.*
 
-**`ouvido-campo` — Graus do campo harmônico** · série · **rascunho** · **20 configurações** (o item
+**`ouvido-campo` — Graus do campo harmônico** · série · **rascunho** · **17 configurações** (o item
 mais configurável do catálogo) · determinístico · respeita tonalidade e região · ônibus, instrumento
 > Ouça a cadência e diga que grau do campo soou — com empréstimos modais, se quiser.
 
-**Atalhos (13):** o maior conjunto do catálogo — Campo maior, tétrades · Campo maior, tríades · Maior
-com empréstimos modais · Campo menor, tétrades · Campo menor, tríades · Menor com V7 e vii° · Menor
-com empréstimos modais · Campo maior, dominantes alterados · Com a tônica segurada por cima · Com a
-tônica segurada por baixo · Com uma nota sorteada por cima · Ler o grau e audiar o acorde · Responder
-só o número do grau.
+**Atalhos (10):** Campo maior, tétrades · Campo maior, tríades · Maior com empréstimos modais ·
+Campo menor, tétrades · Campo menor, tríades · Menor com V7 e vii° · Menor com empréstimos modais ·
+Campo maior, dominantes alterados · Ler o grau e audiar o acorde · Responder só o número do grau.
+
+> **Os três atalhos de melodia saíram em 17/12**, com os controles que os sustentavam: a nota sobre o
+> acorde passou a morar só em "Notas sobre o acorde" (decisão dele). Ver
+> [`NA-notas-sobre-o-acorde.md`](tarefas/NA-notas-sobre-o-acorde.md).
 
 **`tonica-de-ouvido` — Tônica de ouvido** · série · **publicado** (19/11, Paulo) · 11 configurações ·
 confere **autoavaliação** · respeita tonalidade · ônibus, instrumento
