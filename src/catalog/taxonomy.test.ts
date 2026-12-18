@@ -37,6 +37,9 @@ const STABLE_IDS = [
   'tocar-o-que-esta-escrito',
   'melodia-de-ouvido', 'ouvido-escala', 'ouvido-celulas', 'reconhecer-padroes-escala', 'ritmo-ouvido',
       'baixo-de-ouvido',
+  // 18/12/2026: o cartão de soletrar acorde, desenhado com ele. **O primeiro item sem veredito
+  // nenhum** (`validation: ['none']` numa série) — ver `Surface.cartao`. Nasce rascunho.
+  'soletrar-acorde',
 ];
 
 const assuntos: [string, Assunto][] = [

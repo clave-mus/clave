@@ -333,6 +333,7 @@ const en: Shape<typeof pt> = {
     tetrades: 'Sevenths only',
     suspensos: 'With suspended',
     tudo: 'Every quality',
+    soletrarSuspensos: 'Suspended only',
     celulaUmaNota: 'One note (major scale)',
     celulaTresNotas: 'Three notes (major scale)',
     celulaCincoNotas: 'Five notes (major scale)',
@@ -658,6 +659,7 @@ const en: Shape<typeof pt> = {
     mapaPoucosGraus: 'Pick at least two degrees — one alone is not an arpeggio.',
     mapaSemDesenho: 'No hand position reaches these degrees. Widen the hand span.',
     hits: 'correct',
+    cards: { one: 'card', other: 'cards' },
     parts: 'Hear it in parts',
     sequenceSoFar: 'Your answer so far',
     undoLast: 'Undo last',
@@ -1082,6 +1084,10 @@ const en: Shape<typeof pt> = {
     testMe: 'Test me on this',
     singIt: 'The melody will not sound: sing the note over the chord and use "Note only" to check.',
   },
+  spellChord: {
+    soundOnReveal: 'Play the arpeggio when the answer shows',
+    partArpeggio: 'The arpeggio, note by note',
+  },
   music: {
     keyboard: 'Keyboard',
     neck: 'Instrument fretboard',
@@ -1119,6 +1125,7 @@ const en: Shape<typeof pt> = {
     'reconhecer-padroes-escala': { title: 'Patterns through the scale', desc: 'A short shape sounds starting on some degree — say which, or audiate the shape from a degree you are given. Inspired by a video from the ChicagoBassBuddy channel; worth watching, but not required.' },
     'ouvido-celulas': { title: 'Notes over a chord', desc: 'A chord from the field sounds with notes over it. Say which degrees they were, what each one is over the chord, or both — which chord and which notes.' },
     'ritmo-ouvido': { title: 'Which rhythm is this?', desc: 'Hear one bar and pick the right notation. Feel free to tap along.' },
+    'soletrar-acorde': { title: 'Spell the chord', desc: 'A chord symbol, and you name — or sing — the notes that build it. Flip the card to check the spelling, hear the arpeggio and play it key by key.' },
   },
   tools: {
     'no-instrumento': { title: 'Find the note on your instrument', desc: 'Clave shows the note, you find it and play it on the real neck.' },

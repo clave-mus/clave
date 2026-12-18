@@ -40,13 +40,19 @@ describe('quem tem o parâmetro', () => {
    * A lista é explícita de propósito: um item de ouvido novo que esqueça o `TIMBRE` aparece aqui
    * como falta, e não como silêncio. Os de braço e de pauta ficam fora — ver o teste do fim.
    */
-  it('são os dez itens de ouvido, e a lista é esta', () => {
+  it('são os dez de ouvido mais o cartão de teoria, e a lista é esta', () => {
     // `nota-comum` entrou em 26/11 e declara `TIMBRE` como os outros: audiar um arpejo com o timbre
     // sorteado é o mesmo treino de não se apoiar na cor do som.
+    /**
+     * **`soletrar-acorde` é de Teoria e mesmo assim tem timbre** (18/12) — e não é descuido de
+     * etiqueta: o gabarito dele **soa** (o arpejo, nota por nota, para conferir o solfejo), e todo
+     * item com som oferece a escolha de timbre. O que a área diz é onde o item mora na navegação,
+     * não se ele toca alguma coisa.
+     */
     expect(comTimbre.map(e => e.id).sort()).toEqual([
       'melodia-de-ouvido', 'nota-comum', 'ouvido-acorde', 'ouvido-campo', 'ouvido-celulas',
       'ouvido-escala', 'ouvido-intervalo', 'ouvido-intervalo-harmonico', 'ouvido-tecla',
-      'tonica-de-ouvido',
+      'soletrar-acorde', 'tonica-de-ouvido',
     ]);
   });
 

@@ -121,6 +121,10 @@ const REGIAO_NAO_SE_APLICA = [
   // era ser o do baixo, e nas oitavas que o baixo faz? mais graves?"*. A região diz onde o material
   // da pergunta soa; aqui o registro do baixo é propriedade do instrumento, não da prática.
   'baixo-de-ouvido',
+  // **Solfejar acorde**: a fundamental fica entre Dó3 e Si3 para que o arpejo caiba na voz de quem
+  // canta (uma décima terceira a partir do Dó4 chega ao Lá5). O item declara `respeita: []` — a
+  // região é o que se quer ouvir como pergunta, e aqui a pergunta é a cifra escrita, não a altura.
+  'soletrar-acorde',
 ];
 
 /**
