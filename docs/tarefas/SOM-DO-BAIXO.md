@@ -18,24 +18,26 @@ de teste e os textos `bassTest.*`) **saiu do repositório** junto com a decisão
 | **Acima de 40** | corda pulsada, como sempre |
 | **Carregamento** | preguiçoso; a síntese cobre até decodificar; o service worker guarda `/amostras/` |
 
-## As duas pontas que ficaram, e as duas são suas
+## A ponta que ele fechou
 
-### 1. O topo do `baixo-de-ouvido`
+### O topo do `baixo-de-ouvido` — **aceito em 17/12**
 
-A faixa do baixo daquele exercício vai a **Sol2 (43)**, e o gravado para em **Sol♯2 (40)**. As três
-notas do topo — Fá2, Fá♯2 e Sol2 — saem **sintetizadas** enquanto o resto sai gravado, e isso acontece
-**dentro do mesmo exercício**, de uma pergunta para a outra.
+A faixa do baixo daquele exercício vai a **Sol2 (43)** e o gravado para em **Sol♯2 (40)**, então Fá2,
+Fá♯2 e Sol2 saem **sintetizadas** enquanto o resto sai gravado — dentro do mesmo exercício, de uma
+pergunta para a outra.
 
-Baixar `BAIXO.hi` de 43 para 40 é uma linha. Não fiz porque o registro do exercício é escolha sua: 43
-é o Sol da corda solta mais aguda de um baixo de quatro cordas, e esse foi o motivo de estar ali.
+Ofereci baixar `BAIXO.hi` para 40, e ele respondeu: ***"aceito a emenda"***. O Sol da corda solta mais
+aguda de um baixo de quatro cordas vale mais que a uniformidade de timbre. O volume está casado (0,00
+dB na emenda, medido renderizando pelo motor), então o que muda é só o timbre.
 
-As saídas, na ordem em que eu as recomendaria:
+**O tamanho da emenda está trancado por teste**, e não por zelo: o que ele aceitou foi uma emenda de
+**três semitons**, com as três alturas nomeadas. Quem mexer em `BAIXO.hi` ou em `TETO_AMOSTRADO` depois
+vai fazer `baixo-de-ouvido.test.ts` falhar nos dois sentidos — conferido alargando (hi → 48) e
+estreitando (teto → 37). Alargar a emenda é pergunta nova.
 
-1. **baixar o teto para 40** — perde-se três semitons do agudo, e o exercício fica todo gravado;
-2. **aceitar a emenda** — o volume está casado (medido, 0,00 dB na emenda), o que muda é o timbre;
-3. **procurar um pacote que suba mais** — outra rodada de busca e de teste cego.
+## A ponta que ainda espera ele
 
-### 2. Um erro meu de medição, que reabre uma parte pequena da sua escolha
+### Um erro meu de medição, que reabre uma parte pequena da escolha
 
 Eu disse que a comparação cega estava livre do viés do "mais alto ganha" porque normalizei as
 amostras pelo RMS. Normalizei — **mas no arquivo, não no motor.**
@@ -62,3 +64,8 @@ nenhum risco: o histórico do git tem tudo.
 licença ao lado; **nenhuma altura estica mais de um semitom**; a emenda é o teto declarado; empate de
 transposição desce; o ganho é o medido **pelo motor** e não o do arquivo; e o aparato da comparação
 cega não voltou.
+
+`catalog/baixo-de-ouvido.test.ts`, bloco da emenda (4): ela tem **três semitons**, o piso do exercício
+é o piso do pacote, o baixo de toda pergunta cai dentro da faixa, e **exatamente três alturas** ficam
+sem amostra — contadas, e não só comparadas pelos tetos, para pegar também um buraco aberto no meio do
+pacote.

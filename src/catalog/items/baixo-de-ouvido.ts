@@ -75,12 +75,17 @@ export function grauEscrito(num: number, semis: number): string {
 /**
  * O registro do baixo: Mi1 (28) a Sol2 (43) é a extensão de um baixo de quatro cordas soltas.
  *
- * ⚠️ **As três do topo saem sintetizadas.** Desde a decisão 115 a voz de baixo é gravada de 28 a 40, e
- * acima disso volta a corda pulsada — então Fá2, Fá♯2 e Sol2 soam diferente das outras **dentro deste
- * exercício**. O volume está casado (medido, 0,00 dB na emenda); o que muda é o timbre. Baixar o teto
- * para 40 é uma linha, e é decisão do Paulo: ver `docs/tarefas/SOM-DO-BAIXO.md`.
+ * ⚠️ **As três do topo saem sintetizadas, e isso foi aceito.** Desde a decisão 115 a voz de baixo é
+ * gravada de 28 a 40, e acima disso volta a corda pulsada — então Fá2, Fá♯2 e Sol2 soam diferente das
+ * outras **dentro deste exercício**. Eu ofereci baixar o teto para 40, e o Paulo preferiu **manter o
+ * Sol da corda solta e aceitar a emenda** (17/12). O volume está casado: 0,00 dB na emenda, medido
+ * renderizando pelo motor.
+ *
+ * `baixo-de-ouvido.test.ts` tranca o tamanho dessa emenda em **três semitons**. Não é zelo: o que ele
+ * aceitou foi uma emenda deste tamanho, e alargá-la — subindo o teto do exercício ou baixando o do
+ * pacote — é pergunta nova, não ajuste.
  */
-const BAIXO = { lo: 28, hi: 43 };
+export const BAIXO = { lo: 28, hi: 43 };
 /** O acorde soa bem acima dele, numa região média de teclado. */
 const ACORDE = { lo: 55, hi: 76 };
 

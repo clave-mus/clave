@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISES } from './catalog';
 import { CHORDS } from '../theory/core';
-import { grauEscrito } from './items/baixo-de-ouvido';
+import { BAIXO, grauEscrito } from './items/baixo-de-ouvido';
+import { AMOSTRAS_DE_BAIXO, TETO_AMOSTRADO } from '../audio/baixo-amostras';
 import { isSeries, type Ctx, type SeriesItem, type SettingValue } from './types';
 import { resolveParams } from './params';
 import { translate, type MessageKey, type Vars } from '../i18n';
@@ -233,5 +234,46 @@ describe('a grafia do grau sai do próprio acorde', () => {
         expect(new Set(ids).size, `${material}: ${ids.join(' ')}`).toBe(ids.length);
       }
     }
+  });
+});
+
+/**
+ * **A emenda com a síntese tem o tamanho que ele aceitou** (17/12/2026).
+ *
+ * A faixa do baixo deste exercício vai a Sol2 (43) e o pacote gravado cobre até Sol♯2 (40), então as
+ * três do topo saem pela corda pulsada. Ofereci baixar o teto para 40; ele preferiu manter o Sol da
+ * corda solta e **aceitar a emenda** — decisão 115.
+ *
+ * O que ele aceitou foi uma emenda de **três semitons**. Estas conferências existem para que alargá-la
+ * volte a ser pergunta, e não vire ajuste silencioso de quem mexer num dos dois tetos depois.
+ */
+describe('a emenda entre o gravado e o sintetizado', () => {
+  it('são exatamente três semitons, e foi esse tamanho que ele aceitou', () => {
+    expect(BAIXO.hi - TETO_AMOSTRADO).toBe(3);
+  });
+
+  it('o piso do exercício é o piso do pacote: nada sai sintetizado por baixo', () => {
+    expect(BAIXO.lo).toBe(Math.min(...AMOSTRAS_DE_BAIXO));
+  });
+
+  it('e o baixo de toda pergunta cai dentro da faixa declarada', () => {
+    for (const atalho of def.presets ?? []) {
+      for (const q of perguntas(atalho.settings as Record<string, SettingValue>, 40)) {
+        const { baixo } = partes(q);
+        expect(baixo, `${atalho.id}: baixo em ${baixo}`).toBeGreaterThanOrEqual(BAIXO.lo);
+        expect(baixo).toBeLessThanOrEqual(BAIXO.hi);
+      }
+    }
+  });
+
+  /**
+   * **Quantas notas da faixa saem sintetizadas** — três, e nomeadas: Fá2, Fá♯2 e Sol2. Contar em vez de
+   * só comparar os tetos é o que faz esta conferência falhar também se alguém ralear o pacote por
+   * dentro, deixando buraco antes do teto.
+   */
+  it('exatamente três alturas da faixa não têm amostra', () => {
+    const semAmostra: number[] = [];
+    for (let m = BAIXO.lo; m <= BAIXO.hi; m++) if (m > TETO_AMOSTRADO) semAmostra.push(m);
+    expect(semAmostra).toEqual([41, 42, 43]);
   });
 });
