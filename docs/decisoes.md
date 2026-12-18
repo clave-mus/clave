@@ -2435,9 +2435,15 @@ strum naturais (`A14`/`A15`, 03/11).
 **Um semitom é o teto do esticamento**, como no piano. O pacote mapeia a própria Ré♯ até Lá2
 (`hikey=45`) e o Clave **não** segue: cinco semitons num baixo viram outro instrumento.
 
-**Consequência assumida, e ela é dele:** no `baixo-de-ouvido` a faixa do baixo vai a Sol2 (43), então
-as três notas do topo (41–43) saem **sintetizadas** enquanto o resto sai gravado. Baixar o teto do
-exercício para 40 é uma linha — é decisão dele, porque é o registro do exercício.
+**Consequência assumida, e ele a aceitou:** no `baixo-de-ouvido` a faixa do baixo vai a Sol2 (43),
+então as três notas do topo — Fá2, Fá♯2 e Sol2 — saem **sintetizadas** enquanto o resto sai gravado, e
+isso acontece dentro do mesmo exercício. Ofereci baixar o teto para 40 e ele respondeu *"aceito a
+emenda"* (17/12): **o Sol da corda solta vale mais que a uniformidade de timbre.** O volume está
+casado — 0,00 dB na emenda, medido renderizando pelo motor —, então o que muda é só o timbre.
+
+O **tamanho** dessa emenda está trancado por teste (`baixo-de-ouvido.test.ts`): três semitons, e as
+três alturas nomeadas. O que ele aceitou foi uma emenda deste tamanho — alargá-la, subindo o teto do
+exercício ou baixando o do pacote, é pergunta nova e não ajuste.
 
 **Erro meu que isso revelou, e que a decisão carrega:** eu havia normalizado as amostras pelo RMS em
 PCM e anunciado que o teste cego estava livre do viés do "mais alto ganha". Medindo **pelo motor**,
