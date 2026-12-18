@@ -100,10 +100,10 @@ export const ouvidoCelulas: CatalogItem = {
      * chamado "como responder", no meio dos outros. Ele escolheu a tela que a põe no alto (proposta
      * C, 17/12), e a direção `acorde` é a lacuna que a saída da melodia do `ouvido-campo` abriu.
      */
-    { id: 'direcao', label: ctx.t('settings.cellsDirection'), type: 'single', options: [
-      { id: 'nota', label: ctx.t('settings.cellsDirectionNote') },
-      { id: 'acorde', label: ctx.t('settings.cellsDirectionChord') },
-      { id: 'ambos', label: ctx.t('settings.cellsDirectionBoth') },
+    { id: 'direcao', label: ctx.t('settings.cellsDirection'), type: 'single', destaque: true, options: [
+      { id: 'nota', label: ctx.t('settings.cellsDirectionNote'), apoio: ctx.t('settings.cellsDirectionNoteHelp'), figura: 'nota-sobre-acorde' },
+      { id: 'acorde', label: ctx.t('settings.cellsDirectionChord'), apoio: ctx.t('settings.cellsDirectionChordHelp'), figura: 'acorde-sob-nota' },
+      { id: 'ambos', label: ctx.t('settings.cellsDirectionBoth'), apoio: ctx.t('settings.cellsDirectionBothHelp'), figura: 'nota-e-acorde' },
     ] },
     /** O acorde como uma mão de piano tocaria, ou empilhado da fundamental. Ver `voicingsDe`. */
     { id: 'voicing', label: ctx.t('settings.chordVoicing'), type: 'single', options: [

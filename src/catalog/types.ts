@@ -573,6 +573,15 @@ export type SettingValue = string | string[] | boolean | number;
 export interface SettingOption {
   id: string;
   label: string;
+  /** Uma linha curta sob o rótulo, quando a opção precisa se explicar. Só em controle de destaque. */
+  apoio?: string;
+  /**
+   * **O desenho desta opção**, por nome — hoje só as três direções de "Notas sobre o acorde".
+   *
+   * O item nomeia; quem desenha é a tela. É o mesmo contrato de `Revelacao`: declaração aqui, pintura
+   * lá, e o motor segue sem conhecer React.
+   */
+  figura?: 'nota-sobre-acorde' | 'acorde-sob-nota' | 'nota-e-acorde';
   /**
    * Dica de dificuldade relativa, só para a variação automática PRÉ-MARCAR o que costuma ser o
    * próximo passo (F2-2, decisão 9). `1` costuma vir primeiro.
@@ -587,6 +596,18 @@ export interface SettingOption {
 export interface Setting {
   id: string;
   label: string;
+  /**
+   * **O controle que vem primeiro, em cartões, e não como mais uma linha do painel.**
+   *
+   * Nasceu em 17/12 da revisão dele: *"a interface está terrível. Pra escolher as opções e tal"*. O
+   * defeito não era haver muitos controles — era **o eixo do exercício estar escondido** num campo
+   * chamado "como responder", no meio dos outros. Ele escolheu a tela que o põe no alto (proposta C).
+   *
+   * ⚠️ **Só muda o painel de quem declara.** Havendo um controle de destaque, os demais recolhem
+   * atrás de "mais ajustes"; não havendo, o painel é o de sempre. Recolher por padrão no catálogo
+   * inteiro seria decisão de produto que ninguém tomou.
+   */
+  destaque?: true;
   type: 'single' | 'multi' | 'toggle' | 'range';
   options?: SettingOption[];
   /**

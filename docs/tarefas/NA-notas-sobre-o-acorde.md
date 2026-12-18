@@ -111,3 +111,43 @@ de aceitar 3, aquela fonte cala.
 - **Não mexa em `par` nem no nome da chave `resposta`** sem reler `lacos.ts`.
 - **Não marque o item como `publicado`** — a revisão musical é passo humano dele (decisão 51).
 - **Não comece antes de o `caminho` comitar.**
+
+---
+
+## Onde isto chegou, em 18/12
+
+Feito, no ramo `NA-notas-sobre-o-acorde` (empilhado sobre `RV-17-12-correcoes`):
+
+| | medido |
+|---|---|
+| a melodia saiu do `ouvido-campo` | 3 controles, 3 atalhos, 3 nós do Caminho, 14 chaves de i18n órfãs |
+| o acorde vem do campo da tonalidade | o mesmo acorde em **qualquer** escala, para o mesmo grau |
+| o grau 8 saiu | **0 em 5200** gabaritos, nem na paleta |
+| a melodia é só por cima | o controle de registro deixou de existir |
+| a direção virou o eixo | `nota` · `acorde` · `ambos`, com migração do `resposta` antigo |
+| o modo "relação com o acorde" saiu | e com ele a conta que nomeava a nota contra o acorde |
+| nota e acorde soam juntos | `comAnterior: [1]`, melodia em `limpo`, acorde na voz da pergunta |
+| voicing de piano | fechado dá **1** forma; piano dá **6** |
+| ver as teclas | revelação de teclado com o acorde **e** a nota |
+| atalhos | **12 → 5** |
+| a tela (proposta C) | 3 cartões de 147 × 88,6 px no celular, 9 controles recolhidos em "Mais ajustes", sem rolagem horizontal |
+
+### Duas coisas que a medição derrubou
+
+- **O limite do distrator** caiu de 0,70 para 0,65, porque sem o grau 8 o conjunto de células perdeu
+  vizinhos de distância 1: **75,3% → 69,7%**. Estava reprovando pela borda.
+- **O guarda "fora de qualquer atalho" parou de medir o que dizia**: ele saía do atalho mexendo em
+  `tamanho`, e os cinco atalhos restantes usam `tamanho: '1'` — a chave deixou de distinguir, e o
+  comparador passou a ignorá-la. Agora mexe em `graus`.
+
+### Ficou sabido, e não entrou
+
+**O painel abre a 2174 px numa página de 2796**, no celular: tocar em "Personalizar" não muda nada na
+tela. Tentei trazer o painel para a vista ao abrir e **não consegui provar que funciona** — o
+`scrollIntoView` com `behavior: 'smooth'` é inerte no navegador em que conferi (a mesma chamada sem o
+`behavior` rolou para 1589), e com `block: 'nearest'` o contêiner alto não traz os cartões para a
+tela. Revertido em vez de embarcado. É provavelmente **a maior parte restante** do *"a interface está
+terrível"* — e é tarefa própria, de layout da página do item, não do painel.
+
+👤 **Esperando o ouvido dele:** o timbre `limpo` da melodia (se não separar do piano, trocar por
+`orgao` ou `pad` é uma palavra) e se o voicing de piano deve ser o padrão em vez de `fechado`.

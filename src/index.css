@@ -1456,3 +1456,31 @@ select.sel {
   display: flex; align-items: center; justify-content: center;
 }
 .answers.grade .ans { width: 100%; min-height: 44px; }
+
+/* ---------------- o controle de destaque, em cartões (17/12/2026) ---------------- */
+/**
+ * **O eixo do exercício não é mais uma linha no meio do painel** — ver `Setting.destaque`.
+ *
+ * `auto-fit` com `minmax(104px, 1fr)`: três cartões lado a lado no celular (375 px dão ~110 px cada,
+ * com o `gap`), e nada de rolagem horizontal, que é restrição dele. Em tela estreita demais, eles
+ * quebram para a linha de baixo em vez de espremer.
+ */
+.field.destaque .cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 7px;
+}
+.cartao {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 10px 6px; min-height: 44px;
+  border: 1px solid var(--rule-strong); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); font: inherit; cursor: pointer;
+  text-align: center;
+}
+.cartao.on { border-color: var(--accent); background: var(--accent-quiet); }
+.cartao b { font-size: 13.5px; line-height: 1.2; }
+/* A linha de apoio é texto que se lê, mas é secundária: `--ink-soft`, nunca `--ink-faint`. */
+.cartao span { font-size: 11.5px; line-height: 1.25; color: var(--ink-soft); }
+.cartao.on b, .cartao.on span { color: var(--accent-strong); }
+.mais-ajustes > summary { cursor: pointer; color: var(--accent-strong); font-size: 14px; padding: 6px 0; }
+.mais-ajustes[open] > summary { margin-bottom: 4px; }
