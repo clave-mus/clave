@@ -99,13 +99,7 @@ const ptContent = {
         'ouvido-celulas': {
           'uma-nota': 'A referência deixa de ser uma nota e passa a ser uma tríade. Mais apoio, e a resposta vira o grau.',
           menor: 'O mesmo, em campo menor.',
-          'par-dois-acordes': 'A mesma nota contra dois acordes: a nota não muda, a função muda.',
-          'par-campo-inteiro': 'O mesmo, com os sete graus como acorde de contexto.',
-          'relacao-com-o-acorde': 'Muda o que você diz: não é o grau da tonalidade, é o que a nota é daquele acorde.',
           'quatro-alternativas': 'De volta a dizer os graus, mas entre quatro alternativas.',
-          'tres-notas': 'Sem alternativas: você nomeia os três graus.',
-          pentatonica: 'Cinco notas, na pentatônica — mais notas para reter, menos candidatas.',
-          'cinco-notas': 'Cinco notas na escala maior.',
           'sobre-o-v': 'O acorde de contexto deixa de ser a tônica.',
           'acorde-sorteado': 'E passa a ser qualquer grau do campo.',
         },

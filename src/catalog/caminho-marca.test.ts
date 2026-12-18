@@ -41,8 +41,11 @@ describe('a que nó uma prática pertence', () => {
    */
   it('prática fora de qualquer atalho não pertence a nó nenhum', () => {
     const { settings, params } = comoOAtalhoDeixa('ouvido-celulas', 'uma-nota');
-    // mexe numa chave que os atalhos deste item disputam
-    const mexido = { ...settings, tamanho: '4' };
+    // Mexe numa chave que os atalhos deste item disputam. Era `tamanho` até 17/12 — e deixou de
+    // servir quando os atalhos caíram de doze para cinco: os cinco usam `tamanho: '1'`, então a
+    // chave parou de distinguir um do outro e `chavesDisputadas` passou a ignorá-la. `graus`
+    // distingue (1, 5, e o campo inteiro), e nenhum atalho pede o grau 3.
+    const mexido = { ...settings, graus: ['3'] };
     expect(atalhoDaPratica(pratica('ouvido-celulas', mexido, ontem, params))).toBeNull();
   });
 

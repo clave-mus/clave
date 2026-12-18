@@ -41,9 +41,10 @@ describe('os laços de "me teste nisto"', () => {
    * O laço da relação existe para levar ao **modo do par** — se ele parar de fazer isso, ele deixou
    * de ser o que o Paulo pediu, mesmo que todas as chaves continuem existindo.
    */
-  it('o da relação abre o modo do par, com o campo inteiro e uma nota', () => {
+  it('o da relação abre a direção "os dois", com o campo inteiro e uma nota', () => {
     const l = lacoDaRelacao('maior', false, 0);
-    expect(l.instancia.resposta).toBe('par');
+    // Era `resposta: 'par'` até 17/12, quando a direção virou eixo próprio do item.
+    expect(l.instancia.direcao).toBe('ambos');
     expect(l.instancia.tamanho).toBe('1');
     expect(l.instancia.graus).toEqual(['1', '2', '3', '4', '5', '6', '7']);
   });

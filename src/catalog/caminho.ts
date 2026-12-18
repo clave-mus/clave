@@ -62,9 +62,6 @@ export const CAMINHOS: readonly Caminho[] = [
           { id: 'contra-acorde', nos: [
             no('ouvido-celulas', 'uma-nota'),
             no('ouvido-celulas', 'menor'),
-            no('ouvido-celulas', 'par-dois-acordes'),
-            no('ouvido-celulas', 'par-campo-inteiro'),
-            no('ouvido-celulas', 'relacao-com-o-acorde'),
           ] },
           { id: 'desenho-contra-acorde', nos: [
             no('reconhecer-padroes-escala', 'penta-tres'),
@@ -72,9 +69,6 @@ export const CAMINHOS: readonly Caminho[] = [
             no('reconhecer-padroes-escala', 'maior-quatro'),
             no('reconhecer-padroes-escala', 'so-tonica'),
             no('ouvido-celulas', 'quatro-alternativas'),
-            no('ouvido-celulas', 'tres-notas'),
-            no('ouvido-celulas', 'pentatonica'),
-            no('ouvido-celulas', 'cinco-notas'),
             no('ouvido-celulas', 'sobre-o-v'),
             no('ouvido-celulas', 'acorde-sorteado'),
           ] },

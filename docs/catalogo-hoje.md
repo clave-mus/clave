@@ -38,15 +38,15 @@
 | | |
 |---|---|
 | **Itens** | **37** — 25 séries, 9 tarefas, 3 ambientes |
-| **Atalhos (presets)** | **124**, em 22 dos 37 itens |
-| **Configurações declaradas** | **219** no total |
+| **Atalhos (presets)** | **118**, em 22 dos 37 itens |
+| **Configurações declaradas** | **220** no total |
 | **Publicação** | 3 publicados · 19 legados · 15 rascunhos |
 
 Por área (as cinco decididas em 19–20/11, `src/data/modules.ts`):
 
 | Área | Itens | Atalhos |
 |---|---|---|
-| **Ouvido** | 17 | 103 |
+| **Ouvido** | 17 | 97 |
 | **Leitura** | 7 | 13 |
 | **Mapear o instrumento** | 6 | 8 |
 | **Técnica** | 5 | 0 |
@@ -185,15 +185,13 @@ para distinguir as duas só na direção ascendente é recusado em vez de corrig
 tonalidade livre · Os modos da menor melódica · Os modos da menor harmônica · Os modos das três
 famílias.
 
-**`ouvido-celulas` — Notas sobre o acorde** · série · legado · 8 configurações · determinístico ·
+**`ouvido-celulas` — Notas sobre o acorde** · série · legado · 9 configurações · determinístico ·
 respeita tonalidade e região · ônibus, instrumento
 > Um acorde do campo soa com notas por cima. Diga que graus foram, o que cada um é sobre o acorde, ou
 > as duas coisas — qual acorde e quais notas.
 
-**Atalhos (11):** Uma nota (escala maior) · Três notas (escala maior) · Cinco notas (escala maior) ·
-Cinco notas (pentatônica) · Três notas sobre o V · Três notas, acorde sorteado · Uma nota (escala
-menor) · O que a nota é sobre o acorde · O par, entre dois acordes · O par, no campo inteiro · Entre
-quatro alternativas.
+**Atalhos (5):** Uma nota (escala maior) · Três notas sobre o V · Três notas, acorde sorteado · Uma
+nota (escala menor) · Entre quatro alternativas.
 
 > **Em reforma desde 17/12** — ver [`NA-notas-sobre-o-acorde.md`](tarefas/NA-notas-sobre-o-acorde.md).
 > Já entraram: o acorde vem do campo da tonalidade (e não da escala escolhida), a melodia é sempre por

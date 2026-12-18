@@ -1,10 +1,10 @@
-import { ALL_SCALES, arr, celulaDeGraus, mod, pick, plain, scaleDegreeLabels, scaleDegs, scaleName, shuffle, regiao, tonicaNaRegiao, TIMBRE, TIMBRE_DEFAULTS, vozDaPergunta } from '../helpers';
+import { ALL_SCALES, arr, celulaDeGraus, pick, plain, scaleDegreeLabels, scaleDegs, scaleName, shuffle, regiao, tonicaNaRegiao, TIMBRE, TIMBRE_DEFAULTS, vozDaPergunta } from '../helpers';
 import { acomodarMelodiaEAcorde } from '../../theory/nota-sobre-acorde';
-import { GRAUS_CROMATICOS, grauDaFundamental, materialDoCampo, type CampoDoExercicio } from '../../theory/campo-harmonico';
+import { materialDoCampo, type CampoDoExercicio } from '../../theory/campo-harmonico';
 import { CADENCIAS, caberNaFaixa, cadenciaHarmonica } from '../../theory/cadencia-harmonica';
 import type { ScaleId } from '../helpers';
 import { LEGADO } from '../publicacao';
-import type { CatalogItem } from '../types';
+import type { CatalogItem, SettingValue } from '../types';
 
 /**
  * Dó maior, pedido do Paulo como padrão deste exercício. Tonalidade é parâmetro de PRÁTICA, não
@@ -12,6 +12,18 @@ import type { CatalogItem } from '../types';
  * Uma referência só, compartilhada: um objeto novo por preset quebraria o `useMemo` de `params`.
  */
 const EM_DO_MAIOR = { key: { tonic: 0, mode: 'maior' } } as const;
+
+/**
+ * **A direção, lendo o que estiver guardado** — e migrando o eixo antigo sem quebrar rotina salva.
+ *
+ * Até 17/12 a direção vivia dentro de `resposta`, com quatro valores. `par` virou a direção `ambos`,
+ * e `relacao` (o modo que ele tirou) cai em `nota`, que é a pergunta de sempre. Sem esta tradução,
+ * uma rotina salva abriria no modo errado **em silêncio** — foi o que o laço do Relações ensinou.
+ */
+export function direcaoDe(s: Record<string, SettingValue>): 'nota' | 'acorde' | 'ambos' {
+  if (s.direcao === 'acorde' || s.direcao === 'ambos' || s.direcao === 'nota') return s.direcao;
+  return s.resposta === 'par' ? 'ambos' : 'nota';
+}
 
 export const ouvidoCelulas: CatalogItem = {
   id: 'ouvido-celulas',
@@ -82,18 +94,27 @@ export const ouvidoCelulas: CatalogItem = {
      *   melodia e saiba o que está sendo tocado"*. Aqui o enunciado **não diz o acorde** — dizê-lo
      *   responderia metade da pergunta.
      */
-    { id: 'resposta', label: ctx.t('settings.answerMode'), type: 'single', options: [
+    /**
+     * **A direção é o eixo do exercício**, e até 17/12 ela estava escondida dentro de um campo
+     * chamado "como responder", no meio dos outros. Ele escolheu a tela que a põe no alto (proposta
+     * C, 17/12), e a direção `acorde` é a lacuna que a saída da melodia do `ouvido-campo` abriu.
+     */
+    { id: 'direcao', label: ctx.t('settings.cellsDirection'), type: 'single', options: [
+      { id: 'nota', label: ctx.t('settings.cellsDirectionNote') },
+      { id: 'acorde', label: ctx.t('settings.cellsDirectionChord') },
+      { id: 'ambos', label: ctx.t('settings.cellsDirectionBoth') },
+    ] },
+    /** Como a nota se responde: escolhendo entre todos os graus, ou entre quatro. Só na direção `nota`. */
+    { id: 'resposta', label: ctx.t('settings.answerMode'), type: 'single', quando: s => direcaoDe(s) === 'nota', options: [
       { id: 'todos', label: ctx.t('settings.answerAll') },
       { id: 'alternativas', label: ctx.t('settings.answerFour') },
-      { id: 'relacao', label: ctx.t('settings.answerRelation') },
-      { id: 'par', label: ctx.t('settings.answerPair') },
     ] },
     /**
      * **O timbre** — compartilhado em `TIMBRE`, de `helpers` (19/11): o do perfil, um escolhido, ou
      * sorteado a cada pergunta. O sorteio é o que treina ouvir independente do timbre.
      */
     ...TIMBRE(ctx)],
-  defaults: { escala: 'penta-maior', tamanho: '3', graus: ['1'], tetrade: false, resposta: 'todos', contexto: 'nenhum', ...TIMBRE_DEFAULTS },
+  defaults: { escala: 'penta-maior', tamanho: '1', graus: ['1'], tetrade: false, direcao: 'nota', resposta: 'todos', contexto: 'nenhum', ...TIMBRE_DEFAULTS },
   /**
    * Os atalhos (09/11/2026). **O primeiro é a entrada do item** — quem abre sem nada salvo cai
    * nele, e o Paulo pediu que fosse o mais simples de todos: uma nota, escala maior, dó maior.
@@ -108,36 +129,29 @@ export const ouvidoCelulas: CatalogItem = {
    * - **escala menor** — o campo menor é outro mundo, e uma nota é a porta de entrada dele.
    */
   presets: [
-    { id: 'uma-nota', nome: 'presets.celulaUmaNota', settings: { escala: 'maior', tamanho: '1', graus: ['1'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
-    { id: 'tres-notas', nome: 'presets.celulaTresNotas', settings: { escala: 'maior', tamanho: '3', graus: ['1'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
-    { id: 'cinco-notas', nome: 'presets.celulaCincoNotas', settings: { escala: 'maior', tamanho: '5', graus: ['1'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
-    { id: 'pentatonica', nome: 'presets.celulaPentatonica', settings: { escala: 'penta-maior', tamanho: '5', graus: ['1'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
-    { id: 'sobre-o-v', nome: 'presets.celulaSobreOV', settings: { escala: 'maior', tamanho: '3', graus: ['5'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
-    { id: 'acorde-sorteado', nome: 'presets.celulaAcordeSorteado', settings: { escala: 'maior', tamanho: '3', graus: ['1', '2', '3', '4', '5', '6', '7'], tetrade: false, resposta: 'todos', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
-    { id: 'menor', nome: 'presets.celulaMenor', settings: { escala: 'menor', tamanho: '1', graus: ['1'], tetrade: false, resposta: 'todos' }, params: EM_DO_MAIOR },
     /**
-     * **Os atalhos do modo quiz** (20/11), na ordem em que o exercício cresce:
+     * **De doze atalhos para cinco** (17/12). Ele: *"tem atalhos demais. Acho que não precisa de
+     * tanto. Tá confuso. Pense em como diminuir isso"*.
      *
-     * - **a relação** é o degrau do meio que ele pediu: o acorde é dito, e a pergunta é só o que a
-     *   nota é sobre ele (`♭7`, `5`);
-     * - **o par com dois acordes** é a recomendação do próprio documento dele — *"é recomendado
-     *   começar com uma restrição de poucos graus e notas, pois todas combinações seria
-     *   extremamente difícil"*. I e V, uma nota;
-     * - **o par no campo inteiro** é o topo: *"o objetivo é que no final o usuário ouça qualquer
-     *   combinação de grau + melodia e saiba o que está sendo tocado"*.
+     * Doze existiam porque cada combinação virou um. Com a **direção** no alto da tela, quatro deles
+     * viram um clique naquele seletor, e três eram só o tamanho da célula — que é um ajuste, não um
+     * exercício. Os cinco que ficam são os que mudam a *habilidade*, não o parâmetro:
+     *
+     * - **uma nota sobre a tônica** — a entrada, e o mais simples que existe aqui;
+     * - **sobre o V** — outra habilidade: é onde a função tonal aperta;
+     * - **acorde sorteado** — a tônica precisa ser reencontrada a cada rodada;
+     * - **campo menor** — outro mundo, e a porta de entrada dele;
+     * - **quatro alternativas** — o modo fácil, para dia ruim.
+     *
+     * Saíram: três notas, cinco notas e pentatônica (viraram o ajuste de tamanho); a relação com o
+     * acorde (ele tirou o modo); a melodia por baixo (foi para o exercício do baixo); e os dois do
+     * par (viraram a direção "os dois"). A lista está em `docs/tarefas/NA-notas-sobre-o-acorde.md`.
      */
-    { id: 'relacao-com-o-acorde', nome: 'presets.celulaRelacao',
-      settings: { escala: 'maior', tamanho: '1', graus: ['1', '2', '3', '4', '5', '6', '7'], tetrade: false, resposta: 'relacao', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
-    { id: 'par-dois-acordes', nome: 'presets.celulaParDois',
-      settings: { escala: 'maior', tamanho: '1', graus: ['1', '5'], tetrade: false, resposta: 'par', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
-    { id: 'par-campo-inteiro', nome: 'presets.celulaParCampo',
-      settings: { escala: 'maior', tamanho: '1', graus: ['1', '2', '3', '4', '5', '6', '7'], tetrade: false, resposta: 'par', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
-    /**
-     * **E os dois eixos antigos que não tinham atalho**: a melodia por BAIXO do acorde (ele quis
-     * manter a opção em 09/11) e as quatro alternativas, que é o modo mais fácil do item.
-     */
-    { id: 'quatro-alternativas', nome: 'presets.celulaQuatro',
-      settings: { escala: 'maior', tamanho: '3', graus: ['1'], tetrade: false, resposta: 'alternativas' }, params: EM_DO_MAIOR },
+    { id: 'uma-nota', nome: 'presets.celulaUmaNota', settings: { escala: 'maior', tamanho: '1', graus: ['1'], tetrade: false, direcao: 'nota', resposta: 'todos' }, params: EM_DO_MAIOR },
+    { id: 'sobre-o-v', nome: 'presets.celulaSobreOV', settings: { escala: 'maior', tamanho: '1', graus: ['5'], tetrade: false, direcao: 'nota', resposta: 'todos' }, params: EM_DO_MAIOR },
+    { id: 'acorde-sorteado', nome: 'presets.celulaAcordeSorteado', settings: { escala: 'maior', tamanho: '1', graus: ['1', '2', '3', '4', '5', '6', '7'], tetrade: false, direcao: 'nota', resposta: 'todos', contexto: 'ii-V-I' }, params: EM_DO_MAIOR },
+    { id: 'menor', nome: 'presets.celulaMenor', settings: { escala: 'menor', tamanho: '1', graus: ['1'], tetrade: false, direcao: 'nota', resposta: 'todos' }, params: EM_DO_MAIOR },
+    { id: 'quatro-alternativas', nome: 'presets.celulaQuatro', settings: { escala: 'maior', tamanho: '1', graus: ['1'], tetrade: false, direcao: 'nota', resposta: 'alternativas' }, params: EM_DO_MAIOR },
   ],
   presentation: { gap: 0.55},
   /**
@@ -149,7 +163,7 @@ export const ouvidoCelulas: CatalogItem = {
    * decisão 13 — ligar os sete acordes por conta seria decidir no lugar de quem configurou.
    */
   problema(s, ctx) {
-    if (s.resposta !== 'par') return null;
+    if (direcaoDe(s) === 'nota') return null;
     const sete = scaleDegs((ALL_SCALES.includes(s.escala as ScaleId) ? s.escala : 'penta-maior') as ScaleId).length === 7;
     const quantos = arr(s.graus, ['1']).length;
     return sete && quantos > 1 ? null : ctx.t('player.parPedeMaisAcordes');
@@ -259,17 +273,17 @@ export const ouvidoCelulas: CatalogItem = {
       : [];
 
     /**
-     * **A relação de cada nota com o acorde** — `♭7`, `5`, `♭3`. É a mesma conta do Relações: a
-     * distância em semitons até a fundamental do acorde, reduzida à oitava. `grauDaFundamental` é o
-     * mesmo rotulador do campo harmônico, então o trítono sai `♭5` aqui e lá (decisão dele).
+     * ⚠️ **O modo "o que a nota é sobre o acorde" saiu em 17/12**, e o motivo é conceitual, dele:
+     * *"isso não faz sentido, vai contra a ideia do exercício. A ideia é pensar sempre nas notas da
+     * melodia na sua relação com o campo harmônico/escala, não com o acorde especificamente. Por
+     * exemplo, em dó maior, quando soa o fá maior (4º grau), o si não deveria ser ♭5, e sim 7 mesmo"*.
      *
-     * A fundamental é `acorde[0]`: o acorde é empilhado a partir do grau, sem inversão.
+     * O `ouvido-campo` já nomeava a nota contra a tonalidade; era este item que destoava.
      */
-    const fundamental = acorde[0];
-    const relacoes = melodia.map(n => grauDaFundamental(mod(n - fundamental, 12)));
     const rotuloDoAcorde = degs[grauDoAcorde - 1];
-    const noPar = s.resposta === 'par';
-    const naRelacao = s.resposta === 'relacao';
+    const direcao = direcaoDe(s);
+    const noPar = direcao === 'ambos';
+    const soOAcorde = direcao === 'acorde';
     /**
      * **No modo do par, o enunciado cala o acorde.** O `hint` de sempre diz "primeiro o acorde do
      * grau X" — e dizê-lo ali responderia metade da pergunta. Foi o primeiro erro que eu cometi
@@ -279,21 +293,37 @@ export const ouvidoCelulas: CatalogItem = {
     const passos = noPar
       ? [{ label: ctx.t('quiz.stepChord'), options: grausDoPasso },
         ...melodia.map((_, n) => ({ label: ctx.t('quiz.partNote', { n: n + 1 }), options: degs.map(plain) }))]
-      : naRelacao
-        ? melodia.map((_, n) => ({ label: ctx.t('quiz.partNote', { n: n + 1 }), options: GRAUS_CROMATICOS.map(plain) }))
-        : undefined;
-    const gabarito = noPar ? `${rotuloDoAcorde} ${key(c)}` : naRelacao ? relacoes.join(' ') : key(c);
+      : undefined;
+    const gabarito = noPar ? `${rotuloDoAcorde} ${key(c)}` : soOAcorde ? rotuloDoAcorde : key(c);
+
+    /**
+     * **O enunciado diz o que a direção NÃO pergunta** — e cala o resto.
+     *
+     * - respondendo a nota, ele diz o acorde ("primeiro o acorde do grau X");
+     * - respondendo o acorde, ele diz a nota — é a direção que ele pediu em 17/12 (*"um modo no qual
+     *   tu sabe qual acorde está soando e só tem que adivinhar a nota. E vice-versa"*), e que até
+     *   então só existia no `ouvido-campo`, de onde ela saiu;
+     * - respondendo os dois, ele cala: dizer qualquer um dos lados responderia metade.
+     */
+    const enunciado = noPar ? 'quiz.cellsPair' : soOAcorde ? 'quiz.cellsChord' : 'quiz.cells';
+    const dica = noPar ? undefined
+      : soOAcorde ? ctx.t('quiz.cellsNoteHint', { degrees: key(c) })
+        : ctx.t('quiz.cellsHint', { degree: rotuloDoAcorde });
 
     return {
-      prompt: ctx.t(noPar ? 'quiz.cellsPair' : naRelacao ? 'quiz.cellsRelation' : 'quiz.cells'),
-      visual: { kind: 'ear', hint: noPar ? undefined : ctx.t('quiz.cellsHint', { degree: rotuloDoAcorde }) },
+      prompt: ctx.t(enunciado),
+      visual: { kind: 'ear', hint: dica },
       // Os modos entregam **o mesmo tipo de `expected`** — `{ kind: 'option', id: '1 3 5' }`. Por
       // isso trocar de modo não mexe em validação, histórico nem distrator: muda só a tela.
-      surface: s.resposta === 'alternativas'
-        ? { kind: 'choices', options: shuffle([key(c), ...others]).map(plain) }
-        : passos
-          ? { kind: 'sequence', comprimento: passos.length, options: [], passos }
-          : { kind: 'sequence', comprimento: size, options: degs.map(plain) },
+      surface: soOAcorde
+        // Respondendo o acorde, as alternativas são os graus do campo que a configuração permite —
+        // a mesma lista do primeiro passo do modo "os dois".
+        ? { kind: 'choices', options: grausDoPasso, wide: true }
+        : s.resposta === 'alternativas'
+          ? { kind: 'choices', options: shuffle([key(c), ...others]).map(plain) }
+          : passos
+            ? { kind: 'sequence', comprimento: passos.length, options: [], passos }
+            : { kind: 'sequence', comprimento: size, options: degs.map(plain) },
       expected: { kind: 'option', id: gabarito },
       sound: {
         // A cadência, o respiro (grupo vazio), e então o acorde com a melodia — nesta ordem.
