@@ -333,6 +333,7 @@ const pt = {
     tetrades: 'Só tétrades',
     suspensos: 'Com suspensos',
     tudo: 'Todas as qualidades',
+    soletrarSuspensos: 'Só os suspensos',
     celulaUmaNota: 'Uma nota (escala maior)',
     celulaTresNotas: 'Três notas (escala maior)',
     celulaCincoNotas: 'Cinco notas (escala maior)',
@@ -658,6 +659,7 @@ const pt = {
     mapaPoucosGraus: 'Escolha pelo menos dois graus: com um só não há arpejo.',
     mapaSemDesenho: 'Nenhuma posição de mão alcança estes graus. Aumente a abertura da mão.',
     hits: 'acertos',
+    cards: { one: 'cartão', other: 'cartões' },
     parts: 'Ouvir em pedaços',
     sequenceSoFar: 'A sua resposta até agora',
     undoLast: 'Apagar a última',
@@ -1083,6 +1085,10 @@ const pt = {
     testMe: 'Me teste nisto',
     singIt: 'A melodia não vai soar: cante a nota por cima do acorde e use "Só a nota" para conferir.',
   },
+  spellChord: {
+    soundOnReveal: 'Tocar o arpejo ao ver a resposta',
+    partArpeggio: 'O arpejo, nota por nota',
+  },
   music: {
     keyboard: 'Teclado',
     neck: 'Braço do instrumento',
@@ -1121,6 +1127,7 @@ const pt = {
     'reconhecer-padroes-escala': { title: 'Padrões pela escala', desc: 'Um desenho de poucas notas soa começando em algum grau — diga em qual, ou audie o desenho a partir de um grau pedido. Exercício inspirado num vídeo do canal ChicagoBassBuddy; recomendamos assistir, mas não é requisito.' },
     'ouvido-celulas': { title: 'Notas sobre o acorde', desc: 'Um acorde do campo soa com notas por cima. Diga que graus foram, o que cada um é sobre o acorde, ou as duas coisas — qual acorde e quais notas.' },
     'ritmo-ouvido': { title: 'Que ritmo é esse?', desc: 'Ouça um compasso e escolha a escrita certa. Dá para batucar junto.' },
+    'soletrar-acorde': { title: 'Solfejar acorde', desc: 'Uma cifra, e você diz — ou solfeja — as notas que a formam. Vire o cartão para conferir a grafia, ouvir o arpejo e tocar tecla por tecla.' },
   },
   tools: {
     'no-instrumento': { title: 'Ache a nota no seu instrumento', desc: 'O Clave mostra a nota, você acha e toca no braço de verdade.' },

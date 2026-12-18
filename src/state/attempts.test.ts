@@ -93,7 +93,13 @@ function answer(q: Question, wantCorrect: boolean): Response {
 
 function attemptsFromCatalog(perExercise = 6): Attempt[] {
   const out: Attempt[] = [];
-  for (const ex of EXERCISES.filter(isSeries)) {
+  /**
+   * **O cartão fica de fora, e não por conveniência de teste**: ali não há resposta, e o Player não
+   * chama `buildAttempt` nenhuma vez — ver `Surface.cartao`. Montar uma tentativa à força aqui
+   * testaria um caminho que o app não tem. Que ele de fato não grava nada está travado em
+   * `cartao-sem-veredito.test.ts`.
+   */
+  for (const ex of EXERCISES.filter(isSeries).filter(e => e.validation[0] !== 'none')) {
     for (let i = 0; i < perExercise; i++) {
       const q = ex.make(ex.defaults, ctx);
       const correct = i % 2 === 0;
@@ -155,7 +161,13 @@ describe('consulta sem inferir do nome do exercício', () => {
     const saved = await log.all();
     const { skills, contents } = coverage(saved);
     // todas as habilidades exercitadas pelo catálogo aparecem, contadas pelas etiquetas gravadas
-    const expectedSkills = new Set(EXERCISES.flatMap(e => e.skillTags));
+    /**
+     * **Menos as de quem não grava tentativa.** O `soletrar-acorde` é um cartão: ele exercita
+     * `theory.chord_construction` e **não produz registro nenhum** (ver `Surface.cartao`), então a
+     * etiqueta dele não pode aparecer aqui. É exatamente o que a análise precisa saber — item sem
+     * veredito não entra na cobertura por habilidade, e inventar uma entrada o contaria como medido.
+     */
+    const expectedSkills = new Set(EXERCISES.filter(e => e.validation[0] !== 'none').flatMap(e => e.skillTags));
     expect(new Set(Object.keys(skills))).toEqual(expectedSkills);
     expect(skills['fretboard.note_naming']?.byValidation.deterministic).toBeGreaterThan(0);
     expect(contents['instrument.bass']?.attempts).toBeGreaterThan(0);

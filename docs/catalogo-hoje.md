@@ -37,10 +37,10 @@
 
 | | |
 |---|---|
-| **Itens** | **37** — 25 séries, 9 tarefas, 3 ambientes |
-| **Atalhos (presets)** | **128**, em 22 dos 37 itens |
-| **Configurações declaradas** | **222** no total |
-| **Publicação** | 3 publicados · 19 legados · 15 rascunhos |
+| **Itens** | **38** — 26 séries, 9 tarefas, 3 ambientes |
+| **Atalhos (presets)** | **134**, em 23 dos 38 itens |
+| **Configurações declaradas** | **227** no total |
+| **Publicação** | 3 publicados · 19 legados · 16 rascunhos |
 
 Por área (as cinco decididas em 19–20/11, `src/data/modules.ts`):
 
@@ -50,9 +50,9 @@ Por área (as cinco decididas em 19–20/11, `src/data/modules.ts`):
 | **Leitura** | 7 | 13 |
 | **Mapear o instrumento** | 6 | 8 |
 | **Técnica** | 5 | 0 |
-| **Teoria** | 2 | 0 |
+| **Teoria** | 3 | 6 |
 
-**O catálogo é, hoje, um catálogo de ouvido.** 17 dos 37 itens e 107 dos 128 atalhos estão numa área
+**O catálogo é, hoje, um catálogo de ouvido.** 17 dos 38 itens e 107 dos 134 atalhos estão numa área
 só — e é a área que o beta diz ser a aposta, então o desequilíbrio é escolha, não descuido. Mas é
 desequilíbrio, e fica registrado aqui para quem for desenhar navegação em cima disto.
 
@@ -386,7 +386,24 @@ Consome o enumerador `theory/deslocamento.ts`.
 
 ---
 
-## Teoria · 2 itens, 0 atalhos
+## Teoria · 3 itens, 6 atalhos
+
+**`soletrar-acorde` — Solfejar acorde** · série · **rascunho** · 8 configurações · **não confere
+nada** · respeita nada · ônibus, instrumento
+> Uma cifra, e você diz — ou solfeja — as notas que a formam. Vire o cartão para conferir a grafia,
+> ouvir o arpejo e tocar tecla por tecla.
+
+Ideia dele em 18/12, e **o primeiro item do catálogo sem veredito nenhum**: a superfície é o `cartao`
+(*"não quero aquela pergunta de como foi... isso só atrapalha"*), então não há acerto, não há
+autoavaliação e **nenhuma tentativa é gravada** — a prática entra no histórico como atividade, só
+minutos. É também o primeiro item de **série** com `validation: ['none']`: termina em N cartões, e não
+afirma nada sobre eles. Ele devolveu a porta `teoria` ao mínimo de quatro itens da decisão 20, e com
+isso a exceção `abaixoDoMinimoPorOra` saiu do código.
+**Atalhos (6):** Só tríades · Só tétrades · Só os suspensos · Tétrades e a nona · Dominantes alterados
+· Todas as qualidades.
+*Medido:* 25 dos 324 pares fundamental × qualidade saem com **acidente dobrado** nas notas (`C°7` =
+`Dó Mi♭ Sol♭ Si♭♭`) — todos corretos pela teoria, e todos em `°`, `°7`, `m7(♭5)`, `(♯5)`, `7M(♯5)` e
+`7(♯9)`.
 
 **`pauta-armadura` — Armadura de clave** · série · legado · 3 configurações · determinístico ·
 respeita nada · **sem atalhos** · **ônibus, em silêncio e com o instrumento**
@@ -396,9 +413,15 @@ respeita nada · **sem atalhos** · **ônibus, em silêncio e com o instrumento*
 respeita nada · **sem atalhos** · **ônibus, em silêncio e com o instrumento**
 > Nomeie o intervalo entre duas notas, e a inversão dele — sem pauta e sem som.
 
-São **os dois únicos itens sem áudio** do catálogo, e por isso os dois únicos que cabem no contexto
-"em silêncio". A porta `teoria` está declarada `abaixoDoMinimoPorOra` desde que a revisão de 04/11
-(`P7`) tirou os itens de teoria daqui.
+Estes dois são **os únicos itens sem áudio** do catálogo, e por isso os únicos que cabem no contexto
+"em silêncio" — o `soletrar-acorde` **não entra ali**, apesar de ser fazível em silêncio: ele declara
+som (o arpejo do gabarito), e a dedução de contexto pergunta se o item tem som, não se ele o exige.
+Está registrado como fato medido, não como pendência: mexer na dedução mudaria todo item de audiar,
+onde o som **é** o exercício.
+
+A porta `teoria` deixou de estar `abaixoDoMinimoPorOra` em 18/12, quando o `soletrar-acorde` a
+devolveu aos quatro itens da decisão 20 — a exceção vinha desde que a revisão de 04/11 (`P7`) tirou
+os quatro itens de teoria daqui.
 
 ---
 

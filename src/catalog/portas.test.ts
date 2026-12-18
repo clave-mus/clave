@@ -48,8 +48,14 @@ describe('a regra da decisão 20: pelo menos 4 itens por porta', () => {
   // P7 (04/11) tirou os itens de teoria e esvaziou duas portas. `harmonia` saiu da exceção em
   // 07/11, quando "Relações entre melodia e harmonia" a levou de volta a quatro itens; `teoria`
   // continua lá. Se a lista crescer, é porque alguém decidiu o destino de propósito.
-  it('a única porta abaixo do mínimo é teoria, e por ora', () => {
-    expect(porObjetivo.filter(p => p.abaixoDoMinimoPorOra).map(p => p.id)).toEqual(['teoria']);
+  /**
+   * **Nenhuma porta está abaixo do mínimo desde 18/12.** A `teoria` era a última, desde que a revisão
+   * de 04/11 (`P7`) levou os quatro itens de teoria embora; o `soletrar-acorde` a devolveu aos quatro
+   * da decisão 20. O campo `abaixoDoMinimoPorOra` **fica no tipo** de propósito: ele é a forma de
+   * marcar uma exceção de propósito, e a próxima porta nova vai precisar dele de novo.
+   */
+  it('nenhuma porta está abaixo do mínimo — e a exceção continua declarável', () => {
+    expect(porObjetivo.filter(p => p.abaixoDoMinimoPorOra).map(p => p.id)).toEqual([]);
   });
 
   it('a saída "não sei por onde começar" é a única sem itens, e a única que leva ao Caminho', () => {

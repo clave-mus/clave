@@ -81,7 +81,14 @@ describe('todo atalho oferece escolha de verdade', () => {
         expect(n, `${chave}: ${n} alternativa(s) — uma opção não é pergunta`).toBeGreaterThanOrEqual(2);
       }
       // Autoavaliação responde sempre `facil`: contar respostas distintas ali não diz nada.
-      if (q.surface.kind !== 'autoavaliacao') respostas.add(JSON.stringify(q.expected));
+      /**
+       * **No cartão, o que precisa variar é a PERGUNTA** — o `expected` dele é sempre `visto` e não
+       * afirma nada (ver `Surface.cartao`). Então aqui a conta é a cifra na tela: um atalho de
+       * cartão que mostrasse sempre o mesmo acorde seria tão morto quanto o atalho de uma
+       * alternativa só, e é justamente isso que esta varredura existe para não deixar passar.
+       */
+      if (q.surface.kind === 'cartao') respostas.add(q.prompt);
+      else if (q.surface.kind !== 'autoavaliacao') respostas.add(JSON.stringify(q.expected));
     }
 
     /**

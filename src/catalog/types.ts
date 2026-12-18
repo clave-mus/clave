@@ -182,6 +182,28 @@ export type Surface =
    * superfície: autoavaliação não é medida, e o histórico não pode dizer que foi.
    */
   | { kind: 'autoavaliacao' }
+  /**
+   * **O cartão**: a pergunta de um lado, a resposta do outro, e **nenhum veredito**.
+   *
+   * Pedido do Paulo em 18/12, ao desenhar o `soletrar-acorde`: *"eu quero que não apareçam aquela
+   * pergunta de como foi... porque eu acho que isso só atrapalha"*. Não é a `autoavaliacao` com os
+   * três botões escondidos — ali o julgamento **é** a resposta, e é dele que sai a tentativa
+   * gravada. Aqui não há resposta nenhuma: vê-se a cifra, diz-se as notas, vira-se o cartão.
+   *
+   * **O que isso muda na máquina**, e é o que faz valer uma superfície própria:
+   *
+   * - a pergunta **nunca sai da fase `ask`** — sem fase de veredito, o Player não escreve "Acertou!",
+   *   não avança sozinho e não mostra a resposta como correção;
+   * - **nenhuma tentativa é gravada.** Um registro exige uma `Response`, e inventar uma ("visto")
+   *   afirmaria um gesto que não houve. Quem declara esta superfície declara `validation: ['none']`
+   *   e produz **atividade** — minutos e configuração —, nunca evidência nem autoavaliação. Há
+   *   teste travando as duas pontas;
+   * - o **placar some** do cabeçalho: `0/12 acertos` num item que não confere nada é uma mentira que
+   *   desanima. Fica a contagem de cartões, que é o que move a barra e o alvo da etapa de rotina.
+   *
+   * O gabarito é a `revelacao` (e o som, se o item o oferecer): ver é o gesto, não ouvir.
+   */
+  | { kind: 'cartao' }
   | { kind: 'letters'; accidentals: boolean }
   /**
    * `quantas` transforma teclado, braço e pauta em **superfície que acumula**: a pessoa põe N notas
@@ -430,6 +452,15 @@ export interface ParteDoSom {
    * 18/11 —, e aí não há um id único para marcar. Qual delas conferir é escolha de quem estuda.
    */
   gabarito?: boolean;
+  /**
+   * **Este pedaço toca ao virar o cartão** (ver `Surface.cartao`), em vez de esperar um clique.
+   *
+   * Nasceu do desenho do `soletrar-acorde`: o Paulo quis que o arpejo *"já venha (ou não)"* ao ver a
+   * resposta. É declarado e não deduzido porque **quem sabe se o som ajuda ou estraga é o item** — é
+   * a mesma razão de `partes` ser opt-in. E é uma configuração de quem estuda: o item liga ou desliga
+   * esta marca conforme o painel, e quem desligou continua com o botão para ouvir quando quiser.
+   */
+  aoRevelar?: true;
   /**
    * O timbre **deste pedaço**, quando ele difere do som da pergunta — mesma razão de `vozPorGrupo`:
    * audiando uma melodia no braço, o gabarito é a melodia e ela soa do braço, enquanto o contexto

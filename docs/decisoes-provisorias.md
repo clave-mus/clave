@@ -275,3 +275,36 @@ antes dos tópicos novos, e descrição desatualizada é a mesma coisa que descr
 
 ---
 
+
+---
+
+# 18/12/2026 — o cartão de solfejar acorde
+
+> As cinco decisões do item foram **dele**, na conversa de desenho (ver
+> [tarefas/SA-solfejar-acorde.md](tarefas/SA-solfejar-acorde.md)). Sobra uma que foi minha, e que o
+> `CLAUDE.md` classifica como produto: **taxonomia**.
+
+## P18 · A etiqueta `theory.chord_construction` volta, e a versão da taxonomia sobe para 4
+
+**O que eu decidi:** restaurar `theory.chord_construction` em `src/catalog/taxonomy.ts`, com a
+**mesma definição** que ela tinha antes — *"Saber quais notas formam um acorde a partir da cifra."* —,
+e subir `TAXONOMY_VERSION` de 3 para 4, como a regra escrita no próprio arquivo manda para etiqueta
+nova.
+
+**Por que foi minha:** o item precisava de uma etiqueta de habilidade e **nenhuma das 27 servia**. A
+vizinha, `theory.chord_identification`, é *"reconhecer um acorde visto e dar a cifra"* — o caminho
+**inverso** do que este exercício pede. Usá-la seria etiquetar o item de errado, e a análise da Fase 2
+lê etiqueta, nunca o nome do exercício.
+
+**Por que restaurar e não inventar:** ela existia e saiu na revisão de 04/11 (`P7`), junto com os
+quatro itens de teoria — e saiu **por não ter consumidor**, não por estar errada. O commit que a
+removeu a lista entre *"etiquetas que só as aulas/itens removidos usavam"*. Agora ela tem consumidor.
+
+**O que isso muda na prática:** nada do que já foi gravado. Acrescentar etiqueta é aditivo; a versão
+sobe para a análise saber **a partir de quando** ela existe. ⚠️ Mas note: como o `soletrar-acorde`
+não grava tentativa nenhuma (ver `Surface.cartao`), a etiqueta **nunca vai aparecer na cobertura por
+habilidade** — está travado em `attempts.test.ts`, e é o comportamento certo: item sem veredito não
+pode ser contado como medido.
+
+**Reverter custa:** tirar a linha da tabela, baixar a versão e trocar a etiqueta do item por
+`theory.chord_identification` — que seria etiquetá-lo ao contrário. Nenhum dado se perde.

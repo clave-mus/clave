@@ -234,6 +234,12 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
    */
   const gabaritoEhVisual = !!q?.revelacao
     && (q.sound?.partes ?? []).some(p => p.id === 'resposta' && p.groups.flat().length === 0);
+  /**
+   * **O item afirma algum veredito?** — `validation: ['none']` diz que não (o cartão, ver
+   * `Surface.cartao`). É fato do ITEM e não da pergunta: o placar e o histórico valem para a rodada
+   * inteira, e um item que confere metade das perguntas não existe (há teste travando as duas pontas).
+   */
+  const semVeredito = def.validation[0] === 'none';
   // `seguidas` é a contagem DENTRO da série. Não confundir com dias seguidos praticados, que
   // saiu de propósito (decisão 11): aquilo é cobrança, isto é informação útil — e é o gatilho da
   // sugestão de variação (F7-1), que dispara em acertos seguidos, não em taxa.
@@ -263,7 +269,13 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
     if (s.total <= 0 || target) return null;
     return {
       id: def.id, title: itemText(t, def.id, 'title'), module: def.primaryModule,
-      seconds: Math.round((Date.now() - started.current) / 1000), correct: s.correct, total: s.total,
+      seconds: Math.round((Date.now() - started.current) / 1000),
+      /**
+       * **Item sem veredito grava só minutos.** `correct`/`total` viram `0/12` na lista do Progresso
+       * ([Progresso.tsx](../pages/Progresso.tsx)), e ali isso leria como doze erros. A contagem de
+       * cartões segue existindo dentro da sessão — ela só não é afirmação sobre acerto nenhum.
+       */
+      ...(def.validation[0] === 'none' ? {} : { correct: s.correct, total: s.total }),
       // a mesma forma do snapshot de uma tentativa (F3-9)
       snapshot: { settings, params: paramsRegistraveis(params, def.respeita) },
     };
@@ -378,6 +390,37 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
     const contexto = nq.surface.kind === 'autoavaliacao' ? nq.sound?.partes?.find(p => p.id === 'contexto') : undefined;
     if (contexto && heard) window.setTimeout(() => playParte(nq, contexto), 250);
   }, [make, heard, play, playParte, problema]);
+
+  /**
+   * **Virar o cartão** — e o som que vem junto, quando o item o pediu.
+   *
+   * O mesmo gesto serve ao `ritmo-ouvido` (onde virar é ver a escrita e nada soa) e ao cartão: quem
+   * toca é o pedaço marcado `aoRevelar`, que só existe onde o item o declara. Ver `ParteDoSom`.
+   */
+  const virarCartao = useCallback(() => {
+    setViuARevelacao(true);
+    if (!q) return;
+    const ao = q.sound?.partes?.find(pt => pt.aoRevelar);
+    if (ao && soundOn) playParte(q, ao);
+  }, [q, soundOn, playParte]);
+
+  /**
+   * **Avançar um cartão**: conta o cartão visto e sorteia o próximo. Sem tentativa, sem veredito.
+   *
+   * A contagem não é placar — é o que move a barra de progresso, fecha o alvo de uma etapa de rotina
+   * e faz o histórico saber que houve prática (`useRegistroDePratica` ignora uma sessão com
+   * `total === 0`). O que **não** entra no histórico é `correct`/`total`: ver o registro de
+   * atividade, onde um item sem veredito grava só minutos.
+   */
+  const avancarCartao = useCallback(() => {
+    const ns = { correct: 0, total: scoreRef.current.total + 1, seguidas: 0 };
+    setScore(ns);
+    if (target && ns.total >= target && !avisouDoAlvo.current) {
+      avisouDoAlvo.current = true;
+      onDone?.({ correct: 0, total: ns.total, seconds: Math.round((Date.now() - started.current) / 1000) });
+    }
+    next();
+  }, [target, onDone, next]);
 
   // configurações mudaram: recomeça
   useEffect(() => { setQ(problema ? null : make()); setPhase('ask'); setPicked(null); }, [make, problema]);
@@ -557,14 +600,27 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
           <div className="row"><Tag>{area.name}</Tag>{def.mobile && <Tag tone="dark">{t('common.mobile')}</Tag>}</div>
           <h1>{itemText(t, def.id, 'title')}</h1>
         </div>
-        <div className="score">
-          <div><b className="num">{score.correct}/{score.total}</b><span>{t('player.hits')}</span></div>
-          {score.seguidas > 1 && <div><b className="num">{score.seguidas}</b><span>{t('player.inARow')}</span></div>}
-        </div>
+        {/**
+          * **O placar só existe onde há o que conferir.** Num item de cartão (`validation: ['none']`)
+          * ele diria `0/12 acertos`, que é mentira e desanima: ninguém errou nada — não há veredito.
+          * Fica a contagem de cartões vistos, que é informação verdadeira.
+          */}
+        {semVeredito ? (
+          score.total > 0 && (
+            <div className="score">
+              <div><b className="num">{score.total}</b><span>{t('player.cards', { count: score.total })}</span></div>
+            </div>
+          )
+        ) : (
+          <div className="score">
+            <div><b className="num">{score.correct}/{score.total}</b><span>{t('player.hits')}</span></div>
+            {score.seguidas > 1 && <div><b className="num">{score.seguidas}</b><span>{t('player.inARow')}</span></div>}
+          </div>
+        )}
       </div>
       {target && <div className="progressbar" aria-label={t('player.progressOf', { done: score.total, total: target })}><i style={{ width: `${Math.min(100, (score.total / target) * 100)}%` }} /></div>}
 
-      <Stage q={q} phase={phase} playing={playing} heard={heard} onPlay={() => play(q, true)} onPlayParte={p => playParte(q, p)} onTocarGrupos={g => tocarGrupos(q, g)} placar={score} ouviuAResposta={ouviuAResposta} temRevelacao={gabaritoEhVisual} viuARevelacao={viuARevelacao} aoVerRevelacao={() => setViuARevelacao(true)} montada={montada} confirmada={confirmada} aoConsumir={() => setConfirmada(null)} naming={naming} picked={picked} acc={acc} onAnswer={submit}
+      <Stage q={q} phase={phase} playing={playing} heard={heard} onPlay={() => play(q, true)} onPlayParte={p => playParte(q, p)} onTocarGrupos={g => tocarGrupos(q, g)} placar={score} ouviuAResposta={ouviuAResposta} temRevelacao={gabaritoEhVisual} viuARevelacao={viuARevelacao} aoVerRevelacao={virarCartao} aoAvancarCartao={avancarCartao} montada={montada} confirmada={confirmada} aoConsumir={() => setConfirmada(null)} naming={naming} picked={picked} acc={acc} onAnswer={submit}
         juntadas={juntadas} onJuntar={j => setJuntadas(v => [...v, j])} onDesfazer={() => setJuntadas(v => v.slice(0, -1))} onNext={next} />
 
       <AnswerArea q={q} phase={phase} picked={picked} acc={acc} setAcc={setAcc} onAnswer={submit} naming={naming} montada={montada} />
@@ -600,7 +656,14 @@ export default function Player({ def, target, onDone, initialSettings, initialPa
           {phase === 'right' && (q.revelacao || q.aguardaDepois
             ? <><span className="muted">{t('player.right')}</span>{'  ·  '}<b>{q.reveal}</b></>
             : <span className="muted">{t('player.right')}</span>)}
-          {phase === 'ask' && <span className="muted">{itemText(t, def.id, 'desc')}</span>}
+          {/**
+            * **No cartão virado, o rodapé é o gabarito escrito** — e aqui isso não é detalhe: num
+            * exercício de soletrar acorde a GRAFIA é a resposta (em Fá maior é Si♭, nunca Lá♯), e o
+            * teclado da revelação mostra onde as notas estão, não como se escrevem.
+            */}
+          {phase === 'ask' && (q.surface.kind === 'cartao' && viuARevelacao
+            ? <b>{q.reveal}</b>
+            : <span className="muted">{itemText(t, def.id, 'desc')}</span>)}
         </div>
         <div className="row acoes-do-rodape">
           {/* Acertando com revelação na tela, o avançar também precisa existir — sem ele a pessoa
@@ -722,7 +785,7 @@ const nomeDaAltura = (m: number, naming: 'pt' | 'en', grafia?: Record<number, st
 const stepDePc = (pc: number) => [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][pc];
 const accDePc = (pc: number) => [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0][pc];
 
-function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, placar, naming, picked, acc, onAnswer, juntadas, onJuntar, onDesfazer, ouviuAResposta, temRevelacao, viuARevelacao, aoVerRevelacao, montada, confirmada, aoConsumir, onNext }: {
+function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, placar, naming, picked, acc, onAnswer, juntadas, onJuntar, onDesfazer, ouviuAResposta, temRevelacao, viuARevelacao, aoVerRevelacao, aoAvancarCartao, montada, confirmada, aoConsumir, onNext }: {
   q: Question; phase: Phase; playing: boolean; heard: boolean; onPlay: () => void;
   onPlayParte: (p: ParteDoSom) => void; onTocarGrupos: (g: number[][]) => void;
   /** Já ouviu o pedaço `resposta`? A autoavaliação, que mora no palco, espera por isso. */
@@ -742,6 +805,8 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
   juntadas: Junta[]; onJuntar: (j: Junta) => void; onDesfazer: () => void;
   /** Avançar, para o palco poder oferecê-lo no foco — onde o rodapé do Player não existe. */
   onNext: () => void;
+  /** Avançar um cartão: conta o cartão visto, diferente de `onNext` cru. Ver `Surface.cartao`. */
+  aoAvancarCartao?: () => void;
 }) {
   const t = useT();
   const v = q.visual;
@@ -1218,6 +1283,13 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
         <AutoAvaliacao phase={phase} onAnswer={onAnswer} ouviuAResposta={ouviuAResposta}
           temRevelacao={temRevelacao} viuARevelacao={viuARevelacao} aoVerRevelacao={aoVerRevelacao} />
       )}
+      {/**
+        * **O cartão**, pela mesma razão e no mesmo lugar: virar e avançar são o gesto, e o gesto
+        * mora junto do que se vê. Ver `Surface.cartao` — aqui não há julgamento nenhum.
+        */}
+      {q.surface.kind === 'cartao' && (
+        <Cartao virado={!!viuARevelacao} aoVirar={aoVerRevelacao} aoAvancar={aoAvancarCartao} />
+      )}
     </div>
   );
 }
@@ -1502,6 +1574,24 @@ function MapaArea({ sf, phase, naming, onAnswer, onTocarGrupos, placar, montada,
 }
 
 /**
+ * **O cartão**: "Ver a resposta" de um lado, "Próxima" do outro. Nada de julgamento — ver
+ * `Surface.cartao` e o pedido do Paulo em 18/12.
+ *
+ * São dois botões e não um: virar e avançar são gestos diferentes, e emendá-los num só tiraria o
+ * tempo que o exercício existe para dar — conferir nota por nota depois de virar.
+ */
+function Cartao({ virado, aoVirar, aoAvancar }: { virado: boolean; aoVirar?: () => void; aoAvancar?: () => void }) {
+  const t = useT();
+  return (
+    <div className="row" style={{ marginTop: 12 }}>
+      {virado
+        ? <Btn onClick={() => aoAvancar?.()} tone="mu">{t('player.next')}</Btn>
+        : <Btn onClick={() => aoVirar?.()} tone="mu">{t('session.verAResposta')}</Btn>}
+    </div>
+  );
+}
+
+/**
  * **Audiar e conferir**: não há resposta a validar, a pessoa diz como foi.
  *
  * Virou componente próprio em 15/11 para poder ficar **dentro do palco**, junto do botão que a
@@ -1585,6 +1675,8 @@ function AnswerArea({ q, phase, picked, acc, setAcc, onAnswer, naming, montada }
   }
   // A autoavaliação mora no PALCO desde 15/11, junto do botão que a libera — ver `AutoAvaliacao`.
   if (sf.kind === 'autoavaliacao') return null;
+  // O cartão também: virar e avançar ficam junto do que se vê, não a 65 px dele.
+  if (sf.kind === 'cartao') return null;
 
   if (sf.kind === 'sequence') {
     return <SequenceArea sf={sf} q={q} phase={phase} picked={picked} onAnswer={onAnswer} />;

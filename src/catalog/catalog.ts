@@ -30,6 +30,7 @@ import { ouvidoCelulas } from './items/ouvido-celulas';
 import { reconhecerPadroesEscala } from './items/reconhecer-padroes-escala';
 import { ritmoOuvido } from './items/ritmo-ouvido';
 import { baixoDeOuvido } from './items/baixo-de-ouvido';
+import { soletrarAcorde } from './items/soletrar-acorde';
 import type { CatalogItem } from './types';
 
 export const EXERCISES: CatalogItem[] = [
@@ -58,6 +59,7 @@ export const EXERCISES: CatalogItem[] = [
   reconhecerPadroesEscala,
   ritmoOuvido,
   baixoDeOuvido,
+  soletrarAcorde,
 ];
 
 export const exerciseById = Object.fromEntries(EXERCISES.map(e => [e.id, e])) as Record<string, CatalogItem>;
