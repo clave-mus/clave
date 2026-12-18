@@ -38,7 +38,7 @@
 | | |
 |---|---|
 | **Itens** | **38** — 26 séries, 9 tarefas, 3 ambientes |
-| **Atalhos (presets)** | **134**, em 23 dos 38 itens |
+| **Atalhos (presets)** | **124**, em 23 dos 38 itens |
 | **Configurações declaradas** | **227** no total |
 | **Publicação** | 3 publicados · 19 legados · 16 rascunhos |
 
@@ -46,7 +46,7 @@ Por área (as cinco decididas em 19–20/11, `src/data/modules.ts`):
 
 | Área | Itens | Atalhos |
 |---|---|---|
-| **Ouvido** | 17 | 107 |
+| **Ouvido** | 17 | 97 |
 | **Leitura** | 7 | 13 |
 | **Mapear o instrumento** | 6 | 8 |
 | **Técnica** | 5 | 0 |
@@ -135,15 +135,17 @@ baixo (Mi1–Sol2) é propriedade do instrumento, não da faixa de prática.
 **Atalhos (4):** Notas do acorde, tríades · Notas do acorde, tétrades · Notas de fora do acorde · Dentro
 e fora, misturadas. *Quatro nós da linha "o acorde como objeto" do Caminho.*
 
-**`ouvido-campo` — Graus do campo harmônico** · série · **rascunho** · **20 configurações** (o item
+**`ouvido-campo` — Graus do campo harmônico** · série · **rascunho** · **17 configurações** (o item
 mais configurável do catálogo) · determinístico · respeita tonalidade e região · ônibus, instrumento
 > Ouça a cadência e diga que grau do campo soou — com empréstimos modais, se quiser.
 
-**Atalhos (13):** o maior conjunto do catálogo — Campo maior, tétrades · Campo maior, tríades · Maior
-com empréstimos modais · Campo menor, tétrades · Campo menor, tríades · Menor com V7 e vii° · Menor
-com empréstimos modais · Campo maior, dominantes alterados · Com a tônica segurada por cima · Com a
-tônica segurada por baixo · Com uma nota sorteada por cima · Ler o grau e audiar o acorde · Responder
-só o número do grau.
+**Atalhos (10):** Campo maior, tétrades · Campo maior, tríades · Maior com empréstimos modais ·
+Campo menor, tétrades · Campo menor, tríades · Menor com V7 e vii° · Menor com empréstimos modais ·
+Campo maior, dominantes alterados · Ler o grau e audiar o acorde · Responder só o número do grau.
+
+> **Os três atalhos de melodia saíram em 17/12**, com os controles que os sustentavam: a nota sobre o
+> acorde passou a morar só em "Notas sobre o acorde" (decisão dele). Ver
+> [`NA-notas-sobre-o-acorde.md`](tarefas/NA-notas-sobre-o-acorde.md).
 
 **`tonica-de-ouvido` — Tônica de ouvido** · série · **publicado** (19/11, Paulo) · 11 configurações ·
 confere **autoavaliação** · respeita tonalidade · ônibus, instrumento
@@ -155,7 +157,7 @@ o nome.
 *Achado aberto:* em tonalidade livre, 42% das perguntas saíam com acidente dobrado — a tônica
 sorteada é sempre grafada com sustenido. Medido em 26/11.
 
-**`nota-comum` — Nota em várias funções** · série · **rascunho** · 7 configurações · autoavaliação ·
+**`nota-comum` — Nota em várias funções** · série · **rascunho** · 8 configurações · autoavaliação ·
 respeita tonalidade · ônibus, instrumento
 > Uma nota parada, e os acordes em que ela cabe: solfeje o arpejo a partir dela. Inspirado no ear
 > training do Tim Collins.
@@ -183,15 +185,18 @@ para distinguir as duas só na direção ascendente é recusado em vez de corrig
 tonalidade livre · Os modos da menor melódica · Os modos da menor harmônica · Os modos das três
 famílias.
 
-**`ouvido-celulas` — Notas sobre o acorde** · série · legado · 9 configurações · determinístico ·
+**`ouvido-celulas` — Notas sobre o acorde** · série · legado · 11 configurações · determinístico ·
 respeita tonalidade e região · ônibus, instrumento
 > Um acorde do campo soa com notas por cima. Diga que graus foram, o que cada um é sobre o acorde, ou
 > as duas coisas — qual acorde e quais notas.
 
-**Atalhos (12):** Uma nota (escala maior) · Três notas (escala maior) · Cinco notas (escala maior) ·
-Cinco notas (pentatônica) · Três notas sobre o V · Três notas, acorde sorteado · Uma nota (escala
-menor) · O que a nota é sobre o acorde · O par, entre dois acordes · O par, no campo inteiro · Com a
-melodia por baixo do acorde · Entre quatro alternativas.
+**Atalhos (5):** Uma nota (escala maior) · Três notas sobre o V · Três notas, acorde sorteado · Uma
+nota (escala menor) · Entre quatro alternativas.
+
+> **Em reforma desde 17/12** — ver [`NA-notas-sobre-o-acorde.md`](tarefas/NA-notas-sobre-o-acorde.md).
+> Já entraram: o acorde vem do campo da tonalidade (e não da escala escolhida), a melodia é sempre por
+> cima, o grau 8 saiu da paleta, a direção virou o eixo, a nota soa junto com o acorde e o voicing de
+> piano entrou com as teclas reveladas. **Falta a tela.**
 *O primeiro atalho é o mais simples por teste*: uma nota, escala maior, dó maior — e os doze pedem dó
 maior, que foi o padrão que o Paulo escolheu.
 

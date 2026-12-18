@@ -99,16 +99,9 @@ const enContent: Shape<typeof ptContent> = {
         'ouvido-celulas': {
           'uma-nota': 'The reference stops being a note and becomes a triad. More support, and the answer becomes the degree.',
           menor: 'The same, in a minor field.',
-          'par-dois-acordes': 'The same note against two chords: the note stays, the function changes.',
-          'par-campo-inteiro': 'The same, with all seven degrees as the context chord.',
-          'relacao-com-o-acorde': 'What you say changes: not the degree of the key, but what the note is of that chord.',
           'quatro-alternativas': 'Back to naming degrees, but among four options.',
-          'tres-notas': 'No options: you name all three degrees.',
-          pentatonica: 'Five notes, pentatonic — more notes to hold, fewer candidates.',
-          'cinco-notas': 'Five notes in the major scale.',
           'sobre-o-v': 'The context chord stops being the tonic.',
           'acorde-sorteado': 'And becomes any degree of the field.',
-          'melodia-por-baixo': 'The melody moves below the chord, where it is harder to pick out.',
         },
         'reconhecer-padroes-escala': {
           'penta-tres': 'Three notes instead of one — and you only have to say where the shape started.',
@@ -137,9 +130,6 @@ const enContent: Shape<typeof ptContent> = {
           'maior-emprestimos': 'Modal interchange in the major field.',
           'menor-emprestimos': 'And in the minor field.',
           'maior-alterados': 'Altered dominants.',
-          'melodia-por-cima': 'A note held above the chord — two things at once.',
-          'melodia-por-baixo': 'The same note, below.',
-          'melodia-sorteada': 'And now a random note, which you also have to find.',
           'audiar-o-grau': 'Read the degree and audiate the whole arpeggio.',
         },
         'ouvido-acorde': {

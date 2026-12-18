@@ -126,6 +126,10 @@ export type Expected =
   | { kind: 'contorno'; midis: number[]; ordenada?: boolean };
 
 export interface ChoiceOption {
+  /** A coluna desta opção, quando a superfície está em grade (ver `GradeDeEscolhas`). */
+  coluna?: string;
+  /** O rótulo curto, usado só dentro da grade — ali a coluna já disse o resto. */
+  rotuloCurto?: string;
   id: string;
   label: string;
   rhythm?: CellId[][];
@@ -142,7 +146,7 @@ export interface ChoiceOption {
 /** Onde a pessoa responde. */
 export type Surface =
   /** `compact`: botões menores, para lista longa de qualidade (U7) — cifra em si já é curta. */
-  | { kind: 'choices'; options: ChoiceOption[]; wide?: boolean; compact?: boolean }
+  | { kind: 'choices'; options: ChoiceOption[]; wide?: boolean; compact?: boolean; grade?: GradeDeEscolhas }
   /**
    * Montar a resposta escolhendo **entre todas as opções possíveis**, em ordem, em vez de entre
    * quatro alternativas (pedido do Paulo, 09/11/2026: "a gente tenha que escolher entre todas
@@ -355,11 +359,41 @@ export interface PosicaoDoMapa {
  * Aparece na cor fraca, com o nome escrito, e **nunca conta como resposta**: a conferência não a
  * conhece. Quem desenha é o Player, que já sabe a afinação e a clave da superfície.
  */
+/**
+ * **As alternativas em grade**, quando elas são um produto de dois eixos e não uma lista.
+ *
+ * Pedido dele em 17/12: *"em modos de ouvido por família e grau, ao ter todas opções de escala
+ * selecionadas, ficam muitas opções. Organize as opções logicamente — no celular, por exemplo, pode
+ * ser 3 colunas, uma pra cada escala, e os graus nas linhas"*. Com três famílias são **21
+ * alternativas**, cada uma escrita por extenso ("4º modo da Menor melódica"): uma parede de texto.
+ *
+ * A grade não é enfeite — ela **mostra a estrutura que o id já tem** (`familia:grau`). A coluna diz
+ * a família uma vez, e a célula fica com o grau, que é curto.
+ */
+export interface GradeDeEscolhas {
+  /** Uma coluna por eixo maior, na ordem em que devem aparecer. */
+  colunas: { id: string; label: string }[];
+}
+
 export interface Apoio {
   /** As alturas a mostrar. */
   midis: number[];
   /** O nome de cada uma, para a marca não ser um ponto misterioso. */
   rotulos?: Record<number, string>;
+  /**
+   * **A marca de apoio não aceita toque** — e quem declara isso é o ITEM, não o Player.
+   *
+   * Pedido dele em 17/12, sobre a referência do "Que nota tocou?": *"seria bom se ele não aceitasse
+   * a tecla de referência como resposta (pois a resposta certa nunca vai ser ela, correto?), pois às
+   * vezes novos usuários se confundem ao achar que precisam clicar nela e depois na nota que tocou"*.
+   *
+   * ⚠️ **Não dá para recusar todo apoio.** No `escala-no-instrumento` o apoio é a tônica de onde o
+   * desenho parte, e **a tônica faz parte da escala que se monta**: recusá-la ali tornaria o
+   * exercício impossível. Por isso é uma declaração por pergunta — só quem garante que a resposta
+   * nunca é o apoio pode ligá-la (no `ouvido-tecla`, a garantia é de 26/11: a nota sorteada nunca
+   * repete a referência).
+   */
+  inerte?: boolean;
 }
 
 /** Conteúdo sonoro: só as notas. Como elas soam fica com a apresentação. */
@@ -570,6 +604,15 @@ export type SettingValue = string | string[] | boolean | number;
 export interface SettingOption {
   id: string;
   label: string;
+  /** Uma linha curta sob o rótulo, quando a opção precisa se explicar. Só em controle de destaque. */
+  apoio?: string;
+  /**
+   * **O desenho desta opção**, por nome — hoje só as três direções de "Notas sobre o acorde".
+   *
+   * O item nomeia; quem desenha é a tela. É o mesmo contrato de `Revelacao`: declaração aqui, pintura
+   * lá, e o motor segue sem conhecer React.
+   */
+  figura?: 'nota-sobre-acorde' | 'acorde-sob-nota' | 'nota-e-acorde';
   /**
    * Dica de dificuldade relativa, só para a variação automática PRÉ-MARCAR o que costuma ser o
    * próximo passo (F2-2, decisão 9). `1` costuma vir primeiro.
@@ -584,6 +627,18 @@ export interface SettingOption {
 export interface Setting {
   id: string;
   label: string;
+  /**
+   * **O controle que vem primeiro, em cartões, e não como mais uma linha do painel.**
+   *
+   * Nasceu em 17/12 da revisão dele: *"a interface está terrível. Pra escolher as opções e tal"*. O
+   * defeito não era haver muitos controles — era **o eixo do exercício estar escondido** num campo
+   * chamado "como responder", no meio dos outros. Ele escolheu a tela que o põe no alto (proposta C).
+   *
+   * ⚠️ **Só muda o painel de quem declara.** Havendo um controle de destaque, os demais recolhem
+   * atrás de "mais ajustes"; não havendo, o painel é o de sempre. Recolher por padrão no catálogo
+   * inteiro seria decisão de produto que ninguém tomou.
+   */
+  destaque?: true;
   type: 'single' | 'multi' | 'toggle' | 'range';
   options?: SettingOption[];
   /**

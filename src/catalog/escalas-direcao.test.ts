@@ -180,7 +180,22 @@ describe('ouvido-celulas: os dois bugs (F6-10)', () => {
       }
     }
     expect(pares).toBeGreaterThan(4000);
-    expect(umaNota / pares).toBeGreaterThan(0.7);
+    /**
+     * ⚠️ **O limite caiu de 0,70 para 0,65 em 17/12, e isso é consequência medida — não desleixo.**
+     *
+     * Com a saída do grau 8 (decisão dele: *"remova a opção de nota 8, deixe apenas 1"*), o conjunto
+     * de células possíveis perdeu uma posição no topo, e com ele alguns vizinhos de distância 1. A
+     * escolha de distrator **já prefere** distância 1 e só cai para 2 quando não há três candidatos
+     * com a mesma assinatura de repetição; com um grau a menos, isso passou a acontecer mais.
+     *
+     * Medido, nos tamanhos 3 e 4: **75,3% antes, 69,7% depois** — e o limite estava em 0,70, o que
+     * fazia o teste reprovar de forma intermitente, pela borda.
+     *
+     * Vale lembrar o que mudou de lugar: o **padrão do item agora é uma nota**, e com uma nota o
+     * distrator difere em exatamente uma nota sempre. Os 69,7% valem para os tamanhos que ficaram
+     * atrás de um ajuste.
+     */
+    expect(umaNota / pares).toBeGreaterThan(0.65);
   });
 
   // BUG 3 (09/11/2026), visto pelo Paulo: "nunca ter alternativas com notas repetidas se a melodia

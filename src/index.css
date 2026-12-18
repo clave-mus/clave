@@ -1196,12 +1196,26 @@ select.sel {
 .foco-exercicio .stage.teclado.em-foco .kbd-svg {
   flex: 1 1 0;
   /**
+   * ⚠️ **O teto é do TECLADO, e não existia** — relato dele em 17/12: *"modo foco no piano
+   * (horizontal) está com a altura errada, tem que caber no celular, atualmente está muito alto"*.
+   *
+   * O piso de 170 px abaixo foi calibrado para o **braço** (ver o comentário dele), e o teclado
+   * herdou só o piso: sem teto, o `flex: 1 1 0` deixava as teclas comerem toda a altura que sobrava,
+   * e num celular deitado (375 px de altura) sobra pouco para o enunciado e o rodapé.
+   *
+   * `dvh` e não `vh`: no celular a barra do navegador entra e sai, e `vh` mede a janela sem ela.
+   */
+  max-height: min(46dvh, 190px);
+  /**
    * **O piso de 170 px é o que separa "menor" de "inútil".** Sem ele, o item com mais peças
    * espremia o braço a 113 px — casa de 19 px, metade de um dedo. Com ele, o pior caso medido (um
    * violão de seis cordas na `melodia-de-ouvido`) fica em 27 px, e o baixo em 40.
    */
-  min-height: 170px;
-  max-height: none;
+  /**
+   * O piso cai de 170 para 110 px **porque o alvo de dedo de uma tecla é a LARGURA**, não a altura —
+   * ao contrário da casa de um braço, que é quadrada. 110 px ainda é mais alto que o polegar médio.
+   */
+  min-height: 110px;
 }
 /**
  * **A pauta do enunciado sobre fundo claro**, porque o palco do braço é escuro e a pauta não.
@@ -1418,3 +1432,55 @@ select.sel {
   .caminho-secao li .motivo { padding-left: 10px; }
   .caminho-no .ultima { align-self: flex-start; }
 }
+
+/* ---------------- as alternativas em grade (17/12/2026) ---------------- */
+/**
+ * **Colunas por família, linhas por grau** — o desenho que ele pediu para os modos de ouvido.
+ *
+ * `minmax(0, 1fr)` e não `1fr`: sem o mínimo zero, uma coluna com rótulo longo empurra as outras e a
+ * grade estoura a largura — é o jeito do grid de "não encolher abaixo do conteúdo". E **nada de
+ * rolagem horizontal**, que é restrição dele: com três colunas em 375 px sobram ~115 px por coluna,
+ * de sobra para "3º" e para o alvo de dedo de 44 px.
+ */
+.answers.grade {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.grade-coluna { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+/* A cabeça da coluna é rótulo que se lê, então não usa `--ink-faint` (que é só para incidental). */
+.grade-cabeca {
+  font-size: 11.5px; line-height: 1.2; text-align: center; color: var(--ink-soft);
+  text-transform: uppercase; letter-spacing: 0.06em; padding-bottom: 2px;
+  border-bottom: 1px solid var(--rule); min-height: 2.4em;
+  display: flex; align-items: center; justify-content: center;
+}
+.answers.grade .ans { width: 100%; min-height: 44px; }
+
+/* ---------------- o controle de destaque, em cartões (17/12/2026) ---------------- */
+/**
+ * **O eixo do exercício não é mais uma linha no meio do painel** — ver `Setting.destaque`.
+ *
+ * `auto-fit` com `minmax(104px, 1fr)`: três cartões lado a lado no celular (375 px dão ~110 px cada,
+ * com o `gap`), e nada de rolagem horizontal, que é restrição dele. Em tela estreita demais, eles
+ * quebram para a linha de baixo em vez de espremer.
+ */
+.field.destaque .cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 7px;
+}
+.cartao {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 10px 6px; min-height: 44px;
+  border: 1px solid var(--rule-strong); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); font: inherit; cursor: pointer;
+  text-align: center;
+}
+.cartao.on { border-color: var(--accent); background: var(--accent-quiet); }
+.cartao b { font-size: 13.5px; line-height: 1.2; }
+/* A linha de apoio é texto que se lê, mas é secundária: `--ink-soft`, nunca `--ink-faint`. */
+.cartao span { font-size: 11.5px; line-height: 1.25; color: var(--ink-soft); }
+.cartao.on b, .cartao.on span { color: var(--accent-strong); }
+.mais-ajustes > summary { cursor: pointer; color: var(--accent-strong); font-size: 14px; padding: 6px 0; }
+.mais-ajustes[open] > summary { margin-bottom: 4px; }

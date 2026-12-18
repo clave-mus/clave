@@ -67,6 +67,36 @@ describe('a oitava da referência', () => {
     expect(sf.apoio?.rotulos?.[referencia]).toBe('Dó2');
   });
 
+  /**
+   * ⚠️ **O quarto ângulo do mesmo defeito, relatado por ele em 17/12**: *"oitava sorteada entre as
+   * oitavas — tem um problema... agora sorteia oitavas aleatórias, agudas demais pro baixo até"*.
+   *
+   * `sorteada` não sorteava nada: ela chamava `tonicaDeContexto`, que põe a tônica **perto da
+   * nota-alvo**, então a referência acompanhava o alvo em vez de variar. Medido antes do conserto:
+   * no baixo saía **100% na oitava 3**, e a oitava 2 — que o seletor oferece e que é a que o
+   * instrumento tem de verdade — nunca aparecia.
+   *
+   * E este arquivo tinha o buraco por onde o defeito passou: o teste acima **pula `sorteada`**
+   * (`if (opcao.id === 'sorteada') continue`). A regra da casa — *toda opção oferecida entrega o que
+   * promete* — valia para onze opções e não para a décima segunda.
+   */
+  it.each(SUPERFICIES)('em %s, sorteada varia e só entre as oitavas que aquela tela oferece', onde => {
+    const ctx = ctxCom();
+    const oferecidas = new Set(naTela(ctx, onde).map(o => o.id).filter(id => id !== 'sorteada'));
+    const vistas = new Set<string>();
+    for (let i = 0; i < 300; i++) {
+      const q = ouvidoTecla.make!({ ...ouvidoTecla.defaults, onde, referencia: true, oitavaDaReferencia: 'sorteada' } as never, ctx);
+      vistas.add(String(oitavaDe(q.sound!.groups[0][0])));
+    }
+    for (const v of vistas) {
+      expect(oferecidas.has(v), `${onde}: sorteou a oitava ${v}, que o seletor não oferece`).toBe(true);
+    }
+    // Onde a tela oferece mais de uma oitava, sortear tem de de fato variar.
+    if (oferecidas.size > 1) {
+      expect(vistas.size, `${onde}: sorteada ficou presa numa oitava só`).toBeGreaterThan(1);
+    }
+  });
+
   it('a lista completa (a dos testes e atalhos) contém tudo o que a tela pode oferecer', () => {
     const ctx = ctxCom();
     const completa = new Set(seletor(ctx).options!.map(o => o.id));

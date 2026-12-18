@@ -9,7 +9,8 @@ import { EXERCISES } from './catalog';
 import { isSeries, type Ctx, type SettingValue } from './types';
 import { resolveParams } from './params';
 import { translate, type MessageKey, type Vars } from '../i18n';
-import { ALL_SCALE_IDS, scaleDegs, type ScaleId } from '../theory/core';
+import { ALL_SCALE_IDS } from '../theory/core';
+import { materialDoCampo } from '../theory/campo-harmonico';
 /** O piso da região padrão do perfil de baixo, que é o `ctx` deste arquivo. */
 const PISO_DA_REGIAO = 48;
 
@@ -30,42 +31,61 @@ const parDe = (s: Record<string, SettingValue>) => {
   return { acorde: g[0], melodia: g.slice(1).map(x => x[0]) };
 };
 
-describe('o que já existia não mudou', () => {
-  // A tríade de referência de antes: fundamental, a terça que a escala tiver, e a quinta justa.
-  const triadeDeAntes = (id: ScaleId) => {
-    const semis = scaleDegs(id).map(([, s]) => s);
-    return [0, semis.find(x => x === 3 || x === 4) ?? 4, 7];
-  };
+describe('o acorde é do campo da tonalidade, não da escala', () => {
+  /**
+   * ⚠️ **Três guardas desta seção foram reescritos em 17/12, e isso é decisão dele, não regressão.**
+   *
+   * Eles travavam o contrato antigo: numa escala de menos de sete notas o acorde era uma *tríade de
+   * referência* (fundamental, a terça que a escala tivesse, quinta justa), e numa de sete as terças
+   * eram empilhadas **dentro da escala escolhida** — em lócrio a tônica saía diminuta.
+   *
+   * Ele mandou mudar: *"ao escolher uma outra escala, como lócrio, o acorde também está sendo gerado
+   * com base nessa escala... acho contraintuitivo. O acorde deveria ser sempre do campo harmônico do
+   * contexto, e a escala deveria servir só pra melodia"*.
+   *
+   * O guarda novo diz a coisa mais forte que o contrato novo permite: **o acorde não depende da
+   * escala**. É mais barato de ler e pega mais do que os três de antes.
+   */
+  const relativo = (ac: number[]) => ac.map(m => m - ac[0]);
 
-  it('escala de menos de sete notas mantém exatamente a tríade de antes', () => {
-    const curtas = ALL_SCALE_IDS.filter(id => scaleDegs(id).length < 7);
-    expect(curtas.length, 'pentatônicas e blues').toBeGreaterThan(0);
-    for (const escala of curtas) {
-      for (let i = 0; i < 10; i++) {
-        expect(acordeDe({ escala }).map((m, _, a) => m - a[0]), escala).toEqual(triadeDeAntes(escala));
+  it('a mesma tonalidade e o mesmo grau dão o mesmo acorde em QUALQUER escala', () => {
+    for (const grau of ['1', '2', '4', '5', '6']) {
+      for (const tetrade of [false, true]) {
+        const formas = new Set<string>();
+        for (const escala of ALL_SCALE_IDS) {
+          for (let i = 0; i < 4; i++) {
+            formas.add(JSON.stringify(relativo(acordeDe({ escala, graus: [grau], tetrade }))));
+          }
+        }
+        expect(formas.size, `grau ${grau}, tétrade ${tetrade}: ${[...formas].join(' / ')}`).toBe(1);
       }
     }
   });
 
-  // Nas de sete notas o acorde passou a ser o do CAMPO, empilhando terças da própria escala. Para
-  // quase todas dá no mesmo; onde difere, é porque a fórmula antiga forçava uma quinta justa que a
-  // escala não tem — o lócrio tocava [0,3,7] e a sua tônica é [0,3,6]. É a única
-  // que muda, é conserto e não regressão, e nenhuma rotina usa lócrio.
-  it('escala de sete notas passa a tocar a tríade do campo, que às vezes corrige a antiga', () => {
-    const diferentes: string[] = [];
-    for (const escala of ALL_SCALE_IDS.filter(id => scaleDegs(id).length === 7)) {
-      const semis = scaleDegs(escala).map(([, s]) => s);
-      const doCampo = [semis[0], semis[2], semis[4]];
-      expect(acordeDe({ escala }).map((m, _, a) => m - a[0]), escala).toEqual(doCampo);
-      if (JSON.stringify(doCampo) !== JSON.stringify(triadeDeAntes(escala))) diferentes.push(escala);
+  it('e é o acorde que o campo daquele grau tem — o mesmo que o `ouvido-campo` toca', () => {
+    const doCampo = materialDoCampo('maior', false, 'pt').filter(a => !a.emprestimo);
+    for (const grau of [1, 2, 4, 5, 6]) {
+      const esperado = doCampo.find(a => a.id === `g${grau}`)!;
+      const ac = acordeDe({ escala: 'locrio', graus: [String(grau)], tetrade: false });
+      expect(relativo(ac), `grau ${grau}`).toEqual(esperado.semis.map(x => x - esperado.semis[0]));
     }
-    // trava a lista: se outra escala mudar de som, alguém decidiu isso de propósito
-    expect(diferentes.sort()).toEqual(['locrio']);
   });
 
-  // Cuidado com o que esta afirma. A FORMA do acorde segue intacta; o REGISTRO dele mudou em
-  // 09/11, de propósito, porque o Paulo pediu a melodia acima. As rotinas do time soam no mesmo
-  // material e com o mesmo acorde, uma oitava ou duas mais embaixo.
+  it('a pentatônica passa a respeitar a escolha de grau, que antes ela ignorava', () => {
+    // Tonalidade FIXA aqui: com `key: null` a tônica é sorteada a cada pergunta, e as classes de
+    // altura variariam por isso, não pelo grau — o teste mediria a coisa errada.
+    const emDo: Ctx = { ...ctx, params: resolveParams('baixo', { key: { tonic: 0, mode: 'maior' } }) };
+    const vistos = new Set<string>();
+    for (let i = 0; i < 80; i++) {
+      const q = item.make({ ...item.defaults, escala: 'penta-maior', graus: ['2', '5'], tetrade: false } as never, emDo);
+      const ac = q.sound!.groups[0];
+      vistos.add(JSON.stringify(ac.map(m => m % 12).sort((a, b) => a - b)));
+    }
+    expect(vistos.size, `dois graus, dois acordes: ${[...vistos].join(' / ')}`).toBe(2);
+  });
+});
+
+describe('o que já existia não mudou', () => {
   it('as duas rotinas do time usam `escala: maior, tamanho: 3`, e a forma do acorde segue intacta', () => {
     for (let i = 0; i < 20; i++) {
       const ac = acordeDe({ escala: 'maior', tamanho: '3' });
@@ -135,15 +155,8 @@ describe('o acorde de contexto deixa de ser sempre a tônica', () => {
     expect(acordeDe({ escala: 'maior', graus: ['1'], tetrade: true }).map((m, _, a) => m - a[0])).toEqual([0, 4, 7, 11]);
   });
 
-  it('escala sem sete notas ignora a escolha de grau — pentatônica não tem campo', () => {
-    for (const escala of ['penta-maior', 'penta-menor'] as ScaleId[]) {
-      for (let i = 0; i < 20; i++) {
-        const ac = acordeDe({ escala, graus: ['2', '5', '7'] });
-        const rel = ac.map(m => m - ac[0]);
-        expect(rel, escala).toEqual([0, scaleDegs(escala).map(([, s]) => s).find(x => x === 3 || x === 4) ?? 4, 7]);
-      }
-    }
-  });
+  // O guarda "pentatônica não tem campo" saiu em 17/12: ela passou a ter, porque o campo é o da
+  // TONALIDADE e não o da escala. O contrato novo está em "o acorde é do campo da tonalidade".
 });
 
 
@@ -188,15 +201,15 @@ describe('a melodia fica acima do acorde, e isso é o padrão', () => {
   // O espelho, que o Paulo quis manter como opção. Aqui a regra cede em 21 de 3276 (0,64%), e
   // sempre pelo mesmo motivo: a melodia já está no piso da região e não há oitava livre para
   // descer. Preferir a região a mandar a melodia para fora dela é a escolha certa.
-  it('escolhendo "abaixo", a melodia só passa do acorde quando está presa no piso', () => {
-    for (const cfg of TODAS_AS_CONFIGS) {
-      for (let i = 0; i < 6; i++) {
-        const { acorde, melodia } = parDe({ ...cfg, registro: 'abaixo' });
-        const abaixo = Math.max(...melodia) <= Math.max(...acorde);
-        const noPiso = Math.min(...melodia) - 12 < PISO_DA_REGIAO;
-        expect(abaixo || noPiso, JSON.stringify(cfg)).toBe(true);
-      }
-    }
+  /**
+   * ⚠️ **O guarda do "abaixo" morreu com o controle, em 17/12**: *"nesse exercício quero que não dê
+   * pra pôr no baixo, e sim só no topo"*. Nota por baixo do acorde é o `baixo-de-ouvido`, que tem o
+   * timbre certo e pergunta pelo nome da nota. O que sobrou é o guarda de cima, que exige a melodia
+   * acima sempre — e agora sem a escapatória do registro.
+   */
+  it('não existe mais como pedir a melodia por baixo', () => {
+    const controles = item.settings(ctx).map(c => c.id);
+    expect(controles).not.toContain('registro');
   });
 
   // A célula é um CONTORNO. Se o deslocamento fosse por nota, o desenho que a pessoa tenta
@@ -225,5 +238,54 @@ describe('a melodia fica acima do acorde, e isso é o padrão', () => {
         }
       }
     }
+  });
+});
+
+describe('a nota soa junto com o acorde', () => {
+  /**
+   * ⚠️ **Pedido dele em 17/12**: *"quero que a nota e o acorde soem juntos, e não em sequência. Para
+   * isso, teríamos que garantir que a nota da melodia sempre vai estar acima do acorde com uma certa
+   * folga, ou que tenha um timbre distinto"*.
+   *
+   * As duas garantias valem **juntas**, não uma ou outra — e este arquivo já trava a folga de
+   * registro noutro `describe`. Aqui ficam o instante e o timbre.
+   */
+  it('a primeira nota começa no mesmo instante do acorde, e só ela', () => {
+    for (const tamanho of ['1', '2', '3', '5']) {
+      for (const contexto of ['nenhum', 'ii-V-I']) {
+        const q = perguntar({ escala: 'maior', tamanho, contexto, graus: ['1'] });
+        const antessala = q.sound!.groups.length - 1 - Number(tamanho);
+        expect(q.sound!.comAnterior, `tamanho ${tamanho}, contexto ${contexto}`).toEqual([antessala + 1]);
+      }
+    }
+  });
+
+  it('a melodia tem voz própria, e o acorde segue a voz da pergunta', () => {
+    const q = perguntar({ escala: 'maior', tamanho: '3', graus: ['1'] });
+    const vozes = q.sound!.vozPorGrupo!;
+    // o acorde é o penúltimo-3: sem antessala, índice 0
+    expect(vozes[0]).toBeUndefined();
+    expect(vozes.slice(1).every(v => v === 'limpo'), JSON.stringify(vozes)).toBe(true);
+  });
+
+  it('o voicing de piano dá mais de uma forma; fechado dá sempre a mesma', () => {
+    const formas = (voicing: string) => {
+      const vistas = new Set<string>();
+      for (let i = 0; i < 40; i++) {
+        const ac = acordeDe({ escala: 'maior', graus: ['1'], voicing });
+        vistas.add(JSON.stringify(ac.map((m, _, a) => m - a[0])));
+      }
+      return vistas.size;
+    };
+    expect(formas('fechado')).toBe(1);
+    expect(formas('piano'), 'o motor de voicings tem de oferecer variedade').toBeGreaterThan(2);
+  });
+
+  it('a revelação mostra o acorde E a nota, e só quando pedida', () => {
+    const q = perguntar({ escala: 'maior', tamanho: '2', graus: ['1'] });
+    const r = q.revelacao as { kind: string; notas: number[] } | undefined;
+    expect(r?.kind).toBe('keyboard');
+    expect(r?.notas.length, 'três do acorde e duas da melodia').toBe(5);
+    expect(perguntar({ escala: 'maior', verOQueSoou: false }).revelacao).toBeUndefined();
   });
 });

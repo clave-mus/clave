@@ -75,6 +75,25 @@ export function esquecerSorteio(chave?: string) {
 }
 
 /**
+ * ⚠️ **Na autoavaliação, o gabarito não identifica a pergunta** — e sem isto o anti-eco era inerte
+ * em dez itens.
+ *
+ * Numa pergunta de autoavaliação o `expected` é sempre `{ kind: 'option', id: 'facil' }`: quem julga
+ * é a pessoa, então não há resposta a conferir. Com a assinatura constante, `lastIndexOf` achava a
+ * pergunta anterior **sempre**, o peso dava quase zero, e o laço sorteava oito vezes para no fim
+ * devolver qualquer uma — gastando trabalho e não evitando eco nenhum.
+ *
+ * Foi o que o Paulo relatou em 17/12 na "Nota em várias funções": *"mesmo enunciado repetindo várias
+ * vezes"*. Medido: com os atalhos dele o espaço tem de 4 a 12 perguntas (o atalho `so-fundamental`
+ * tem **quatro**), então repetir é inevitável — mas repetir **em seguida** não era.
+ *
+ * O recuo é a revelação, que é justamente o texto que identifica a pergunta para quem estuda. Só dez
+ * itens mudam de comportamento, e todos para melhor; quem tem resposta conferível segue como antes.
+ */
+const assinaturaPadrao = (q: Question): string =>
+  (q.surface.kind === 'autoavaliacao' && q.reveal ? `rev:${q.reveal}` : assinatura(q.expected));
+
+/**
  * Gera uma pergunta evitando resposta recém-saída. `rnd` é injetável para o teste ser
  * determinístico, como em `amostrasDeCorda`.
  */
@@ -87,7 +106,7 @@ export function sortearSemEco(
    * são as posições no braço, então duas perguntas bem diferentes têm a mesma assinatura de
    * resposta. Sem isto o item precisaria da sua própria memória, duplicando este mecanismo.
    */
-  assinar: (q: Question) => string = q => assinatura(q.expected),
+  assinar: (q: Question) => string = assinaturaPadrao,
   /** Com `true`, a nota não volta nas DUAS rodadas seguintes — ver `pesoApertado`. */
   apertado = false,
 ): Question {

@@ -1,5 +1,5 @@
 import {
-  ALL_CHORDS, ALTERADOS, EXTENSOES, SEVENTHS, SEXTAS, TRIADS, arr, chordName, chordSymbol, mod, notaGrafada, noteName, pick,
+  ALL_CHORDS, ALTERADOS, EXTENSOES, SEVENTHS, SEXTAS, TRIADS, arr, chordName, chordSymbol, chordTypes, mod, notaGrafada, noteName, pick, porComplexidade,
   type ChordId, type Ctx, type MessageKey, type Question, type SettingValue, TIMBRE, TIMBRE_DEFAULTS,
   faixaDaRevelacao, vozDaPergunta,
 } from '../helpers';
@@ -98,6 +98,13 @@ export const notaComum: CatalogItem = {
       { id: 'sextas', label: ctx.t('settings.sixths') },
     ] },
     /**
+     * **A escolha fina da qualidade**, recortada pela família marcada — ver `qualidades`. Vazio
+     * significa "todas as da família", que é como o item sempre se comportou.
+     */
+    { id: 'tipos', label: ctx.t('settings.whichChords'), type: 'multi', justify: true, podeVazio: true,
+      options: chordTypes(ctx.t, porComplexidade([...TRIADS, ...SEVENTHS, ...EXTENSOES, ...ALTERADOS, ...SEXTAS] as never), ctx.conv),
+      opcoesDe: valores => chordTypes(ctx.t, porComplexidade(qualidadesDaFamilia(valores)), ctx.conv) },
+    /**
      * **Que papel a nota comum pode ocupar.** É o eixo do exercício: dó como fundamental é um
      * desenho, dó como terça é outro, dó como ♭9 é outro.
      *
@@ -136,7 +143,7 @@ export const notaComum: CatalogItem = {
     ...TIMBRE(ctx),
   ],
   defaults: {
-    notaComum: '0', familias: ['triades'], papeis: ['1', '3', '5'], inversao: 'fundamental',
+    notaComum: '0', familias: ['triades'], tipos: [], papeis: ['1', '3', '5'], inversao: 'fundamental',
     percurso: 'ancora-e-sobe', ...TIMBRE_DEFAULTS,
   },
   /**
@@ -251,7 +258,7 @@ const percursoEscolhido = (s: Record<string, SettingValue>): Percurso =>
   (PERCURSOS as string[]).includes(String(s.percurso)) ? s.percurso as Percurso : 'ancora-e-sobe';
 
 /** As qualidades que as famílias marcadas trazem — a mesma lista da `tonica-de-ouvido`. */
-function qualidades(s: Record<string, SettingValue>): ChordId[] {
+export function qualidadesDaFamilia(s: Record<string, SettingValue>): ChordId[] {
   const fams = arr(s.familias as never, ['triades']);
   return [
     ...(fams.includes('triades') ? TRIADS : []),
@@ -260,6 +267,27 @@ function qualidades(s: Record<string, SettingValue>): ChordId[] {
     ...(fams.includes('alterados') ? ALTERADOS : []),
     ...(fams.includes('sextas') ? SEXTAS : []),
   ] as ChordId[];
+}
+
+/**
+ * **As qualidades que de fato vão soar** — a família recortada pela escolha fina.
+ *
+ * Pedido dele em 17/12: *"seria bom poder escolher só acordes maiores e menores — não todas as
+ * tríades"*. "Tríades" traz quatro qualidades (maior, menor, diminuto, aumentado) e não havia como
+ * ficar com duas.
+ *
+ * O jeito é o que o `ouvido-acorde` já usa — a mesma `chordTypes` sobre a mesma `porComplexidade`,
+ * recortada pela família (decisão 15: reaproveitar o controle em vez de inventar uma chave "só
+ * maiores e menores", que seria um segundo jeito de dizer a mesma coisa).
+ *
+ * **Lista vazia quer dizer "todas as da família"**, e não "nenhuma": é o que faz rotina salva antes
+ * de hoje continuar soando igual, sem migração.
+ */
+function qualidades(s: Record<string, SettingValue>): ChordId[] {
+  const daFamilia = qualidadesDaFamilia(s);
+  const escolhidas = arr(s.tipos as never, []) as ChordId[];
+  const recorte = daFamilia.filter(q => escolhidas.includes(q));
+  return recorte.length ? recorte : daFamilia;
 }
 
 /**

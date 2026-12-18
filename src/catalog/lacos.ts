@@ -56,7 +56,9 @@ export const lacoDaRelacao = (campo: ModoDoCampo, tetrade: boolean, tonica: numb
   itemId: 'ouvido-celulas',
   instancia: {
     escala: campo, tamanho: '1', graus: ['1', '2', '3', '4', '5', '6', '7'],
-    tetrade, registro: 'acima', resposta: 'par', contexto: 'ii-V-I',
+    // `registro` saiu do item em 17/12 (a melodia é sempre por cima), e o laço não pode mandar
+    // chave que o destino não oferece — é o que este guarda existe para pegar.
+    tetrade, direcao: 'ambos', contexto: 'ii-V-I',
   },
   params: { key: { tonic: tonica, mode: campo === 'maior' ? 'maior' : 'menor' } },
 });

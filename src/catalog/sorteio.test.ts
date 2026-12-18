@@ -95,3 +95,57 @@ describe('assinatura', () => {
     expect(new Set(sigs).size).toBe(casos.length);
   });
 });
+
+/**
+ * ⚠️ **O anti-eco era inerte em todo item de autoavaliação** — dez itens do catálogo.
+ *
+ * Ali o `expected` é sempre `{ kind: 'option', id: 'facil' }` (quem julga é a pessoa), então a
+ * assinatura era constante: toda pergunta parecia a anterior, o peso ia a zero, e o laço devolvia
+ * qualquer coisa depois de oito tentativas.
+ *
+ * Relato dele em 17/12 na "Nota em várias funções": *"mesmo enunciado repetindo várias vezes"*.
+ * Medido com o sorteio de verdade, 600 rodadas, repetição **em seguida**:
+ *
+ * | item | antes | depois |
+ * |---|---|---|
+ * | `nota-comum` · só fundamental | 27,2% | **0%** |
+ * | `nota-comum` · tríades | 7,2% | 0% |
+ * | `tonica-de-ouvido` | 13,0% | 0% |
+ */
+describe('autoavaliação também tem eco', () => {
+  const pergunta = (reveal: string): Question => ({
+    prompt: reveal, visual: { kind: 'ear' }, surface: { kind: 'autoavaliacao' },
+    expected: { kind: 'option', id: 'facil' }, reveal,
+  });
+
+  it('não repete a pergunta anterior quando só a revelação a distingue', () => {
+    esquecerSorteio('eco-auto');
+    const lista = ['um', 'dois', 'tres', 'quatro'];
+    /**
+     * Dois geradores pseudoaleatórios distintos, e isto importa: um sorteia a PERGUNTA (como o item
+     * faz) e o outro é o `rnd` do anti-eco. Usar o mesmo para os dois faria o teste medir a
+     * coincidência entre eles, e não o mecanismo.
+     *
+     * A primeira versão deste teste usava um contador externo que trocava de pergunta a cada rodada
+     * — então nunca havia eco, e ele passava com o código velho. Só vi isso rodando a contraprova.
+     */
+    let a = 7;
+    const sorteiaPergunta = () => { a = (a * 1103515245 + 12345) % 2147483648; return a / 2147483648; };
+    let b = 99;
+    const rnd = () => { b = (b * 1103515245 + 12345) % 2147483648; return b / 2147483648; };
+    const gerar = () => pergunta(lista[Math.floor(sorteiaPergunta() * lista.length)]);
+    const vistas: string[] = [];
+    for (let r = 0; r < 400; r++) vistas.push(sortearSemEco('eco-auto', gerar, rnd).reveal);
+    const seguidas = vistas.filter((v, k) => k > 0 && v === vistas[k - 1]).length;
+    // Com a assinatura constante (o código de antes) isto ficava perto de 25% — uma em quatro.
+    expect(seguidas, `repetiu em seguida ${seguidas} vezes em 400`).toBe(0);
+  });
+
+  it('quem tem resposta conferível segue identificado pelo gabarito', () => {
+    const comResposta: Question = {
+      prompt: 'x', visual: { kind: 'ear' }, surface: { kind: 'choices', options: [] },
+      expected: { kind: 'pitch', midi: 61 }, reveal: 'Dó♯4',
+    };
+    expect(assinatura(comResposta.expected)).toContain('61');
+  });
+});

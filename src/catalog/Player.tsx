@@ -22,7 +22,7 @@ import { Btn, Chip, PlayIcon, Tag } from '../components/ui';
 import { globalPresentation, useParamsDoItem, type ParametrosDePratica } from './params';
 import { atalhoEmVigor, chavesDisputadas, settingsDoAtalho } from './atalhos';
 import { optionResponse, validate } from './validate';
-import type { Ctx, ParteDoSom, SeriesItem, Question, Response, Revelacao, SettingValue, Surface } from './types';
+import type { Ctx, ParteDoSom, SeriesItem, Question, Response, Revelacao, SettingValue, Surface, Setting, SettingOption } from './types';
 import SalvarNaRotina from '../components/SalvarNaRotina';
 import Trilho from '../components/Trilho';
 import { noDoAtalho, type NoAchatado } from './caminho';
@@ -927,6 +927,11 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
   // superfícies que ficam no próprio palco (teclado, braço, pauta)
   if (sf.kind === 'keyboard') {
     const marks: Record<number, string> = {};
+    /**
+     * **O apoio que recusa o toque** — ver `Apoio.inerte`, e o pedido dele de 17/12 sobre a tecla de
+     * referência. Só quando o ITEM declara: há apoio que faz parte da resposta.
+     */
+    const inertes = sf.apoio?.inerte ? sf.apoio.midis : [];
     // **O apoio primeiro**, para que uma resposta sobre a mesma tecla o sobreponha e não o contrário.
     for (const m of sf.apoio?.midis ?? []) marks[m] = 'var(--accent-quiet)';
     // As que já foram postas aparecem no acento: a pessoa precisa ver o acorde que está montando.
@@ -956,8 +961,15 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
         <div className="prompt">{q.prompt}</div>
         {ouvir}
         <div style={{ width: '100%', marginTop: 16, display: 'flex', justifyContent: 'center' }}>
+          {/**
+            * `tocada` e `inertes` existem porque **três estados estavam pintados numa cor só**:
+            * `--ok` é `var(--accent)` (#c14a2b), `--err` é #a3372e e o apoio é `--accent-quiet` — o
+            * mesmo vermelho-alaranjado em três tons. Quem separa os estados agora é a forma.
+            */}
           <Keyboard lo={sf.lo} hi={sf.hi} marks={marks} marcasComTexto={sf.apoio?.rotulos ?? {}} naming={naming}
-            onPress={m => phase === 'ask' && tocar({ m })} labels="do" />
+            tocada={picked !== undefined && !acumula && phase !== 'ask' ? Number(picked) : undefined}
+            inertes={inertes}
+            onPress={m => phase === 'ask' && !inertes.includes(m) && tocar({ m })} labels="do" />
         </div>
         {/* No foco o rodapé do Player some, e com ele o avançar e a revelação — como no braço. */}
         {emFocoNoTeclado && phase !== 'ask' && (
@@ -1660,6 +1672,34 @@ function AnswerArea({ q, phase, picked, acc, setAcc, onAnswer, naming, montada }
 
   if (sf.kind === 'choices') {
     const rhythm = sf.options.some(o => o.rhythm || o.exercicio);
+    /**
+     * **Em grade, as alternativas deixam de ser uma lista e viram um mapa** — ver `GradeDeEscolhas`.
+     *
+     * Duas escolhas de desenho, e as duas por UX e não por gosto:
+     *
+     * - **o rótulo encurta** porque a coluna já diz a família: repetir "da Menor melódica" sete vezes
+     *   é a parede de texto que ele relatou;
+     * - **o número do atalho some**. Numerar 1 a 9 numa grade de 21 ensina a ordem errada: aqui quem
+     *   orienta é a posição (coluna × linha), e um badge numérico competiria com ela. O atalho de
+     *   teclado segue valendo para as nove primeiras, que é o que o teclado alcança.
+     */
+    if (sf.grade) {
+      const porColuna = sf.grade.colunas.map(c => ({ ...c, opcoes: sf.options.filter(o => o.coluna === c.id) }));
+      return (
+        <div className="answers grade" style={{ gridTemplateColumns: `repeat(${porColuna.length}, minmax(0, 1fr))` }}>
+          {porColuna.map(c => (
+            <div className="grade-coluna" key={c.id}>
+              <div className="grade-cabeca">{c.label}</div>
+              {c.opcoes.map(o => (
+                <button key={o.id} type="button" className={`ans compact ${state(o.id, ok(optionResponse(o)))}`}
+                  disabled={phase !== 'ask'} aria-label={o.label} title={o.label}
+                  onClick={() => onAnswer(optionResponse(o), o.id)}>{o.rotuloCurto ?? o.label}</button>
+              ))}
+            </div>
+          ))}
+        </div>
+      );
+    }
     return (
       <div className={`answers ${sf.wide ? 'wide' : ''} ${sf.compact ? 'compact' : ''} ${rhythm ? 'rhythm' : ''}`}>
         {sf.options.map((o, i) => (
@@ -1741,6 +1781,45 @@ export function SettingsPanel({ def, ctx, values, onChange, onPreset, antes, dep
    * discordam dela, e nesse caso compará-la pediria a camada resolvida, que o painel não tem.
    */
   const base = useMemo(() => ({ ...def.defaults, ...(def.defaultsDo?.(ctx) ?? {}) }), [def, ctx]);
+  const visiveis = def.settings(ctx).filter(s => s.quando?.(values) ?? true);
+  const destacados = visiveis.filter(s => s.destaque);
+  const comuns = visiveis.filter(s => !s.destaque);
+  /** Um campo comum do painel — o mesmo desenho de sempre, agora nomeado para caber nos dois lugares. */
+  const campo = (s: Setting) => (
+        <div className="field" key={s.id}>
+      <span>{s.label}</span>
+      {/* O aviso de que o valor escolhido não é o que vale — ver `Setting.aviso`. */}
+      {s.aviso?.(values) && <span className="hint">{s.aviso(values)}</span>}
+      {s.type === 'toggle' && (
+        <label className="switch"><input type="checkbox" id={`set-${def.id}-${s.id}`} checked={!!values[s.id]} onChange={e => onChange({ ...values, [s.id]: e.target.checked })} />{t(values[s.id] ? 'common.yes' : 'common.no')}</label>
+      )}
+      {s.type === 'single' && (
+        // `opcoesDe` manda quando existe: é o recorte que faz sentido com as outras escolhas.
+        <div className="row">{(s.opcoesDe?.(values) ?? s.options ?? []).map(o => <Chip key={o.id} on={values[s.id] === o.id} onClick={() => onChange({ ...values, [s.id]: o.id })}>{o.label}</Chip>)}</div>
+      )}
+      {s.type === 'multi' && (
+        <div className={`row ${s.justify ? 'row-justify' : ''}`}>{(s.opcoesDe?.(values) ?? s.options ?? []).map(o => {
+          const cur = (values[s.id] as string[]) ?? [];
+          const on = cur.includes(o.id);
+          return <Chip key={o.id} on={on} onClick={() => {
+            const nextV = on ? cur.filter(x => x !== o.id) : [...cur, o.id];
+            // Lista vazia só onde o item declarou que vazio é estado legítimo (`podeVazio`).
+            if (nextV.length || s.podeVazio) onChange({ ...values, [s.id]: nextV });
+          }}>{o.label}</Chip>;
+        })}</div>
+      )}
+      {s.type === 'range' && (() => {
+        const v = Number(values[s.id] ?? s.min ?? 0);
+        return (
+          <div className="row">
+            <input className="range" type="range" style={{ maxWidth: 240 }} id={`set-${def.id}-${s.id}`} aria-label={s.label}
+              min={s.min} max={s.max} step={s.step} value={v} onChange={e => onChange({ ...values, [s.id]: Number(e.target.value) })} />
+            <span className="num">{s.format ? s.format(v) : v}</span>
+          </div>
+        );
+      })()}
+    </div>
+  );
   return (
     <div className="settings">
       {/* Atalhos nomeados pelo CONTEÚDO, nunca por nível (decisão 100) */}
@@ -1755,45 +1834,52 @@ export function SettingsPanel({ def, ctx, values, onChange, onPreset, antes, dep
         </div>
       ) : null}
       {antes}
-      {def.settings(ctx).filter(s => s.quando?.(values) ?? true).map(s => (
-        <div className="field" key={s.id}>
+      {/**
+        * **O controle de destaque vem primeiro, em cartões, e o resto recolhe** — ver
+        * `Setting.destaque`. É a proposta C, escolhida por ele em 17/12, e **só vale para o item que
+        * declara**: sem destaque, este painel é exatamente o de antes.
+        */}
+      {destacados.map(s => (
+        <div className="field destaque" key={s.id}>
           <span>{s.label}</span>
-          {/* O aviso de que o valor escolhido não é o que vale — ver `Setting.aviso`. */}
-          {s.aviso?.(values) && <span className="hint">{s.aviso(values)}</span>}
-          {s.type === 'toggle' && (
-            <label className="switch"><input type="checkbox" id={`set-${def.id}-${s.id}`} checked={!!values[s.id]} onChange={e => onChange({ ...values, [s.id]: e.target.checked })} />{t(values[s.id] ? 'common.yes' : 'common.no')}</label>
-          )}
-          {s.type === 'single' && (
-            // `opcoesDe` manda quando existe: é o recorte que faz sentido com as outras escolhas.
-            <div className="row">{(s.opcoesDe?.(values) ?? s.options ?? []).map(o => <Chip key={o.id} on={values[s.id] === o.id} onClick={() => onChange({ ...values, [s.id]: o.id })}>{o.label}</Chip>)}</div>
-          )}
-          {s.type === 'multi' && (
-            <div className={`row ${s.justify ? 'row-justify' : ''}`}>{(s.opcoesDe?.(values) ?? s.options ?? []).map(o => {
-              const cur = (values[s.id] as string[]) ?? [];
-              const on = cur.includes(o.id);
-              return <Chip key={o.id} on={on} onClick={() => {
-                const nextV = on ? cur.filter(x => x !== o.id) : [...cur, o.id];
-                // Lista vazia só onde o item declarou que vazio é estado legítimo (`podeVazio`).
-                if (nextV.length || s.podeVazio) onChange({ ...values, [s.id]: nextV });
-              }}>{o.label}</Chip>;
-            })}</div>
-          )}
-          {s.type === 'range' && (() => {
-            const v = Number(values[s.id] ?? s.min ?? 0);
-            return (
-              <div className="row">
-                <input className="range" type="range" style={{ maxWidth: 240 }} id={`set-${def.id}-${s.id}`} aria-label={s.label}
-                  min={s.min} max={s.max} step={s.step} value={v} onChange={e => onChange({ ...values, [s.id]: Number(e.target.value) })} />
-                <span className="num">{s.format ? s.format(v) : v}</span>
-              </div>
-            );
-          })()}
+          <div className="cartoes">
+            {(s.opcoesDe?.(values) ?? s.options ?? []).map(o => (
+              <button key={o.id} type="button" className={`cartao ${values[s.id] === o.id ? 'on' : ''}`}
+                aria-pressed={values[s.id] === o.id} onClick={() => onChange({ ...values, [s.id]: o.id })}>
+                {o.figura ? <FiguraDaOpcao nome={o.figura} /> : null}
+                <b>{o.label}</b>
+                {o.apoio ? <span>{o.apoio}</span> : null}
+              </button>
+            ))}
+          </div>
         </div>
       ))}
+      {destacados.length && comuns.length
+        ? <details className="mais-ajustes"><summary>{t('player.moreSettings')}</summary>{comuns.map(campo)}</details>
+        : comuns.map(campo)}
       {depois}
       {/* UM botão só: antes o painel de prática trazia o seu, e apareciam dois lado a lado. */}
       <div className="row"><Btn small tone="ghost" onClick={onReset}>{t('player.resetDefaults')}</Btn></div>
     </div>
+  );
+}
+
+/**
+ * **O desenho de cada direção**: um círculo (a nota) sobre duas barras (o acorde), e o que está
+ * **aceso é o que você tem de descobrir de ouvido**.
+ *
+ * O item nomeia a figura, a tela a desenha — o mesmo contrato da revelação. Tintas por token, porque
+ * o painel é claro nos dois temas.
+ */
+function FiguraDaOpcao({ nome }: { nome: NonNullable<SettingOption['figura']> }) {
+  const nota = nome !== 'acorde-sob-nota' ? 'var(--accent)' : 'var(--rule-strong)';
+  const acorde = nome !== 'nota-sobre-acorde' ? 'var(--accent)' : 'var(--rule-strong)';
+  return (
+    <svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true">
+      <circle cx="17" cy="7" r="5" fill={nota} />
+      <rect x="5" y="19" width="24" height="4" rx="2" fill={acorde} />
+      <rect x="5" y="25" width="24" height="4" rx="2" fill={acorde} />
+    </svg>
   );
 }
 
