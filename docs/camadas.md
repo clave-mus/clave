@@ -134,7 +134,7 @@ interface, que recebem material musical e devolvem uma lista ordenada por crité
 
 | Enumerador | Onde | Serve a |
 |---|---|---|
-| `percorrer` | `theory/patterns.ts` | padrões de escala |
+| `percorrer` | `catalog/patterns.ts` | padrões de escala |
 | `deslocamento` | `theory/deslocamento.ts` | modos de um padrão rítmico |
 | `conducoes` | `theory/conducoes.ts` | voice leading |
 | `rearmonizacoes` | `theory/rearmonizacoes.ts` | as sete transformações |
