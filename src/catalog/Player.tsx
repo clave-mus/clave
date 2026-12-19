@@ -11,7 +11,7 @@ import { sortearSemEco } from './sorteio';
 import { useRegistroDePratica } from '../state/useRegistro';
 import { buildAttempt, buildFeedback, CONFIDENCE_SERIES, newId, shouldAskConfidence, type AttemptFeedback } from '../state/attempts';
 import { saveAttempt, saveFeedback } from '../state/attemptLog';
-import { fromStep, keyAccidentals, midi, mod, noteName, type Naming, type Note } from '../theory/core';
+import { fromMidi, fromStep, keyAccidentals, midi, mod, noteName, type Naming, type Note } from '../theory/core';
 import RhythmScore from '../components/music/RhythmScore';
 import Fretboard from '../components/music/Fretboard';
 import { useFocoDeTela, useTela } from '../components/useTela';
@@ -767,11 +767,7 @@ function alturaEsperada(e: Question['expected'], m: number): boolean {
  * A nota escrita de uma altura, na grafia com sustenido — para desenhar na pauta um gabarito que
  * veio como ALTURA, não como grafia. Dó♯ e Ré♭ soam igual, e a pauta precisa escolher uma.
  */
-const notaDeAltura = (m: number): Note => ({
-  letter: [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][mod(m, 12)] as 0,
-  acc: [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0][mod(m, 12)],
-  oct: Math.floor(m / 12) - 1,
-});
+const notaDeAltura = (m: number): Note => fromMidi(m, 'sharp');
 
 /**
  * O nome de uma altura, com a oitava — a casa tem de dizer qual altura entrou, não só a nota.
@@ -781,9 +777,18 @@ const notaDeAltura = (m: number): Note => ({
  */
 const nomeDaAltura = (m: number, naming: 'pt' | 'en', grafia?: Record<number, string>) =>
   `${grafia?.[mod(m, 12)] ?? noteName(fromStep(stepDePc(mod(m, 12)), accDePc(mod(m, 12))), naming)}${Math.floor(m / 12) - 1}`;
-/** Passo diatônico e acidente de uma classe de altura, na grafia com sustenido. */
-const stepDePc = (pc: number) => [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][pc];
-const accDePc = (pc: number) => [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0][pc];
+/**
+ * ⚠️ **A tabela de doze pares letra/acidente mora em `fromMidi`, e só lá.**
+ *
+ * A varredura de 13/11 recolheu cinco cópias de `notaEscrita` e escreveu isto. Em 16/12 ainda havia
+ * **quatro** vivas — duas neste arquivo, a catorze linhas uma da outra —, e elas sobreviveram à
+ * recolha porque nenhuma se chamava `notaEscrita`: eram a tabela escrita como **literal**
+ * dentro de outra coisa, e procurar por nome de função não acha literal.
+ *
+ * O CLAUDE.md diz, nessas palavras: *"`src/theory/core.ts` já resolve isso. Não contorne"*.
+ */
+const stepDePc = (pc: number) => fromMidi(pc, 'sharp').letter;
+const accDePc = (pc: number) => fromMidi(pc, 'sharp').acc;
 
 function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, placar, naming, picked, acc, onAnswer, juntadas, onJuntar, onDesfazer, ouviuAResposta, temRevelacao, viuARevelacao, aoVerRevelacao, aoAvancarCartao, montada, confirmada, aoConsumir, onNext }: {
   q: Question; phase: Phase; playing: boolean; heard: boolean; onPlay: () => void;
@@ -847,7 +852,15 @@ function Stage({ q, phase, playing, heard, onPlay, onPlayParte, onTocarGrupos, p
    */
   const quantas = 'quantas' in sf ? (sf.quantas ?? 1) : 1;
   const acumula = quantas > 1;
-  const cheia = juntadas.length >= quantas;
+  /**
+   * ⚠️ **Comprimento zero não é resposta cheia.** Com `quantas = 0`, `0 >= 0` é verdade: o botão
+   * nascia ativo, enviar nada batia com um gabarito vazio e **contava acerto**.
+   *
+   * Achado em 16/12 no cruzamento montar × esparso do `ritmo-ouvido` — ali a paleta saía das células
+   * e o modo esparso não tem nenhuma. Aquele item já recusa o cruzamento, mas a rede é aqui: nenhuma
+   * superfície de sequência, em item nenhum, pode se autoaprovar vazia.
+   */
+  const cheia = quantas > 0 && juntadas.length >= quantas;
   /** Um toque numa superfície que acumula: junta, nunca envia. O envio é botão à parte. */
   /**
    * Um toque numa superfície que acumula: junta, nunca envia. O envio é botão à parte.

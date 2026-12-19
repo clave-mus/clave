@@ -23,7 +23,7 @@
 //   repetiria o craquelado que o Paulo acabou de relatar;
 // - **a quinta é a primeira a sair** quando o acorde tem extensão e as mãos não dão conta. É o que
 //   um pianista faz: a quinta é a nota menos informativa de uma tétrade com nona.
-import { CHORDS, midi, mod, type ChordId, type Note } from './core';
+import { CHORDS, fromMidi, midi, mod, type ChordId, type Note } from './core';
 
 /** A região de cada mão, em MIDI. Ver a nota sobre os 300 Hz. */
 export const MAO_ESQUERDA = { lo: 48, hi: 64 } as const;
@@ -105,14 +105,7 @@ function alturaDoGrau(fundamental: Note, id: ChordId, grau: number, piso: number
 }
 
 /** A grafia de uma altura — sustenido, a convenção interna; quem grafa pela tonalidade é o item. */
-function notaDeAltura(m: number): Note {
-  const pc = mod(m, 12);
-  return {
-    letter: [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][pc] as Note['letter'],
-    acc: [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0][pc],
-    oct: Math.floor(m / 12) - 1,
-  };
-}
+const notaDeAltura = (m: number): Note => fromMidi(m, 'sharp');
 
 /**
  * **Todos os voicings de um acorde**, para o sorteio escolher um.

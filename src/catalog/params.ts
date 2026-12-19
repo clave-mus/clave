@@ -167,7 +167,7 @@ export function resolveCamadas(camadas: Camada[]): ResolvedParams {
   const ordenadas = [...camadas].sort((a, b) => ORIGENS.indexOf(a.origin) - ORIGENS.indexOf(b.origin));
 
   for (const { origin, values } of ordenadas) {
-    for (const [k, v] of Object.entries(values) as [keyof GlobalParams, unknown][]) {  // eslint-disable-line
+    for (const [k, v] of Object.entries(values) as [keyof GlobalParams, unknown][]) {
       if (v === undefined) continue;
       if (k === 'timbres') {
         out.timbres = { value: { ...out.timbres.value, ...(v as Partial<Record<Instrument, Voice>>) }, origin };

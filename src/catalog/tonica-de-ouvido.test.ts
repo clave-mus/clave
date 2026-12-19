@@ -8,7 +8,7 @@
 // padrão"*. Então o padrão é fiel ao campo, e soltar a qualidade é um degrau opcional.
 import { describe, expect, it } from 'vitest';
 import { tonicaDeOuvido } from './items/tonica-de-ouvido';
-import { chordSymbol, comMesmoNucleo, harmonicField, note } from '../theory/core';
+import { chordSymbol, comMesmoNucleo, fromMidi, harmonicField, note } from '../theory/core';
 import { resolveParams } from './params';
 import { translate, type MessageKey, type Vars } from '../i18n';
 import type { Ctx } from './types';
@@ -27,8 +27,9 @@ const cifraDe = (q: { reveal?: string }) => (q.reveal ?? '').split(' —')[0];
  * de dó, com um `require` que nem existe em módulo ES. Era complicação minha.)
  */
 function cifrasAceitas(tonic: number, mode: 'maior' | 'menor', comEnfeite: boolean): Set<string> {
-  const letra = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][tonic] as 0;
-  const acc = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0][tonic];
+  // A grafia vem do motor, não de uma tabela copiada aqui — ver `fromMidi`.
+  const letra = fromMidi(tonic, 'sharp').letter;
+  const acc = fromMidi(tonic, 'sharp').acc;
   const tonica = note(letra, acc, 4);
   const out = new Set<string>();
   for (const tetrades of [true, false]) {
