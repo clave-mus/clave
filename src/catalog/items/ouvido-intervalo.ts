@@ -1,4 +1,4 @@
-import { EM_DO_MAIOR, ESCUTA_ACIMA, ESCUTA_DEFAULTS, GRAUS_ESCOLHIDOS, TIMBRE, TIMBRE_DEFAULTS, emBracoDeBaixo, vozDaPergunta, SEMI_TIER, TODOS_OS_INTERVALOS, TONALIDADE_LIVRE, alturaDoPc, alturaNaRegiao, arr, clave, mod, faixaDoBraco, superficieDoPerfil, faixaQueCabe, notaGrafada, noteName, pcsDosGraus, pick, quintasDaTonalidade, tonicaNaRegiao, semiOptions, semitoneName, tonicaDeContexto, vozDoBraco } from '../helpers';
+import { EM_DO_MAIOR, ESCUTA_ACIMA, ESCUTA_DEFAULTS, GRAUS_ESCOLHIDOS, TIMBRE, TIMBRE_DEFAULTS, emBracoDeBaixo, vozDaPergunta, ATE_A_DECIMA_PRIMEIRA, SEMI_TIER, TODOS_OS_INTERVALOS, TONALIDADE_LIVRE, alturaDoPc, alturaNaRegiao, arr, clave, mod, faixaDoBraco, superficieDoPerfil, faixaQueCabe, notaGrafada, noteName, pcsDosGraus, pick, quintasDaTonalidade, tonicaNaRegiao, semiOptions, semitoneName, tonicaDeContexto, vozDoBraco } from '../helpers';
 import { LEGADO, RASCUNHO } from '../publicacao';
 import type { CatalogItem, Ctx, Question, Setting, SettingValue, Surface } from '../types';
 
@@ -40,7 +40,17 @@ const settingsDeIntervalo = (ctx: Ctx, harmonico: boolean): Setting[] => [
     { id: 'pauta', label: ctx.t('settings.showStaff') },
     { id: 'nome', label: ctx.t('settings.showName') },
   ] },
-  { id: 'intervalos', label: ctx.t('settings.intervals'), type: 'multi', options: semiOptions(ctx).map(o => ({ ...o, tier: SEMI_TIER[Number(o.id)] })) },
+  /**
+   * **Até a 11ª desde 19/12** — pedido dele: *"incluir também nonas, décimas e décimas primeiras"*.
+   *
+   * Os seis compostos são distância, não qualidade nova: a 9ª menor é a 2ª menor uma oitava acima. O
+   * item já descontava a altura do intervalo da janela de sorteio (ver `teto`), então a nota de cima
+   * continua cabendo onde a pessoa alcança — é a mesma precaução que existia para a oitava.
+   *
+   * O padrão **não** muda: os atalhos de entrada seguem com os doze, e quem quiser os compostos marca.
+   */
+  { id: 'intervalos', label: ctx.t('settings.intervals'), type: 'multi',
+    options: semiOptions(ctx, 18).map(o => ({ ...o, tier: SEMI_TIER[Number(o.id)] })) },
   // Duas opções, e só no melódico: `juntas` é o outro item, e `misto` morreu com a divisão.
   ...(harmonico ? [] : [{ id: 'direcao', label: ctx.t('settings.direction'), type: 'single' as const, options: [
     { id: 'sobe', label: ctx.t('settings.up') }, { id: 'desce', label: ctx.t('settings.down') },
@@ -343,6 +353,8 @@ export const ouvidoIntervalo: CatalogItem = {
     // `livre` é sobre a TONALIDADE ser livre, não a direção — e por isso ele sobrevive à morte do
     // `misto` sem perder o que era: ver `TONALIDADE_LIVRE` em `helpers`.
     { id: 'livre', nome: 'presets.intervalosLivre', settings: { intervalos: TODOS_OS_INTERVALOS, direcao: 'sobe' }, params: TONALIDADE_LIVRE },
+    /** Nomeado pelo conteúdo, como manda a decisão 100 — não "avançado", não "difícil". */
+    { id: 'compostos', nome: 'presets.intervalosCompostos', settings: { intervalos: ATE_A_DECIMA_PRIMEIRA, direcao: 'sobe' }, params: EM_DO_MAIOR },
   ],
   problema: (s, ctx) => recusa(s, ctx, false),
   make: (s, ctx) => fazPergunta(s, ctx, false),
@@ -381,6 +393,7 @@ export const ouvidoIntervaloHarmonico: CatalogItem = {
     // Nenhum atalho declara `direcao`: ela não é configuração deste item. Declará-la aqui seria
     // escrever numa chave que a tela não tem — e há teste que acusa.
     { id: 'harmonicos', nome: 'presets.intervalosHarmonicos', settings: { intervalos: TODOS_OS_INTERVALOS }, params: EM_DO_MAIOR },
+    { id: 'compostos', nome: 'presets.intervalosCompostos', settings: { intervalos: ATE_A_DECIMA_PRIMEIRA }, params: EM_DO_MAIOR },
     // Audiar as notas separadas: o pedido dele de 18/11, e ele só existe aqui.
     { id: 'audiar-notas', nome: 'presets.intervalosAudiar', settings: { intervalos: TODOS_OS_INTERVALOS, resposta: 'audiar' }, params: EM_DO_MAIOR },
     { id: 'livre', nome: 'presets.intervalosLivre', settings: { intervalos: TODOS_OS_INTERVALOS }, params: TONALIDADE_LIVRE },

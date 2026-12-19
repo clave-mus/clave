@@ -490,7 +490,15 @@ export const INTERVALS: { id: string; num: number; q: Quality; tier: 1 | 2 | 3 }
   { id: 'A4', num: 4, q: 'A', tier: 3 }, { id: 'd5', num: 5, q: 'd', tier: 3 },
 ];
 export const ivLabel = (id: string, ctx: Ctx) => { const iv = INTERVALS.find(i => i.id === id)!; return intervalName({ num: iv.num, semis: semisFor(iv.num, iv.q) }, ctx.conv); };
-export const semiOptions = (ctx: Ctx): ChoiceOption[] => Array.from({ length: 12 }, (_, i) => ({ id: String(i + 1), label: semitoneName(i + 1, ctx.conv) }));
+/**
+ * As distâncias em semitons, como opções. `ate` é o teto: **12 por padrão** (até a oitava), e 18 nos
+ * itens de ouvido que oferecem os compostos — ver `TODOS_OS_INTERVALOS` e `ATE_A_DECIMA_PRIMEIRA`.
+ *
+ * ⚠️ O padrão continua 12 de propósito: no `intervalo-no-instrumento` o par tem de caber no braço, e
+ * alargar aquele item é outra conversa, não esta.
+ */
+export const semiOptions = (ctx: Ctx, ate = 12): ChoiceOption[] =>
+  Array.from({ length: ate }, (_, i) => ({ id: String(i + 1), label: semitoneName(i + 1, ctx.conv) }));
 /** A mesma ordem de dificuldade dos intervalos escritos, em semitons (F2-2). */
 /**
  * Dó maior, e tonalidade livre, para os atalhos de percepção.
@@ -547,10 +555,29 @@ export function tonicaDeContexto(ctx: Ctx, abaixoDe: number): number {
 }
 export const TONALIDADE_LIVRE = { key: null } as const;
 
-/** Os doze intervalos, do uníssono à oitava, como os ids que `semiOptions` usa. */
+/** Os doze intervalos, da 2ª menor à oitava, como os ids que `semiOptions` usa. */
 export const TODOS_OS_INTERVALOS = Array.from({ length: 12 }, (_, i) => String(i + 1));
 
-export const SEMI_TIER: Record<number, 1 | 2 | 3> = { 12: 1, 7: 1, 5: 1, 4: 1, 3: 1, 9: 2, 8: 2, 2: 2, 1: 2, 10: 3, 11: 3, 6: 3 };
+/**
+ * **Os dezoito**, com nonas, décimas e décimas primeiras (19/12).
+ *
+ * Eles são os compostos exatos dos seis primeiros: a 9ª menor é a 2ª menor uma oitava acima, e assim
+ * por diante. Por isso entram como **distância**, e não como qualidade nova — o item continua
+ * perguntando "quantos semitons", e quem nomeia é `semitoneName`.
+ */
+export const ATE_A_DECIMA_PRIMEIRA = Array.from({ length: 18 }, (_, i) => String(i + 1));
+
+/**
+ * A dificuldade relativa, só para a variação automática pré-marcar o próximo passo.
+ *
+ * Os compostos entram todos no 3: ouvir uma 10ª maior é a 3ª maior com uma oitava no meio, e o que
+ * os torna difíceis não é o intervalo e sim a **largura** — a referência fica longe, e a comparação
+ * deixa de ser imediata.
+ */
+export const SEMI_TIER: Record<number, 1 | 2 | 3> = {
+  12: 1, 7: 1, 5: 1, 4: 1, 3: 1, 9: 2, 8: 2, 2: 2, 1: 2, 10: 3, 11: 3, 6: 3,
+  13: 3, 14: 3, 15: 3, 16: 3, 17: 3, 18: 3,
+};
 export const ROOTS: Note[] = [note(0), note(1, -1), note(1), note(2, -1), note(2), note(3), note(3, 1), note(4), note(5, -1), note(5), note(6, -1), note(6)];
 export const spellPc = (p: number, oct = 4): Note => ({ ...ROOTS[mod(p, 12)], oct });
 export const MODES: ScaleId[] = ['maior', 'dorico', 'frigio', 'lidio', 'mixolidio', 'menor', 'locrio'];

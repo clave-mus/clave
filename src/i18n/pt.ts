@@ -340,6 +340,7 @@ const pt = {
     celulaMenor: 'Uma nota (escala menor)',
     intervalosMelodicos: 'Todos, melódicos (dó maior)',
     intervalosHarmonicos: 'Todos, harmônicos (dó maior)',
+    intervalosCompostos: 'Com nonas, décimas e décimas primeiras',
     intervalosDescendo: 'Todos, descendo (dó maior)',
     intervalosLivre: 'Todos, misto, tonalidade livre',
     intervalosAudiar: 'Harmônicos, audiando as notas',

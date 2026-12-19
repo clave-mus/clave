@@ -168,6 +168,9 @@ export const CAMINHOS: readonly Caminho[] = [
             no('ouvido-intervalo-harmonico', 'harmonicos'),
             no('ouvido-intervalo', 'livre'),
             no('ouvido-intervalo-harmonico', 'livre'),
+            // Os compostos (19/12) fecham a linha: são o mesmo exercício com a referência mais longe.
+            no('ouvido-intervalo', 'compostos'),
+            no('ouvido-intervalo-harmonico', 'compostos'),
           ] },
         ],
       },

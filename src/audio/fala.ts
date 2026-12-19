@@ -138,7 +138,15 @@ const ORDINAIS: Record<string, Termo> = {
   'ord-5': { pt: 'quinta', en: 'fifth' },
   'ord-6': { pt: 'sexta', en: 'sixth' },
   'ord-7': { pt: 'sétima', en: 'seventh' },
+  /**
+   * `ord-9`, `ord-11` e `ord-13` **já existiam** para as extensões de acorde — a nona do `m7(9)` é a
+   * mesma palavra da 9ª maior do intervalo. Em 19/12 só faltava a **décima**, que acorde não tem.
+   *
+   * Eu tinha escrito as três de novo, e o `tsc` pegou: chave repetida no mesmo literal. A medição
+   * confirmou antes dele — o gerador criou **sete** arquivos onde eu esperava nove.
+   */
   'ord-9': { pt: 'nona', en: 'ninth' },
+  'ord-10': { pt: 'décima', en: 'tenth' },
   'ord-11': { pt: 'décima primeira', en: 'eleventh' },
   'ord-13': { pt: 'décima terceira', en: 'thirteenth' },
   unissono: { pt: 'uníssono', en: 'unison' },
@@ -331,6 +339,10 @@ const PAR_DO_INTERVALO: Record<number, [ordinal: string, qualidade: string]> = {
   5: ['ord-4', 'qual-justa'], 7: ['ord-5', 'qual-justa'],
   8: ['ord-6', 'qual-menor'], 9: ['ord-6', 'qual-maior'],
   10: ['ord-7', 'qual-menor'], 11: ['ord-7', 'qual-maior'],
+  // Os compostos (19/12): os mesmos seis primeiros, uma oitava acima.
+  13: ['ord-9', 'qual-menor'], 14: ['ord-9', 'qual-maior'],
+  15: ['ord-10', 'qual-menor'], 16: ['ord-10', 'qual-maior'],
+  17: ['ord-11', 'qual-justa'], 18: ['ord-11', 'qual-aumentada'],
 };
 
 /**

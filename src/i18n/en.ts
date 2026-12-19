@@ -340,6 +340,7 @@ const en: Shape<typeof pt> = {
     celulaMenor: 'One note (minor scale)',
     intervalosMelodicos: 'All, melodic (C major)',
     intervalosHarmonicos: 'All, harmonic (C major)',
+    intervalosCompostos: 'With 9ths, 10ths and 11ths',
     intervalosDescendo: 'All, descending (C major)',
     intervalosLivre: 'All, mixed, free key',
     intervalosAudiar: 'Harmonic, audiating the notes',
