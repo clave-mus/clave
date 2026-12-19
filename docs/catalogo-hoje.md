@@ -38,7 +38,7 @@
 | | |
 |---|---|
 | **Itens** | **38** — 26 séries, 9 tarefas, 3 ambientes |
-| **Atalhos (presets)** | **124**, em 23 dos 38 itens |
+| **Atalhos (presets)** | **126**, em 23 dos 38 itens |
 | **Configurações declaradas** | **227** no total |
 | **Publicação** | 3 publicados · 19 legados · 16 rascunhos |
 
@@ -46,7 +46,7 @@ Por área (as cinco decididas em 19–20/11, `src/data/modules.ts`):
 
 | Área | Itens | Atalhos |
 |---|---|---|
-| **Ouvido** | 17 | 97 |
+| **Ouvido** | 17 | 99 |
 | **Leitura** | 7 | 13 |
 | **Mapear o instrumento** | 6 | 8 |
 | **Técnica** | 5 | 0 |
@@ -96,7 +96,8 @@ determinístico · respeita tonalidade, região e material · cabe no ônibus e 
 
 Responde entre os intervalos, ou apontando numa superfície (pauta, teclado, braço). Tem modo
 **audiar**: a pergunta vem escrita e o gabarito fica atrás de um botão.
-**Atalhos (3):** Todos, melódicos (dó maior) · Todos, descendo (dó maior) · Todos, misto, tonalidade
+**Atalhos (4):** Todos, melódicos (dó maior) · Todos, descendo (dó maior) · Com nonas, décimas e
+décimas primeiras · Todos, misto, tonalidade
 livre.
 
 **`ouvido-intervalo-harmonico` — Intervalo harmônico** · série · **rascunho** · 11 configurações ·
@@ -106,7 +107,8 @@ determinístico · respeita tonalidade, região e material · ônibus, instrumen
 
 Item separado do melódico **por decisão do Paulo** em 19/11, contra a recomendação da análise:
 *"requer outra habilidade — ouvir duas notas juntas e entender que intervalo é aquele"*.
-**Atalhos (3):** Todos, harmônicos (dó maior) · Harmônicos, audiando as notas · Todos, misto,
+**Atalhos (4):** Todos, harmônicos (dó maior) · Harmônicos, audiando as notas · Com nonas, décimas e
+décimas primeiras · Todos, misto,
 tonalidade livre.
 
 **`ouvido-acorde` — Qualidades de acordes** · série · legado · 14 configurações · determinístico ·

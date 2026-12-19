@@ -45,8 +45,20 @@ export function intervalShort(iv: Interval, conv: Convention) {
 
 /** Nome do intervalo só pela distância em semitons (0 a 12), como se ouve: o trítono não tem grafia. */
 export function semitoneName(semis: number, conv: Convention) {
-  const pt = ['uníssono', '2ª menor', '2ª maior', '3ª menor', '3ª maior', '4ª justa', 'trítono', '5ª justa', '6ª menor', '6ª maior', '7ª menor', '7ª maior', 'oitava'];
-  const en = ['unison', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone', 'perfect 5th', 'minor 6th', 'major 6th', 'minor 7th', 'major 7th', 'octave'];
+  /**
+   * **Até a 11ª aumentada** (18 semitons), desde 19/12 — pedido dele: *"incluir também nonas, décimas
+   * e décimas primeiras"*.
+   *
+   * Os seis compostos são os compostos exatos dos seis simples que o app já oferecia: 2ª menor e
+   * maior, 3ª menor e maior, 4ª justa e trítono, uma oitava acima. Nenhum nome é invenção — são os
+   * nomes da teoria, e é por isso que acrescentá-los não é decisão de produto.
+   *
+   * ⚠️ O índice é o SEMITOM, então a tabela não tem buracos: 13 a 18 continuam a sequência.
+   */
+  const pt = ['uníssono', '2ª menor', '2ª maior', '3ª menor', '3ª maior', '4ª justa', 'trítono', '5ª justa', '6ª menor', '6ª maior', '7ª menor', '7ª maior', 'oitava',
+    '9ª menor', '9ª maior', '10ª menor', '10ª maior', '11ª justa', '11ª aumentada'];
+  const en = ['unison', 'minor 2nd', 'major 2nd', 'minor 3rd', 'major 3rd', 'perfect 4th', 'tritone', 'perfect 5th', 'minor 6th', 'major 6th', 'minor 7th', 'major 7th', 'octave',
+    'minor 9th', 'major 9th', 'minor 10th', 'major 10th', 'perfect 11th', 'augmented 11th'];
   return (conv === 'pt' ? pt : en)[semis];
 }
 

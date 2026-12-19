@@ -195,11 +195,13 @@ const enContent: Shape<typeof ptContent> = {
           modula: 'Modulating to the relative minor — two keys in one lap.',
         },
         'ouvido-intervalo': {
+          compostos: '9ths, 10ths and 11ths — the same distances, an octave wider.',
           melodicos: 'Two notes, one after the other, going up.',
           descendo: 'Going down, which is harder to hear.',
           livre: 'It differs from the first only in how the notes are spelled: in this exercise the key does not change what sounds.',
         },
         'ouvido-intervalo-harmonico': {
+          compostos: 'The same compounds, with both notes at once.',
           harmonicos: 'The two notes together, which is a different skill.',
           livre: 'Same note: here the key only changes the spelling.',
           'audiar-notas': 'The two notes sound together and you sing each one — the only step here that plays first.',

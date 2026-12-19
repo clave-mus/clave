@@ -46,6 +46,7 @@
  * O resto da emenda é do app: 60 ms entre termos, em `src/audio/fala.ts`.
  */
 import { execFile, execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { dirname, join } from 'node:path';
@@ -72,11 +73,23 @@ await mkdir(temp, { recursive: true });
 const termos = Object.entries(VOCABULARIO);
 console.log(`${termos.length} termos → ${destino}`);
 
-let feitos = 0;
+/**
+ * **Só o que falta, a menos que `REFAZER=1`.**
+ *
+ * O script gerava os 240 termos a cada execução, e **reescrever arquivo de áudio idêntico suja o
+ * repositório**: acrescentar nove termos em 19/12 produziria um commit com 249 binários mexidos,
+ * dos quais 240 só mudariam de bytes por ruído do codificador.
+ *
+ * Trocar de voz, aí sim, pede refazer tudo: `REFAZER=1` existe para isso.
+ */
+const refazer = process.env.REFAZER === '1';
+
+let feitos = 0, pulados = 0;
 for (const [id, texto] of termos) {
   const nome = arquivoDoTermo(id);
   const wav = join(temp, `${nome}.wav`);
   const mp3 = join(destino, `${nome}.mp3`);
+  if (!refazer && existsSync(mp3)) { pulados++; continue; }
 
   /**
    * O piper lê o texto da **entrada padrão**, e é por isso que esta chamada é síncrona: o `execFile`
@@ -146,4 +159,4 @@ await writeFile(join(destino, 'manifesto.json'), `${JSON.stringify({
   termos: arquivos.length,
 }, null, 2)}\n`);
 
-console.log(`pronto: ${arquivos.length} arquivos, ${(bytes / 1024).toFixed(0)} KB`);
+console.log(`pronto: ${arquivos.length} arquivos (${feitos} gerados, ${pulados} já existiam), ${(bytes / 1024).toFixed(0)} KB`);

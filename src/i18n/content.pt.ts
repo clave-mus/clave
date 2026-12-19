@@ -195,11 +195,13 @@ const ptContent = {
           modula: 'Com modulação para a relativa menor — duas tonalidades na mesma volta.',
         },
         'ouvido-intervalo': {
+          compostos: 'Nonas, décimas e décimas primeiras — a mesma distância, uma oitava mais larga.',
           melodicos: 'Duas notas, uma depois da outra, subindo.',
           descendo: 'Descendo, que é mais difícil de ouvir.',
           livre: 'Difere do primeiro só na grafia das notas: neste item a tonalidade não muda o que soa.',
         },
         'ouvido-intervalo-harmonico': {
+          compostos: 'Os mesmos compostos, com as duas notas juntas.',
           harmonicos: 'As duas notas juntas, que é outra habilidade.',
           livre: 'Mesma observação: aqui a tonalidade só muda a grafia.',
           'audiar-notas': 'As duas notas soam juntas e você canta cada uma — o único passo daqui que toca antes.',
